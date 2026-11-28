@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onspot Biometrics – Hero Slider</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;background:#0a0e1a}
+:root{
+  --red:#E8321A;
+  --red2:#ff6b4a;
+  --dark:#0a0e1a;
+  --text:#f0f4ff;
+  --muted:#7b8fa8;
+}
+
+/* ══ SLIDER SHELL ════════════════════════════════════════════ */
+.obs{
+  width:100%;
+  min-height:500px;
+  position:relative;
+  overflow:hidden;
+  background:var(--dark);
+  font-family:'Exo 2',sans-serif;
+}
+
+/* ══ SLIDES ═══════════════════════════════════════════════════ */
+.obs-slide{
+  position:relative;
+  width:100%;
+  min-height:500px;
+  display:none;
+  opacity:0;
+  transition:opacity .08s;
+}
+.obs-slide.active{
+  display:block;
+  opacity:1;
+}
+
+/* ══ BG LAYER ═════════════════════════════════════════════════ */
+.obs-bg{position:absolute;inset:0;z-index:0}
+
+.obs-bg-img{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center center;
+  opacity:0.30;
+  filter:grayscale(20%) blur(1px);
+}
+
+/* dark gradient on top of image */
+.obs-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(
+    108deg,
+    rgba(10,14,26,0.97) 32%,
+    rgba(10,14,26,0.75) 58%,
+    rgba(10,14,26,0.45) 100%
+  );
+}
+
+/* animated grid */
+.obs-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(232,50,26,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(232,50,26,.055) 1px,transparent 1px);
+  background-size:44px 44px;
+  animation:gridDrift 10s linear infinite;
+}
+@keyframes gridDrift{from{background-position:0 0}to{background-position:44px 44px}}
+
+/* ambient blob */
+.obs-blob{
+  position:absolute;border-radius:50%;filter:blur(80px);
+  animation:blobFloat 8s ease-in-out infinite alternate;
+}
+.obs-blob1{
+  width:420px;height:420px;
+  background:radial-gradient(circle,rgba(232,50,26,.32),transparent 70%);
+  top:-100px;right:-80px;
+}
+.obs-blob2{
+  width:280px;height:280px;
+  background:radial-gradient(circle,rgba(30,60,100,.5),transparent 70%);
+  bottom:-60px;left:25%;
+  animation-delay:2s;
+}
+@keyframes blobFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-16px) scale(1.07)}}
+
+/* diagonal stripe accent */
+.obs-stripe{
+  position:absolute;top:0;right:30%;width:2px;height:100%;
+  background:linear-gradient(to bottom,transparent,rgba(232,50,26,.35) 40%,rgba(232,50,26,.35) 60%,transparent);
+  transform:skewX(-12deg);
+  box-shadow:0 0 20px rgba(232,50,26,.25);
+}
+
+/* ══ CONTENT ══════════════════════════════════════════════════ */
+.obs-content{
+  position:relative;z-index:2;
+  min-height:500px;
+  display:flex;align-items:center;
+  padding:60px 64px;gap:0;
+}
+.obs-left{flex:1;max-width:540px}
+.obs-right{
+  flex:0 0 360px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+
+/* ══ TAG ══════════════════════════════════════════════════════ */
+.obs-tag{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(232,50,26,.12);border:1px solid rgba(232,50,26,.35);
+  color:var(--red2);font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;padding:5px 14px;border-radius:2px;margin-bottom:14px;
+}
+.obs-dot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.8)}}
+
+/* ══ TITLE ════════════════════════════════════════════════════ */
+.obs-title{
+  font-family:'Rajdhani',sans-serif;
+  font-size:clamp(34px,4.2vw,52px);
+  font-weight:700;line-height:1.06;
+  color:var(--text);letter-spacing:-.5px;
+}
+.obs-title em{color:var(--red);font-style:normal}
+
+.obs-sub{font-size:13.5px;color:var(--muted);margin-top:11px;line-height:1.68;max-width:420px}
+
+/* ══ SPECS ════════════════════════════════════════════════════ */
+.obs-specs{display:flex;margin-top:22px;flex-wrap:wrap}
+.obs-spec{
+  display:flex;flex-direction:column;
+  padding:9px 20px;
+  border-left:1px solid rgba(232,50,26,.25);
+}
+.obs-spec:first-child{padding-left:0;border-left:none}
+.obs-spec-v{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--text);line-height:1}
+.obs-spec-v small{color:var(--red);font-size:13px}
+.obs-spec-l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.8px;margin-top:4px}
+
+/* ══ PILLS ════════════════════════════════════════════════════ */
+.obs-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.obs-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+  color:var(--muted);font-size:11px;padding:5px 13px;letter-spacing:.5px;border-radius:2px;
+}
+.obs-pill b{color:var(--red);font-size:9px}
+
+/* ══ BUTTONS ══════════════════════════════════════════════════ */
+.obs-btns{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;align-items:center}
+.obs-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--red);color:#fff;
+  font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:1.8px;text-transform:uppercase;
+  padding:12px 26px;border:none;cursor:pointer;text-decoration:none;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  transition:background .2s,transform .15s;
+}
+.obs-btn:hover{background:#c4280f;transform:translateY(-1px)}
+.obs-btn2{
+  display:inline-flex;align-items:center;gap:6px;
+  background:transparent;border:1px solid rgba(255,255,255,.18);
+  color:var(--muted);font-family:'Exo 2',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;padding:11px 22px;
+  cursor:pointer;text-decoration:none;border-radius:2px;transition:all .2s;
+}
+.obs-btn2:hover{border-color:rgba(232,50,26,.5);color:var(--text)}
+
+/* ══ CSS DEVICE MOCKUP ════════════════════════════════════════ */
+.obs-device-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+
+.obs-phone{
+  width:155px;height:268px;
+  background:linear-gradient(155deg,#1a2a3a 0%,#0d1620 100%);
+  border:2px solid rgba(255,255,255,.1);
+  border-radius:18px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 28px 70px rgba(0,0,0,.55);
+}
+.obs-phone::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:52px;height:5px;background:#0a0e1a;border-radius:0 0 5px 5px;z-index:3;
+}
+.obs-phone-screen{
+  position:absolute;inset:7px;
+  background:linear-gradient(155deg,#0b1420,#111e2e);
+  border-radius:13px;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;padding-top:12px;
+}
+
+/* scan line */
+.obs-screen-scan{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(232,50,26,.9),transparent);
+  animation:screenScan 2.6s linear infinite;z-index:4;
+}
+@keyframes screenScan{from{top:5%}to{top:95%}}
+
+/* bracket corners on screen */
+.obs-s-tl,.obs-s-tr,.obs-s-bl,.obs-s-br{position:absolute;width:12px;height:12px;border-color:var(--red);border-style:solid}
+.obs-s-tl{top:20px;left:10px;border-width:2px 0 0 2px}
+.obs-s-tr{top:20px;right:10px;border-width:2px 2px 0 0}
+.obs-s-bl{bottom:26px;left:10px;border-width:0 0 2px 2px}
+.obs-s-br{bottom:26px;right:10px;border-width:0 2px 2px 0}
+
+/* face ring */
+.obs-face-ring{
+  width:64px;height:64px;border-radius:50%;
+  border:2px solid rgba(232,50,26,.75);
+  position:relative;display:flex;align-items:center;justify-content:center;
+  animation:ringPulse 2.2s ease-in-out infinite;margin-top:10px;
+}
+@keyframes ringPulse{
+  0%,100%{border-color:rgba(232,50,26,.7);box-shadow:0 0 0 0 rgba(232,50,26,.3)}
+  50%{border-color:rgba(232,50,26,1);box-shadow:0 0 0 7px rgba(232,50,26,.0)}
+}
+.obs-face-ring::after{
+  content:'';position:absolute;width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,#243444,#182330);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.obs-screen-label{
+  font-family:'Rajdhani',sans-serif;font-size:8.5px;letter-spacing:1.5px;
+  color:rgba(232,50,26,.9);text-transform:uppercase;margin-top:7px;
+  animation:lFlash 2.6s ease-in-out infinite;
+}
+@keyframes lFlash{0%,48%{opacity:1}50%,100%{opacity:.35}}
+.obs-screen-access{font-size:7px;color:rgba(100,220,100,.8);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.obs-screen-time{position:absolute;bottom:12px;font-family:'Rajdhani',sans-serif;font-size:10px;color:var(--muted);letter-spacing:1px}
+
+/* device glow */
+.obs-glow{
+  position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,50,26,.2) 0%,transparent 68%);
+  z-index:-1;animation:glowPulse 3s ease-in-out infinite alternate;
+}
+@keyframes glowPulse{from{transform:scale(.88);opacity:.45}to{transform:scale(1.08);opacity:.85}}
+
+/* outer corner brackets */
+.obs-dc{position:absolute;width:20px;height:20px;border-color:var(--red);border-style:solid;z-index:5}
+.obs-dc.tl{top:-7px;left:-7px;border-width:2px 0 0 2px}
+.obs-dc.tr{top:-7px;right:-7px;border-width:2px 2px 0 0}
+.obs-dc.bl{bottom:-7px;left:-7px;border-width:0 0 2px 2px}
+.obs-dc.br{bottom:-7px;right:-7px;border-width:0 2px 2px 0}
+
+/* floating stat cards */
+.obs-stat{
+  position:absolute;
+  background:rgba(14,20,32,.92);border:1px solid rgba(232,50,26,.28);
+  padding:7px 13px;border-radius:4px;backdrop-filter:blur(6px);
+  animation:statFloat 4s ease-in-out infinite alternate;
+}
+.obs-stat.s1{top:-14px;right:-46px;animation-delay:.6s}
+.obs-stat.s2{bottom:16px;left:-46px;animation-delay:1.4s}
+@keyframes statFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.obs-stat-v{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--red);line-height:1}
+.obs-stat-l{font-size:8.5px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+
+/* ══ TOP-RIGHT BADGE ══════════════════════════════════════════ */
+.obs-badge{
+  position:absolute;top:20px;right:20px;z-index:6;
+  background:rgba(10,14,26,.9);border:1px solid rgba(232,50,26,.32);
+  padding:8px 14px;border-radius:3px;backdrop-filter:blur(6px);
+}
+.obs-badge-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.obs-badge-v{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--red);line-height:1.1}
+
+/* ══ PROGRESS ═════════════════════════════════════════════════ */
+.obs-prog-wrap{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.06);z-index:10}
+.obs-prog{height:100%;background:linear-gradient(90deg,var(--red),var(--red2));width:0%}
+
+/* ══ DOTS ═════════════════════════════════════════════════════ */
+.obs-dots{
+  position:absolute;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:10;
+}
+.obs-d{width:24px;height:3px;background:rgba(255,255,255,.18);border:none;padding:0;cursor:pointer;transition:all .3s;border-radius:2px}
+.obs-d.active{background:var(--red);width:42px}
+
+/* ══ ARROWS ═══════════════════════════════════════════════════ */
+.obs-arrows{
+  position:absolute;top:50%;transform:translateY(-50%);
+  z-index:10;display:flex;justify-content:space-between;
+  width:100%;padding:0 12px;pointer-events:none;
+}
+.obs-arrow{
+  width:38px;height:38px;
+  background:rgba(232,50,26,.12);border:1px solid rgba(232,50,26,.26);
+  color:var(--text);font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:auto;transition:all .2s;border-radius:3px;
+}
+.obs-arrow:hover{background:rgba(232,50,26,.36);border-color:var(--red)}
+
+/* ══ ENTER ANIMATIONS ═════════════════════════════════════════ */
+.obs-slide.enter .obs-tag      {animation:fU .5s .05s both}
+.obs-slide.enter .obs-title    {animation:fU .55s .14s both}
+.obs-slide.enter .obs-sub      {animation:fU .5s .26s both}
+.obs-slide.enter .obs-specs,
+.obs-slide.enter .obs-pills    {animation:fU .5s .36s both}
+.obs-slide.enter .obs-btns     {animation:fU .5s .48s both}
+.obs-slide.enter .obs-device-wrap{animation:fR .6s .1s both}
+.obs-slide.enter .obs-badge    {animation:fD .5s .28s both}
+@keyframes fU{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fD{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ RESPONSIVE — MOBILE FIX ══════════════════════════════════ */
+@media(max-width:900px){
+  .obs-content{
+    flex-direction:column;
+    padding:50px 24px 90px;
+    align-items:flex-start;
+    gap:0;
+    min-height:auto;
+  }
+  .obs-slide{min-height:auto}
+  .obs-right{display:none}
+  .obs-left{max-width:100%;width:100%}
+  .obs-title{font-size:clamp(28px,7vw,40px)}
+  .obs-sub{font-size:13px;max-width:100%}
+  .obs-specs{gap:0}
+  .obs-spec{padding:8px 14px}
+  .obs-btns{flex-wrap:wrap}
+  .obs-badge{top:14px;right:14px}
+  .obs-arrows{display:none}
+  .obs-dots{bottom:16px}
+}
+
+@media(max-width:480px){
+  .obs-content{padding:40px 18px 80px}
+  .obs-title{font-size:clamp(26px,8vw,36px)}
+  .obs-spec{padding:8px 10px}
+  .obs-spec-v{font-size:20px}
+  .obs-spec-l{font-size:9px;letter-spacing:1px}
+  .obs-btn{padding:11px 18px;font-size:10px}
+  .obs-btn2{padding:10px 16px;font-size:10px}
+}
+</style>
+
+<!-- ═══════════════════════════════ SLIDER ══════════════════════════ -->
+<div class="obs" id="obsWrap">
+
+  <!-- ─── SLIDE 1 — OS161FL ─────────────────────────────────────── -->
+  <div class="obs-slide active" id="obss0">
+    <div class="obs-bg">
+      <img class="obs-bg-img"
+        src="https://onspotbiometrics.com/wp-content/uploads/slider/cache/186b63a3c9d05ee03cc858c59b0ecbb7/Onspot-Long-Range-Face-Recognition-Device-Single-Cover-Photo-2.jpg"
+        alt="">
+      <div class="obs-overlay"></div>
+      <div class="obs-blob obs-blob1"></div>
+      <div class="obs-blob obs-blob2"></div>
+      <div class="obs-grid"></div>
+      <div class="obs-stripe"></div>
+    </div>
+    <div class="obs-content">
+      <div class="obs-left">
+        <div class="obs-tag"><span class="obs-dot"></span>Long-Range Face Recognition</div>
+        <div class="obs-title">OS<em>161FL</em><br>Linux Biometric<br>Terminal</div>
+        <div class="obs-sub">Enterprise-grade face recognition running on Linux OS — cloud-connected with ultra-fast 20ms response and recognition distance up to 2.5 metres.</div>
+        <div class="obs-specs">
+          <div class="obs-spec"><div class="obs-spec-v">10K</div><div class="obs-spec-l">Face Capacity</div></div>
+          <div class="obs-spec"><div class="obs-spec-v">20<small>ms</small></div><div class="obs-spec-l">Speed</div></div>
+          <div class="obs-spec"><div class="obs-spec-v">2.5<small>M</small></div><div class="obs-spec-l">Distance</div></div>
+          <div class="obs-spec"><div class="obs-spec-v">10K</div><div class="obs-spec-l">Card Cap.</div></div>
+        </div>
+        <div class="obs-btns">
+          <a href="https://onspotbiometrics.com/product-category/face-device/" class="obs-btn">View Products &#8599;</a>
+          <a href="https://onspotbiometrics.com/" class="obs-btn2">Learn More</a>
+        </div>
+      </div>
+      <div class="obs-right">
+        <div class="obs-device-wrap">
+          <div class="obs-glow"></div>
+          <div class="obs-dc tl"></div><div class="obs-dc tr"></div>
+          <div class="obs-dc bl"></div><div class="obs-dc br"></div>
+          <div class="obs-phone">
+            <div class="obs-phone-screen">
+              <div class="obs-screen-scan"></div>
+              <div class="obs-s-tl"></div><div class="obs-s-tr"></div>
+              <div class="obs-s-bl"></div><div class="obs-s-br"></div>
+              <div class="obs-face-ring"></div>
+              <div class="obs-screen-label">Scanning...</div>
+              <div class="obs-screen-access">Access Granted</div>
+              <div class="obs-screen-time">10:05 AM</div>
+            </div>
+          </div>
+          <div class="obs-stat s1"><div class="obs-stat-v">Linux</div><div class="obs-stat-l">OS Platform</div></div>
+          <div class="obs-stat s2"><div class="obs-stat-v">Cloud</div><div class="obs-stat-l">Connected</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obs-badge"><div class="obs-badge-l">Onspot</div><div class="obs-badge-v">OS161FL</div></div>
+  </div>
+
+  <!-- ─── SLIDE 2 — Mask / Combo ────────────────────────────────── -->
+  <div class="obs-slide" id="obss1">
+    <div class="obs-bg">
+      <img class="obs-bg-img"
+        src="https://onspotbiometrics.com/wp-content/uploads/slider/cache/27beeb26f09e93645cda8571fd5cb7cd/Onspot-Long-Range-Face-Recognition-Device-Combo-Cover-Photo.jpg"
+        alt="">
+      <div class="obs-overlay"></div>
+      <div class="obs-blob obs-blob1" style="background:radial-gradient(circle,rgba(20,80,200,.35),transparent 70%)"></div>
+      <div class="obs-blob obs-blob2" style="animation-delay:1.5s"></div>
+      <div class="obs-grid"></div>
+      <div class="obs-stripe" style="right:33%"></div>
+    </div>
+    <div class="obs-content">
+      <div class="obs-left">
+        <div class="obs-tag"><span class="obs-dot"></span>Complete Biometric Platform</div>
+        <div class="obs-title">Mask-Ready<br><em>AI Face</em><br>Recognition</div>
+        <div class="obs-sub">Advanced algorithm recognises faces even through masks — with real-time liveness detection to prevent photo and video spoofing. Multi-mode: face, fingerprint, card, and password.</div>
+        <div class="obs-pills">
+          <div class="obs-pill"><b>&#9632;</b> Mask Detection</div>
+          <div class="obs-pill"><b>&#9632;</b> Liveness Check</div>
+          <div class="obs-pill"><b>&#9632;</b> Multi-Biometric</div>
+          <div class="obs-pill"><b>&#9632;</b> Access Control</div>
+          <div class="obs-pill"><b>&#9632;</b> Temperature Scan</div>
+          <div class="obs-pill"><b>&#9632;</b> Cloud Sync</div>
+        </div>
+        <div class="obs-btns">
+          <a href="https://onspotbiometrics.com/product-category/face-device/" class="obs-btn">Face Terminals &#8599;</a>
+          <a href="https://onspotbiometrics.com/" class="obs-btn2">Explore Solutions</a>
+        </div>
+      </div>
+      <div class="obs-right">
+        <div class="obs-device-wrap">
+          <div class="obs-glow" style="background:radial-gradient(circle,rgba(20,100,255,.18),transparent 68%)"></div>
+          <div class="obs-dc tl"></div><div class="obs-dc tr"></div>
+          <div class="obs-dc bl"></div><div class="obs-dc br"></div>
+          <div class="obs-phone">
+            <div class="obs-phone-screen">
+              <div class="obs-screen-scan"></div>
+              <div class="obs-s-tl"></div><div class="obs-s-tr"></div>
+              <div class="obs-s-bl"></div><div class="obs-s-br"></div>
+              <div style="width:58px;height:36px;border:2px solid rgba(232,50,26,.8);border-radius:8px 8px 13px 13px;margin-top:20px;display:flex;align-items:center;justify-content:center;animation:ringPulse 2.2s ease-in-out infinite">
+                <div style="width:32px;height:16px;border:1.5px solid rgba(232,50,26,.5);border-radius:5px;background:rgba(232,50,26,.1)"></div>
+              </div>
+              <div class="obs-screen-label">Mask Detected</div>
+              <div class="obs-screen-access">Identity Verified</div>
+              <div style="font-size:7px;color:rgba(100,200,100,.75);letter-spacing:1px;margin-top:3px">Liveness: PASS</div>
+              <div class="obs-screen-time">10:05 AM</div>
+            </div>
+          </div>
+          <div class="obs-stat s1"><div class="obs-stat-v">AI</div><div class="obs-stat-l">Algorithm</div></div>
+          <div class="obs-stat s2"><div class="obs-stat-v">Live</div><div class="obs-stat-l">Detection</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obs-badge"><div class="obs-badge-l">Onspot</div><div class="obs-badge-v">Combo</div></div>
+  </div>
+
+  <!-- ─── SLIDE 3 — OS123FWL ────────────────────────────────────── -->
+  <div class="obs-slide" id="obss2">
+    <div class="obs-bg">
+      <img class="obs-bg-img"
+        src="https://onspotbiometrics.com/wp-content/uploads/slider/cache/0a996fadaddd39137b702a49decae162/Onspot-Long-Range-Face-Recognition-Device-Single-Cover-Photo-3.jpg"
+        alt="">
+      <div class="obs-overlay"></div>
+      <div class="obs-blob obs-blob1" style="background:radial-gradient(circle,rgba(232,110,20,.32),transparent 70%)"></div>
+      <div class="obs-blob obs-blob2" style="animation-delay:2.5s"></div>
+      <div class="obs-grid"></div>
+      <div class="obs-stripe" style="right:27%"></div>
+    </div>
+    <div class="obs-content">
+      <div class="obs-left">
+        <div class="obs-tag"><span class="obs-dot"></span>Android Biometric Terminal</div>
+        <div class="obs-title">OS<em>123FWL</em><br>Face + Finger<br><em>+ Card</em></div>
+        <div class="obs-sub">Android-powered 3-in-1 attendance terminal combining face recognition, fingerprint scanning, and card reading — ideal for offices, factories, schools, and hospitals.</div>
+        <div class="obs-specs">
+          <div class="obs-spec"><div class="obs-spec-v">3<small>-in-1</small></div><div class="obs-spec-l">Auth Modes</div></div>
+          <div class="obs-spec"><div class="obs-spec-v">Hi<small>-Spd</small></div><div class="obs-spec-l">Recognition</div></div>
+          <div class="obs-spec"><div class="obs-spec-v">99<small>%+</small></div><div class="obs-spec-l">Accuracy</div></div>
+          <div class="obs-spec"><div class="obs-spec-v">24/7</div><div class="obs-spec-l">Operation</div></div>
+        </div>
+        <div class="obs-btns">
+          <a href="https://onspotbiometrics.com/product-category/fingerprint-device/" class="obs-btn">Fingerprint Terminals &#8599;</a>
+          <a href="https://onspotbiometrics.com/" class="obs-btn2">Get a Quote</a>
+        </div>
+      </div>
+      <div class="obs-right">
+        <div class="obs-device-wrap">
+          <div class="obs-glow" style="background:radial-gradient(circle,rgba(232,100,20,.2),transparent 68%)"></div>
+          <div class="obs-dc tl"></div><div class="obs-dc tr"></div>
+          <div class="obs-dc bl"></div><div class="obs-dc br"></div>
+          <div class="obs-phone">
+            <div class="obs-phone-screen">
+              <div class="obs-screen-scan"></div>
+              <div class="obs-s-tl"></div><div class="obs-s-tr"></div>
+              <div class="obs-s-bl"></div><div class="obs-s-br"></div>
+              <div class="obs-face-ring" style="margin-top:14px"></div>
+              <div class="obs-screen-label">Fingerprint</div>
+              <svg width="38" height="38" viewBox="0 0 40 40" style="margin-top:5px;opacity:.7">
+                <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(232,50,26,.7)" stroke-width="1.5"/>
+                <circle cx="20" cy="20" r="11" fill="none" stroke="rgba(232,50,26,.5)" stroke-width="1.5"/>
+                <circle cx="20" cy="20" r="6" fill="none" stroke="rgba(232,50,26,.4)" stroke-width="1.5"/>
+                <circle cx="20" cy="20" r="2" fill="rgba(232,50,26,.6)"/>
+              </svg>
+              <div class="obs-screen-access">Time Attendance</div>
+              <div class="obs-screen-time">10:05 AM</div>
+            </div>
+          </div>
+          <div class="obs-stat s1"><div class="obs-stat-v">Android</div><div class="obs-stat-l">OS Platform</div></div>
+          <div class="obs-stat s2"><div class="obs-stat-v">3-in-1</div><div class="obs-stat-l">Biometric</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obs-badge"><div class="obs-badge-l">Android OS</div><div class="obs-badge-v">Time &amp; Att.</div></div>
+  </div>
+
+  <!-- ── Controls ── -->
+  <div class="obs-prog-wrap"><div class="obs-prog" id="obsBar"></div></div>
+  <div class="obs-dots">
+    <button class="obs-d active" onclick="obsGo(0)"></button>
+    <button class="obs-d" onclick="obsGo(1)"></button>
+    <button class="obs-d" onclick="obsGo(2)"></button>
+  </div>
+  <div class="obs-arrows">
+    <button class="obs-arrow" id="obsPrev">&#8592;</button>
+    <button class="obs-arrow" id="obsNext">&#8594;</button>
+  </div>
+</div>
+<!-- ═══════════════════════════════ END SLIDER ═══════════════════════ -->
+
+<script>
+(function(){
+  var slides=document.querySelectorAll('.obs-slide');
+  var dots=document.querySelectorAll('.obs-d');
+  var bar=document.getElementById('obsBar');
+  var cur=0,n=slides.length,timer=null,raf=null,DUR=6000;
+
+  function show(i){
+    slides[cur].classList.remove('active','enter');
+    dots[cur].classList.remove('active');
+    cur=(i+n)%n;
+    slides[cur].classList.add('active');
+    void slides[cur].offsetWidth;
+    slides[cur].classList.add('enter');
+    dots[cur].classList.add('active');
+    tick();
+  }
+
+  function tick(){
+    if(raf)cancelAnimationFrame(raf);
+    if(timer)clearTimeout(timer);
+    bar.style.transition='none';
+    bar.style.width='0%';
+    void bar.offsetWidth;
+    var t0=performance.now();
+    function fr(t){
+      var p=Math.min((t-t0)/DUR*100,100);
+      bar.style.width=p+'%';
+      if(p<100)raf=requestAnimationFrame(fr);
+    }
+    raf=requestAnimationFrame(fr);
+    timer=setTimeout(function(){show(cur+1);},DUR);
+  }
+
+  document.getElementById('obsNext').onclick=function(){show(cur+1);};
+  document.getElementById('obsPrev').onclick=function(){show(cur-1);};
+  window.obsGo=function(i){show(i);};
+
+  /* ── Touch / Swipe support for mobile ── */
+  var touchStartX=0;
+  var wrap=document.getElementById('obsWrap');
+  wrap.addEventListener('touchstart',function(e){touchStartX=e.touches[0].clientX;},{passive:true});
+  wrap.addEventListener('touchend',function(e){
+    var diff=touchStartX-e.changedTouches[0].clientX;
+    if(Math.abs(diff)>40){diff>0?show(cur+1):show(cur-1);}
+  },{passive:true});
+
+  slides[0].classList.add('enter');
+  tick();
+})();
+</script>

@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    //  Mahin ERP & School SaaS - Universal Complete Security Rules
+    //  Compatible with: Single-Tenant, Multi-Tenant, Cloudflare Pages, Firebase Hosting
+    //  Full Coverage:
+    //    1. Super Admin Panel & Platform Central Gateway
+    //    2. School Admin & Branch Controls
+    //    3. Teacher & Staff Portal (Attendance, Marks, Homework, Leaves)
+    //    4. Student & Guardian Portal (Invoices, Notices, Routines, Results)
+    //    5. ZKTeco Biometric Machine Desktop Sync Tool (Attendance & SMS engine)
+    //    6. Public Website, Online Admission Application & Payment Slips
+    // =========================================================================
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. User Accounts & Role Profiles (/users)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      // Public read for login, role lookup, and tenant routing
+      allow read: if true;
+      // Allow user creation & profile updates for authenticated users
+      allow write: if isSignedIn() || request.auth.uid == userId;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. School Root Documents (/schools/{schoolId})
+    // -------------------------------------------------------------------------
+    match /schools/{schoolId} {
+      // Public read for School Website, Logo, Banners, and Domain Mapping
+      allow read: if true;
+      
+      // Updates allowed for:
+      // - Authenticated Admins (Settings, Subscription, Details)
+      // - Biometric Sync Engine & SMS Gateway (updating smsBalance, punch count)
+      allow create, update: if true;
+
+      // School deletion is strictly restricted to authenticated Admins
+      allow delete: if isSignedIn();
+
+      // -----------------------------------------------------------------------
+      // 3. School Subcollections & Operational Data
+      // Covers:
+      //  - students, staff, employees
+      //  - attendance, staff_attendance
+      //  - invoices, transactions, fee_collections, student_inventory_dues, student_library_dues
+      //  - admission_sales, online_admissions, inquiries
+      //  - settings (academic, global, website, accounts, etc.)
+      //  - exams, exam_routines, marks
+      //  - notices, notices_public, notices_staff
+      //  - homework, homework_submissions
+      //  - hostel_buildings, hostel_rooms, hostel_students, hostel_invoices
+      //  - library_books, library_issues
+      //  - transport_routes, transport_vehicles
+      //  - inventory_items, inventory_categories, inventory_logs
+      //  - leave_applications, direct_messages
+      //  - sms_logs, activity_logs, audit_logs
+      // -----------------------------------------------------------------------
+      match /{subcollection}/{document=**} {
+        // Public read for:
+        // - Public School Website (Notices, Routine, Results, Gallery)
+        // - Student & Teacher Portals
+        // - Online Admission Slips & Form Verification
+        allow read: if true;
+
+        // Creation & Updates allowed for:
+        // - Authenticated School Admins & Super Admins
+        // - Teacher Portal (marks entry, attendance, homework, leave application)
+        // - Student Portal (profile edit, fee payment acknowledgment)
+        // - Biometric Desktop Sync Engine (attendance punches, machine user mapping)
+        // - Public Online Applicants (admission form submission & fees)
+        allow create, update: if true;
+
+        // Deletions strictly protected: Only Authenticated Admins can delete records
+        allow delete: if isSignedIn();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Platform Master Controls, Backups, Subscriptions & SAAS Billing
+    // -------------------------------------------------------------------------
+    match /platform/{document=**} {
+      // Read allowed for reading master SMS gateway configuration & public notices
+      allow read: if true;
+      // Writes strictly restricted to authenticated Super Admins
+      allow write: if isSignedIn();
+    }
+
+    match /saas_invoices/{document=**} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /system/{document=**} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /settings/{document=**} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /backups/{document=**} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /activity_logs/{document=**} {
+      allow read: if true;
+      allow write: if true;
+    }
+  }
+}

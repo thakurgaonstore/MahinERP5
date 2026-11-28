@@ -1,0 +1,166 @@
+/* Ported Admission CSS (Blogger Ready to React) */
+.moduleHeader {
+  background: linear-gradient(135deg, #004d99, #002244);
+  padding: 20px;
+  text-align: center;
+  color: white;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.moduleHeader h1 {
+  margin: 0;
+  font-size: 24px;
+  color: white;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  margin-bottom: 20px;
+  border-top: 4px solid #004d99;
+}
+
+.cardTitle {
+  font-size: 18px;
+  font-weight: 700;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  color: #004d99;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.formGroupFull {
+  grid-column: 1 / -1;
+}
+
+.formGroup label {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.formGroup select,
+.formGroup input,
+.formGroup textarea {
+  padding: 10px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.formGroup select:focus,
+.formGroup input:focus,
+.formGroup textarea:focus {
+  border-color: #004d99;
+  box-shadow: 0 0 0 3px rgba(0, 77, 153, 0.12);
+}
+
+.btnSubmit {
+  width: 100%;
+  padding: 14px;
+  background: #004d99;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+  transition: opacity 0.2s;
+}
+
+.btnSubmit:hover {
+  opacity: 0.9;
+}
+
+.fileUploadArea {
+  border: 2px dashed #004d99;
+  padding: 20px;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #f8fafc;
+  display: block;
+}
+
+.fileUploadArea input {
+  display: none;
+}
+
+.previewImg {
+  max-width: 100px;
+  max-height: 100px;
+  margin-top: 10px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  display: none;
+}
+
+.previewImg.show {
+  display: inline-block;
+}
+
+.tabContainer {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.tabBtn {
+  padding: 10px 20px;
+  border: none;
+  background: #e2e8f0;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #475569;
+  transition: all 0.2s;
+}
+
+.tabBtn.active {
+  background: #004d99;
+  color: white;
+}
+
+.autoGenBtn {
+  padding: 10px;
+  background: #004d99;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.editSearchBox {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #eef2f7;
+  border-radius: 8px;
+}
+
+.inputGroupRow {
+  display: flex;
+  gap: 5px;
+}

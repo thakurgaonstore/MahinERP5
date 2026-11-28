@@ -1,0 +1,6 @@
+/* App Specific Styles - Kept minimal as we use modular CSS or global classes */
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}

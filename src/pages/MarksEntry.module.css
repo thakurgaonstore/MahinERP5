@@ -1,0 +1,295 @@
+.marksApp {
+  background: var(--bg-main);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+  color: white;
+  padding: 20px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(13, 148, 136, 0.2);
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 10px;
+  overflow-x: auto;
+}
+
+.tabBtn {
+  padding: 12px 20px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+  transition: 0.3s;
+  font-size: 16px;
+}
+
+.tabBtn.active {
+  background: var(--primary-color);
+  color: white;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  margin-bottom: 20px;
+  border-top: 4px solid var(--primary-color);
+}
+
+.cardTitle {
+  margin-top: 0;
+  color: var(--primary-color);
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.formGroup label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.formControl {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  box-sizing: border-box;
+  font-size: 14px;
+  color: #0f172a;
+  font-weight: 600;
+  background: #ffffff;
+}
+
+.formControl:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.btn {
+  background: var(--accent-green);
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 15px;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.btnBlue {
+  background: var(--accent-blue);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  font-size: 14px;
+  min-width: 600px;
+  color: #0f172a;
+}
+
+th, td {
+  border: 1px solid #e2e8f0;
+  padding: 14px 16px;
+  text-align: left;
+  color: #0f172a;
+}
+
+th {
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 800;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.obtainedInput {
+  width: 90px;
+  text-align: center;
+  border: 2px solid #cbd5e1;
+  font-weight: 800;
+  color: #0f172a;
+  border-radius: 6px;
+  padding: 8px;
+  outline: none;
+  background: #ffffff;
+}
+
+.obtainedInput:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+}
+
+/* Redesigned Marks Input Filter Bar */
+.filterBar {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: flex-end;
+  margin-bottom: 25px;
+}
+
+.filterBar .formGroup {
+  flex: 1;
+  min-width: 150px;
+  margin-bottom: 0;
+}
+
+.filterBar .formGroup label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.filterBar .formControl {
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  color: #1e293b;
+  background: #f8fafc;
+}
+
+.filterBar .formControl:focus {
+  border-color: #3b82f6;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.searchBtn {
+  background: #1e40af;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 24px;
+  font-weight: bold;
+  cursor: pointer;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.searchBtn:hover {
+  background: #1e3a8a;
+  transform: translateY(-1px);
+}
+
+/* Summary Text */
+.summaryHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  background: #f8fafc;
+  padding: 15px 20px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.studentCount {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1e40af;
+}
+
+.summaryText {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.summaryText span {
+  color: #2563eb;
+}
+
+.summaryText .totalMark {
+  color: #dc2626;
+}
+
+/* Blue Table Header */
+.blueHeaderTable {
+  overflow-x: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.blueHeaderTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.blueHeaderTable th {
+  background-color: #1e40af;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+  vertical-align: middle;
+  padding: 12px 10px;
+  font-size: 13px;
+}
+
+.blueHeaderTable td {
+  border: 1px solid #e2e8f0;
+  vertical-align: middle;
+  padding: 12px 14px;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.blueHeaderTable tr:nth-child(even) td {
+  background-color: #f8fafc;
+}
