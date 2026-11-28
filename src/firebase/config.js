@@ -4,12 +4,12 @@ import { getFirestore } from 'firebase/firestore';
 
 // Primary Shared Firebase configuration loaded from environment variables (.env.local)
 export const primaryFirebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBxuDWGlluO5StMqqHTU01Pg0MWiQpDO_Q",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "mahinerp5.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "mahinerp5",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "mahinerp5.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "570442110274",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:570442110274:web:707f9d55f5ec717ef4e4db"
 };
 
 // Initialize Primary Shared Firebase
