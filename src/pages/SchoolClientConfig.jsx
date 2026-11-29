@@ -28,7 +28,7 @@ const SchoolClientConfig = () => {
     paymentInstruction: 'সেন্ড মানি করার পর রেফারেন্সে শিক্ষার্থীর রোল নং ও ইনভয়েস আইডি লিখুন এবং ট্রানজেকশন আইডিটি অফিসে জমা দিন।',
     invoiceSmsText: '[Name] (ID: [ID]), আপনার [Month] মাসের ফি ৳[Amount] গ্রহণ করা হয়েছে। ধন্যবাদ।',
     presentSmsStatus: 'true', absentSmsStatus: 'true', invoiceSmsStatus: 'true', presentSmsText: '[Name] (ID: [ID]) আজ [Time] এ স্কুলে উপস্থিত হয়েছে। ধন্যবাদ।', absentSmsText: '[Name] (ID: [ID]) আজ স্কুলে অনুপস্থিত। অনুগ্রহ করে যোগাযোগ করুন।',
-    machineApiKey: '', currency: '৳', currentSession: '2026-2027',
+    machineApiKey: '', deviceSerialNumber: '', deviceModel: '', currency: '৳', currentSession: '2026-2027',
     cloudinaryCloudName: '',
     cloudinaryUploadPreset: '',
     reportCardTemplate: 'classic',
@@ -703,23 +703,115 @@ const SchoolClientConfig = () => {
         </div>
       </div>
 
-      {/* 8. Core System Options */}
+      {/* 8. Cloud Biometric Machine Settings (ADMS / PC-Free) */}
+      <div className={`${styles.card} ${styles.cardCyan}`} style={{ border: '2px solid #38bdf8' }}>
+        <div className={styles.cardHeader}>
+          <div className={`${styles.cardIconCircle} ${styles.iconCyan}`}>☁️</div>
+          <div className={styles.cardHeaderInfo}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 className={styles.cardTitle}>ক্লাউড বায়োমেট্রিক মেশিন কানেকশন (Cloud ADMS Device Settings)</h3>
+              <span style={{ fontSize: '11px', background: '#0284c7', color: '#fff', padding: '2px 8px', borderRadius: '12px', fontWeight: '700' }}>
+                ১০০% পিসি-মুক্ত (No PC Needed)
+              </span>
+            </div>
+            <p className={styles.cardSubtitle}>স্কুলে কোনো কম্পিউটার চালু না রেখেই ZKTeco বা Stellar মেশিন থেকে সরাসরি ক্লাউডে হাজিরা ও অটো SMS</p>
+          </div>
+        </div>
+
+        <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: '12px', padding: '16px', marginBottom: '20px' }}>
+          <h4 style={{ margin: '0 0 8px', color: '#0369a1', fontSize: '15px', fontWeight: '800' }}>
+            📋 মেশিনের স্ক্রিনে ক্লাউড সার্ভার সেটিংস দিন (ZKTeco ADMS Setup):
+          </h4>
+          <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#334155' }}>
+            মেশিনে Wi-Fi বা ল্যান কেবল কানেক্ট করে মেন্যু থেকে <code>Comm. ➔ Cloud Server Settings</code> (বা ADMS সেটিংস)-এ যান এবং নিচের মানগুলো দিন:
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+            <div style={{ background: '#ffffff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+              <span style={{ fontSize: '11.5px', color: '#64748b', fontWeight: '600', display: 'block' }}>Server Mode:</span>
+              <strong style={{ fontSize: '14px', color: '#0f172a' }}>ADMS</strong>
+            </div>
+            <div style={{ background: '#ffffff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+              <span style={{ fontSize: '11.5px', color: '#64748b', fontWeight: '600', display: 'block' }}>Enable Domain Name:</span>
+              <strong style={{ fontSize: '14px', color: '#059669' }}>ON (সক্রিয় করুন)</strong>
+            </div>
+            <div style={{ background: '#ffffff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', gridColumn: 'span 2' }}>
+              <span style={{ fontSize: '11.5px', color: '#64748b', fontWeight: '600', display: 'block' }}>Server Address / Domain:</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+                <code style={{ fontSize: '13px', color: '#0284c7', fontWeight: '700', background: '#f1f5f9', padding: '3px 8px', borderRadius: '4px', flex: 1 }}>
+                  mahinerp-school.shopthakurgaon.workers.dev
+                </code>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText('mahinerp-school.shopthakurgaon.workers.dev');
+                    alert('✅ Server Address কপি হয়েছে!');
+                  }}
+                  style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer', fontWeight: '700' }}
+                >
+                  কপি করুন
+                </button>
+              </div>
+            </div>
+            <div style={{ background: '#ffffff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+              <span style={{ fontSize: '11.5px', color: '#64748b', fontWeight: '600', display: 'block' }}>Server Port:</span>
+              <strong style={{ fontSize: '14px', color: '#0f172a' }}>80 (SSL হলে 443)</strong>
+            </div>
+            <div style={{ background: '#ffffff', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+              <span style={{ fontSize: '11.5px', color: '#64748b', fontWeight: '600', display: 'block' }}>Enable Proxy Server:</span>
+              <strong style={{ fontSize: '14px', color: '#dc2626' }}>OFF</strong>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.formGrid}>
+          <div className={styles.formGroup}>
+            <label>মেশিনের সিরিয়াল নম্বর (Device Serial Number - SN)</label>
+            <input 
+              type="text" 
+              name="deviceSerialNumber" 
+              value={config.deviceSerialNumber || ''} 
+              onChange={handleChange} 
+              placeholder="যেমন: CKTL2345678 (মেশিনের পেছনের স্টিকার থেকে)" 
+            />
+            <small style={{ color: '#0284c7', fontSize: '11px', display: 'block', marginTop: '4px', fontWeight: '500' }}>
+              🔍 মেশিনের পেছনে থাকা স্টিকার অথবা Menu ➔ System Info ➔ Device Info থেকে SN নম্বরটি এখানে দিন।
+            </small>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label>মেশিন মডেল / ব্র্যান্ড (Device Model)</label>
+            <input 
+              type="text" 
+              name="deviceModel" 
+              value={config.deviceModel || ''} 
+              onChange={handleChange} 
+              placeholder="যেমন: ZKTeco SenseFace M2F-LR / MB20 / K40" 
+            />
+            <small style={{ color: '#64748b', fontSize: '11px', display: 'block', marginTop: '4px' }}>
+              ⭐ সমর্থিত মডেল: ZKTeco SenseFace M2F-LR, MB20, MB360, K40 ADMS, Stellar FC-01
+            </small>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label>Machine API Key (ঐচ্ছিক ব্যাকআপ কি)</label>
+            <input type="text" name="machineApiKey" value={config.machineApiKey || ''} onChange={handleChange} placeholder="আপনার ইচ্ছামত সিক্রেট কি" />
+            <small style={{ color: '#64748b', fontSize: '11px', display: 'block', marginTop: '4px' }}>
+              🔒 অতিরিক্ত নিরাপত্তার জন্য যেকোনো গোপন কোড দিতে পারেন।
+            </small>
+          </div>
+        </div>
+      </div>
+
+      {/* 9. Core System Options */}
       <div className={`${styles.card} ${styles.cardSlate}`}>
         <div className={styles.cardHeader}>
           <div className={`${styles.cardIconCircle} ${styles.iconSlate}`}>⚙️</div>
           <div className={styles.cardHeaderInfo}>
             <h3 className={styles.cardTitle}>সিস্টেম ও সিকিউরিটি অপশন (Core System & Security)</h3>
-            <p className={styles.cardSubtitle}>মেশিন বায়োমেট্রিক এপিআই, মুদ্রা প্রতীক, চলতি সেশন এবং প্রধান এডমিন লগইন ক্রেডেনশিয়াল</p>
+            <p className={styles.cardSubtitle}>মুদ্রা প্রতীক, চলতি সেশন এবং প্রধান এডমিন লগইন ক্রেডেনশিয়াল</p>
           </div>
         </div>
         <div className={styles.formGrid}>
-          <div className={styles.formGroup}>
-            <label>Machine API Key (ZKTeco/ডিজিটাল ডিভাইস)</label>
-            <input type="text" name="machineApiKey" value={config.machineApiKey || ''} onChange={handleChange} placeholder="আপনার ইচ্ছামত যেকোনো সিক্রেট কি (যেমন: ALHUDA_KEY_2026)" />
-            <small style={{ color: '#059669', fontSize: '11px', display: 'block', marginTop: '4px', fontWeight: '500' }}>
-              🔒 ZKTeco ডেক্সটপ অ্যাপের সাথে যুক্ত করতে এখানে আপনার পছন্দমত যেকোনো সিক্রেট কী দিন।
-            </small>
-          </div>
           <div className={styles.formGroup}>
             <label>মুদ্রা প্রতীক (Currency Symbol)</label>
             <input type="text" name="currency" value={config.currency} onChange={handleChange} placeholder="৳" />

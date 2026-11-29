@@ -407,7 +407,7 @@ const AttendanceSystem = () => {
 
       if (querySnap.empty) {
         setLoadingBiometric(false);
-        return alert(`⚠️ নির্বাচিত তারিখের (${takeDate}) জন্য কোনো মেশিন পাঞ্চ রেকর্ড পাওয়া যায়নি!\n\n১. নিশ্চিত করুন যে স্কুলের কম্পিউটারে 'MahinERP_ZKTeco_Sync.exe' চালু আছে।\n২. মেশিনে শিক্ষার্থীরা পাঞ্চ করেছে কিনা নিশ্চিত হন।`);
+        return alert(`⚠️ নির্বাচিত তারিখের (${takeDate}) জন্য কোনো ক্লাউড মেশিন পাঞ্চ রেকর্ড পাওয়া যায়নি!\n\n১. নিশ্চিত করুন যে মেশিনে ইন্টারনেট সংযোগ (Wi-Fi বা LAN) সচল আছে।\n২. মেশিনের Cloud Server Settings-এ সঠিক ক্লাউড সার্ভার অ্যাড্রেস ও পোর্ট দেওয়া আছে কিনা যাচাই করুন।\n৩. শিক্ষার্থীরা মেশিনে পাঞ্চ করেছে কিনা নিশ্চিত হন।`);
       }
 
       const punchedIds = new Map();
@@ -878,7 +878,7 @@ const AttendanceSystem = () => {
 
       if (querySnap.empty) {
         setLoadingBiometric(false);
-        return alert(`⚠️ নির্বাচিত তারিখের (${staffTakeDate}) জন্য কোনো মেশিন পাঞ্চ রেকর্ড পাওয়া যায়নি!\n\n১. নিশ্চিত করুন যে স্কুলের কম্পিউটারে 'MahinERP_ZKTeco_Sync.exe' চালু আছে।\n২. মেশিনে স্টাফদের আইডি বা মোবাইল নম্বর ঠিকমতো নথিভুক্ত আছে কিনা দেখুন।`);
+        return alert(`⚠️ নির্বাচিত তারিখের (${staffTakeDate}) জন্য কোনো ক্লাউড মেশিন পাঞ্চ রেকর্ড পাওয়া যায়নি!\n\n১. নিশ্চিত করুন যে মেশিনে ইন্টারনেট সংযোগ (Wi-Fi বা LAN) সচল আছে।\n২. মেশিনে স্টাফদের Staff ID বা রোল ঠিকমতো নথিভুক্ত আছে কিনা দেখুন।\n৩. মেশিনের Cloud Server Settings সঠিক দেওয়া আছে কিনা যাচাই করুন।`);
       }
 
       const punchedIds = new Map();
@@ -1342,14 +1342,24 @@ const AttendanceSystem = () => {
               })()}
 
               {/* Dual Mode Enhancements */}
+              {/* Dual Mode Enhancements */}
               <div className={styles.dualModeSection}>
-                <div className={styles.modeCard}>
-                  <h4>👆 Biometric Device Sync</h4>
-                  <p>Fetch attendance directly from ZKTeco/Stellar FC-01/WA11F devices.</p>
+                <div className={styles.modeCard} style={{ border: '1.5px solid #38bdf8', background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <h4 style={{ margin: 0, color: '#0369a1', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      ☁️ ক্লাউড বায়োমেট্রিক হাজিরা (ADMS)
+                    </h4>
+                    <span style={{ fontSize: '11px', background: '#0284c7', color: '#fff', padding: '2px 8px', borderRadius: '12px', fontWeight: '700' }}>
+                      ১০০% পিসি-মুক্ত (No PC Needed)
+                    </span>
+                  </div>
+                  <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#0c4a6e' }}>
+                    স্কুলে কোনো কম্পিউটার অন রাখা ছাড়াই ZKTeco বা Stellar মেশিন থেকে সরাসরি ক্লাউডে রিয়েল-টাইম হাজিরা রেকর্ড ও অটো SMS।
+                  </p>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button 
                       className={`${styles.btn} ${styles.btnPrimary}`} 
-                      style={{ background: 'var(--accent-blue)' }}
+                      style={{ background: '#0284c7', boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.3)' }}
                       disabled={loadingBiometric}
                       onClick={handleLoadBiometricFromCloud}
                     >
@@ -1357,16 +1367,16 @@ const AttendanceSystem = () => {
                     </button>
                     <button 
                       className={styles.btn} 
-                      style={{ background: '#475569', color: '#fff' }}
+                      style={{ background: '#0f172a', color: '#fff' }}
                       onClick={() => setShowBiometricModal(true)}
                     >
-                      ⚙️ Setup Info
+                      📖 মেশিন কানেকশন গাইড
                     </button>
                   </div>
                 </div>
                 <div className={styles.modeCard}>
-                  <h4>📁 Universal Attendance Import (Excel / CSV / RAMS)</h4>
-                  <p>Directly import files from RAMS, Stellar, ZKTeco, USB logs, or Excel.</p>
+                  <h4>📁 সার্বজনীন হাজিরা ফাইল ইম্পোর্ট (Excel / CSV / RAMS)</h4>
+                  <p>RAMS, Stellar, ZKTeco অথবা পেনড্রাইভের লগ ফাইল সরাসরি আপলোড করুন।</p>
                   <button 
                     className={`${styles.btn} ${styles.btnPrimary}`} 
                     style={{ background: 'var(--accent-green)' }}
@@ -1381,44 +1391,147 @@ const AttendanceSystem = () => {
               {showBiometricModal && (
                 <div style={{
                   position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-                  background: 'rgba(15, 23, 42, 0.75)', zIndex: 9999,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'
+                  background: 'rgba(15, 23, 42, 0.8)', zIndex: 9999,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
                 }}>
                   <div style={{
-                    background: '#ffffff', borderRadius: '16px', maxWidth: '650px', width: '100%',
-                    padding: '28px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', position: 'relative',
-                    color: '#0f172a'
+                    background: '#ffffff', borderRadius: '18px', maxWidth: '720px', width: '100%',
+                    maxHeight: '92vh', overflowY: 'auto', padding: '26px', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+                    position: 'relative', color: '#0f172a'
                   }}>
                     <button 
                       onClick={() => setShowBiometricModal(false)}
-                      style={{ position: 'absolute', top: '16px', right: '16px', background: '#f1f5f9', border: 'none', borderRadius: '50%', width: '32px', height: '32px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', color: '#64748b' }}
+                      style={{ position: 'absolute', top: '16px', right: '16px', background: '#f1f5f9', border: 'none', borderRadius: '50%', width: '34px', height: '34px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', color: '#64748b' }}
                     >
                       ✕
                     </button>
                     
-                    <h3 style={{ margin: '0 0 8px', fontSize: '20px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      ⚡ বায়োমেট্রিক মেশিন অটো-সিঙ্ক গাইড
-                    </h3>
-                    <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#64748b' }}>
-                      যেকোনো ব্র্যান্ডের বায়োমেট্রিক মেশিন থেকে Mahin ERP-তে স্বয়ংক্রিয়ভাবে হাজিরা লোড করার নিয়মাবলী:
-                    </p>
-
-                    <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '10px', padding: '16px', marginBottom: '16px', fontSize: '13.5px', lineHeight: '1.6' }}>
-                      <strong style={{ color: '#2563eb' }}>১. ZKTeco / Stellar মেশিন কানেকশন (Port 4370):</strong><br/>
-                      - মেশিনের স্ক্রিনে দেওয়া লোকাল আইপি (যেমন: <code>192.168.1.110</code>) এবং পোর্ট <code>4370</code> দিন। (যদি 4370 কাজ না করে তবে <code>5005</code> দিন)।<br/>
-                      - <span style={{ color: '#dc2626', fontWeight: 'bold' }}>⚠️ জরুরি নিয়ম:</span> মেশিনে তার (Ethernet) এবং ওয়াইফাই (Wi-Fi) দুটো একসাথে চালু রাখবেন না! তার খুলে শুধু ওয়াইফাই অথবা ওয়াইফাই বন্ধ করে শুধু তার ব্যবহার করুন।<br/>
-                      - ডেস্কটপ টুল <code>MahinERP_ZKTeco_Sync.exe</code> ব্যাকগ্রাউন্ডে চালু রাখলেই প্রতি মিনিটে অটো সিঙ্ক হবে।<br/>
-                      <br/>
-                      <strong style={{ color: '#d97706' }}>২. RAMS (rumytechnologies.com) সফটওয়্যার ব্যবহারকারী স্কুল:</strong><br/>
-                      - কোনো কনফিগারেশন ছাড়াই RAMS থেকে <b>Excel / CSV</b> ডাউনলোড করে পাশের <b>"Open Upload System"</b>-এ আপলোড করলেই সাথে সাথে হাজিরা বসে যাবে।
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '26px' }}>☁️</span>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: '20px', color: '#0f172a', fontWeight: '800' }}>
+                          ক্লাউড বায়োমেট্রিক মেশিন কানেকশন নির্দেশিকা (ADMS)
+                        </h3>
+                        <p style={{ margin: '2px 0 0', fontSize: '13px', color: '#0284c7', fontWeight: '600' }}>
+                          Mahin ERP 5 — কম্পিউটার ছাড়াই সরাসরি মেশিন থেকে ক্লাউডে লাইভ হাজিরা ও অটো SMS
+                        </p>
+                      </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                    {/* Quick Highlights Badge */}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', margin: '14px 0 16px' }}>
+                      <span style={{ fontSize: '12px', background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', padding: '3px 10px', borderRadius: '12px', fontWeight: '700' }}>
+                        ✅ কোনো পিসিতে সফটওয়্যার ওপেন রাখা লাগবে না
+                      </span>
+                      <span style={{ fontSize: '12px', background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', padding: '3px 10px', borderRadius: '12px', fontWeight: '700' }}>
+                        ⚡ ফিঙ্গার/ফেস পাঞ্চ করলেই ১ সেকেন্ডে ক্লাউডে জমা
+                      </span>
+                      <span style={{ fontSize: '12px', background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a', padding: '3px 10px', borderRadius: '12px', fontWeight: '700' }}>
+                        📱 অভিভাবকের মোবাইলে অটোমেটিক প্রবেশ/প্রস্থান SMS
+                      </span>
+                    </div>
+
+                    {/* Step-by-Step Instructions */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13.5px', lineHeight: '1.6' }}>
+                      
+                      {/* Step 1 */}
+                      <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '12px', padding: '14px 16px' }}>
+                        <div style={{ fontWeight: '800', color: '#2563eb', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>১. মেশিনে ইন্টারনেট দিন (Wi-Fi বা LAN কেবল):</span>
+                        </div>
+                        <p style={{ margin: 0, color: '#334155' }}>
+                          মেশিনের পাওয়ার অন করে স্ক্রিনে <code>Menu ➔ Comm. ➔ Wireless Network (Wi-Fi)</code> অথবা পেছনে <code>LAN Cable</code> লাগিয়ে স্কুলের ইন্টারনেটের সাথে যুক্ত করুন। মেশিনের স্ক্রিনের উপরে ইন্টারনেট আইকন চালু হবে।
+                        </p>
+                      </div>
+
+                      {/* Step 2: Cloud Server ADMS Configuration */}
+                      <div style={{ background: '#f0f9ff', border: '1.5px solid #bae6fd', borderRadius: '12px', padding: '14px 16px' }}>
+                        <div style={{ fontWeight: '800', color: '#0284c7', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>২. মেশিনের ভেতর ক্লাউড সার্ভার (ADMS) সেটিংস দিন:</span>
+                        </div>
+                        <p style={{ margin: '0 0 10px', color: '#0f172a' }}>
+                          মেশিনের কিপ্যাডে <b>M/OK</b> বা <b>Menu</b> চেপে যান: <code>Comm. (কমিউনিকেশন) ➔ Cloud Server Settings</code> (অথবা ADMS Settings) এবং নিচের মানগুলো হুবহু বসিয়ে সেভ করুন:
+                        </p>
+                        
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '12px' }}>
+                          <div>
+                            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', fontWeight: '600' }}>Server Mode:</span>
+                            <span style={{ fontWeight: '800', color: '#0f172a', fontSize: '14px' }}>ADMS</span>
+                          </div>
+                          <div>
+                            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', fontWeight: '600' }}>Enable Domain Name:</span>
+                            <span style={{ fontWeight: '800', color: '#059669', fontSize: '14px' }}>ON (সক্রিয় করুন)</span>
+                          </div>
+                          <div style={{ gridColumn: 'span 2' }}>
+                            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', fontWeight: '600' }}>Server Address / Domain:</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                              <code style={{ background: '#f1f5f9', padding: '4px 8px', borderRadius: '6px', fontSize: '13px', color: '#0284c7', fontWeight: '700', flex: 1 }}>
+                                mahinerp-school.shopthakurgaon.workers.dev
+                              </code>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText('mahinerp-school.shopthakurgaon.workers.dev');
+                                  alert('✅ Server Address কপি হয়েছে!');
+                                }}
+                                style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', cursor: 'pointer', fontWeight: '700' }}
+                              >
+                                কপি
+                              </button>
+                            </div>
+                          </div>
+                          <div>
+                            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', fontWeight: '600' }}>Server Port:</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                              <code style={{ background: '#f1f5f9', padding: '4px 8px', borderRadius: '6px', fontSize: '13px', color: '#0f172a', fontWeight: '700' }}>
+                                80 (অথবা SSL হলে 443)
+                              </code>
+                            </div>
+                          </div>
+                          <div>
+                            <span style={{ fontSize: '12px', color: '#64748b', display: 'block', fontWeight: '600' }}>Enable Proxy Server:</span>
+                            <span style={{ fontWeight: '800', color: '#dc2626', fontSize: '14px' }}>OFF</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Step 3 */}
+                      <div style={{ background: '#f8fafc', border: '1.5px solid #e2e8f0', borderRadius: '12px', padding: '14px 16px' }}>
+                        <div style={{ fontWeight: '800', color: '#059669', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span>৩. মেশিনের সিরিয়াল নম্বর (Serial Number) যুক্ত করুন:</span>
+                        </div>
+                        <p style={{ margin: '0 0 8px', color: '#334155' }}>
+                          মেশিনের পেছনের স্টিকার থেকে অথবা মেশিনের স্ক্রিনে <code>Menu ➔ System Info ➔ Device Info</code> থেকে <b>Serial Number (SN)</b> কপি করে আপনার সফটওয়্যারের <b>School Settings</b> পেজে বসিয়ে সেভ করে নিন।
+                        </p>
+                        <a 
+                          href="/school-config"
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#2563eb', fontWeight: '700', textDecoration: 'none' }}
+                        >
+                          ⚙️ স্কুল কনফিগারেশন পেজে গিয়ে মেশিন SN সেট করুন ➔
+                        </a>
+                      </div>
+
+                      {/* Supported Hardware Box */}
+                      <div style={{ background: '#fdf4ff', border: '1.5px solid #f0abfc', borderRadius: '12px', padding: '14px 16px' }}>
+                        <div style={{ fontWeight: '800', color: '#a21caf', marginBottom: '4px' }}>
+                          ⭐ অনুমোদিত ক্লাউড মেশিন মডেল (Recommended Devices):
+                        </div>
+                        <ul style={{ margin: '6px 0 0', paddingLeft: '20px', color: '#4c1d95', fontSize: '13px' }}>
+                          <li><b>ZKTeco SenseFace M2F-LR</b> (ফেস + ফিঙ্গারপ্রিন্ট + কার্ড + ওয়াইফাই + ইনবিল্ট ADMS ক্লাউড)</li>
+                          <li><b>ZKTeco MB20 / MB360</b> (ফেস ও ফিঙ্গারপ্রিন্ট সাপোর্টযুক্ত ADMS মেশিন)</li>
+                          <li><b>ZKTeco K40 / F22</b> (ফিঙ্গারপ্রিন্ট ও আরএফআইডি কার্ড)</li>
+                          <li><b>Stellar FC-01 / WA11F</b> (সরাসরি ওয়াইফাই পুশ সাপোর্ট)</li>
+                        </ul>
+                      </div>
+
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
                       <button 
                         onClick={() => setShowBiometricModal(false)}
-                        style={{ padding: '10px 20px', background: '#0f172a', color: '#ffffff', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}
+                        style={{ padding: '10px 22px', background: '#0f172a', color: '#ffffff', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '14px' }}
                       >
-                        ঠিক আছে (Got it)
+                        বুঝেছি (Got It)
                       </button>
                     </div>
                   </div>
@@ -1778,13 +1891,22 @@ const AttendanceSystem = () => {
 
                 {/* Dual Mode Biometric & File Importer for Staff */}
                 <div className={styles.dualModeSection}>
-                  <div className={styles.modeCard}>
-                    <h4>👆 বায়োমেট্রিক মেশিন অটো-সিঙ্ক (Stellar FC-01 / ZKTeco)</h4>
-                    <p>মেশিনে আঙুলের ছাপ বা ফেস পাঞ্চ করলে স্টাফদের Staff ID বা ফোন দিয়ে অটো হাজিরা সিঙ্ক হবে।</p>
+                  <div className={styles.modeCard} style={{ border: '1.5px solid #38bdf8', background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                      <h4 style={{ margin: 0, color: '#0369a1', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        ☁️ স্টাফ ক্লাউড বায়োমেট্রিক হাজিরা (ADMS)
+                      </h4>
+                      <span style={{ fontSize: '11px', background: '#0284c7', color: '#fff', padding: '2px 8px', borderRadius: '12px', fontWeight: '700' }}>
+                        ১০০% পিসি-মুক্ত (No PC Needed)
+                      </span>
+                    </div>
+                    <p style={{ margin: '0 0 12px', fontSize: '13px', color: '#0c4a6e' }}>
+                      স্কুলে কম্পিউটার অন না রেখেই মেশিনে স্টাফদের Staff ID বা ফোন দিয়ে পাঞ্চ করলে সরাসরি ক্লাউডে হাজিরা রেকর্ড হবে।
+                    </p>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       <button 
                         className={`${styles.btn} ${styles.btnPrimary}`} 
-                        style={{ background: 'var(--accent-blue)' }}
+                        style={{ background: '#0284c7', boxShadow: '0 4px 6px -1px rgba(2, 132, 199, 0.3)' }}
                         disabled={loadingBiometric}
                         onClick={handleLoadStaffBiometricFromCloud}
                       >
@@ -1792,10 +1914,10 @@ const AttendanceSystem = () => {
                       </button>
                       <button 
                         className={styles.btn} 
-                        style={{ background: '#475569', color: '#fff' }}
+                        style={{ background: '#0f172a', color: '#fff' }}
                         onClick={() => setShowBiometricModal(true)}
                       >
-                        ⚙️ Setup Info
+                        📖 মেশিন কানেকশন গাইড
                       </button>
                     </div>
                   </div>
