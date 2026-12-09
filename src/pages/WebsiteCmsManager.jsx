@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { doc, getDoc, setDoc, collection, query, getDocs, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db, defaultDb } from '../firebase/config';
@@ -55,7 +55,7 @@ import {
   getYouTubeThumbnailUrl 
 } from '../utils/govtWebsiteDefaults';
 
-// ════════ HTML/CSS QUICK SNIPPETS FOR CUSTOM PAGES ════════
+// â•â•â•â•â•â•â•â• HTML/CSS QUICK SNIPPETS FOR CUSTOM PAGES â•â•â•â•â•â•â•â•
 const SNIPPET_CARD = `<style>
 .custom-card {
   background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
@@ -79,8 +79,8 @@ const SNIPPET_CARD = `<style>
 </style>
 
 <div class="custom-card">
-  <h3>✨ আধুনিক শিক্ষাব্যবস্থা ও সুযোগ-সুবিধা</h3>
-  <p>আমাদের প্রতিষ্ঠানে শিক্ষার্থীদের সার্বিক মেধা বিকাশে রয়েছে সুদক্ষ শিক্ষক ও মাল্টিমিডিয়া ক্লাসরুমের সুব্যবস্থা।</p>
+  <h3>âœ¨ à¦†à¦§à§à¦¨à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à§à¦¯à¦¬à¦¸à§à¦¥à¦¾ à¦“ à¦¸à§à¦¯à§‹à¦—-à¦¸à§à¦¬à¦¿à¦§à¦¾</h3>
+  <p>à¦†à¦®à¦¾à¦¦à§‡à¦° à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° à¦¸à¦¾à¦°à§à¦¬à¦¿à¦• à¦®à§‡à¦§à¦¾ à¦¬à¦¿à¦•à¦¾à¦¶à§‡ à¦°à§Ÿà§‡à¦›à§‡ à¦¸à§à¦¦à¦•à§à¦· à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦®à¦¾à¦²à§à¦Ÿà¦¿à¦®à¦¿à¦¡à¦¿à§Ÿà¦¾ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦®à§‡à¦° à¦¸à§à¦¬à§à¦¯à¦¬à¦¸à§à¦¥à¦¾à¥¤</p>
 </div>`;
 
 const SNIPPET_GRID = `<style>
@@ -116,12 +116,12 @@ const SNIPPET_GRID = `<style>
 
 <div class="custom-grid-2">
   <div class="custom-box">
-    <h4>🏛️ আমাদের লক্ষ্য</h4>
-    <p>জ্ঞানভিত্তিক সমাজ ও নৈতিক শিক্ষায় ভবিষ্যৎ প্রজন্ম গড়ে তোলা।</p>
+    <h4>ðŸ›ï¸ à¦†à¦®à¦¾à¦¦à§‡à¦° à¦²à¦•à§à¦·à§à¦¯</h4>
+    <p>à¦œà§à¦žà¦¾à¦¨à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦¸à¦®à¦¾à¦œ à¦“ à¦¨à§ˆà¦¤à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾à§Ÿ à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦ªà§à¦°à¦œà¦¨à§à¦® à¦—à§œà§‡ à¦¤à§‹à¦²à¦¾à¥¤</p>
   </div>
   <div class="custom-box">
-    <h4>🎯 আমাদের উদ্দেশ্য</h4>
-    <p>প্রতিটি শিক্ষার্থীর অন্তর্নিহিত মেধার সর্বোচ্চ বিকাশ সাধন করা।</p>
+    <h4>ðŸŽ¯ à¦†à¦®à¦¾à¦¦à§‡à¦° à¦‰à¦¦à§à¦¦à§‡à¦¶à§à¦¯</h4>
+    <p>à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦° à¦…à¦¨à§à¦¤à¦°à§à¦¨à¦¿à¦¹à¦¿à¦¤ à¦®à§‡à¦§à¦¾à¦° à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š à¦¬à¦¿à¦•à¦¾à¦¶ à¦¸à¦¾à¦§à¦¨ à¦•à¦°à¦¾à¥¤</p>
   </div>
 </div>`;
 
@@ -152,36 +152,36 @@ const SNIPPET_TABLE = `<style>
 <table class="custom-table">
   <thead>
     <tr>
-      <th>বিষয় / খাত</th>
-      <th>সুবিধার বিবরণ</th>
-      <th>সময়সূচি / তথ্য</th>
+      <th>à¦¬à¦¿à¦·à§Ÿ / à¦–à¦¾à¦¤</th>
+      <th>à¦¸à§à¦¬à¦¿à¦§à¦¾à¦° à¦¬à¦¿à¦¬à¦°à¦£</th>
+      <th>à¦¸à¦®à§Ÿà¦¸à§‚à¦šà¦¿ / à¦¤à¦¥à§à¦¯</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><strong>কম্পিউটার ল্যাব</strong></td>
-      <td>৫০টি আধুনিক কম্পিউটার ও ব্রডব্যান্ড ইন্টারনেট</td>
-      <td>সকাল ৯:০০ - বিকাল ৪:০০</td>
+      <td><strong>à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦²à§à¦¯à¦¾à¦¬</strong></td>
+      <td>à§«à§¦à¦Ÿà¦¿ à¦†à¦§à§à¦¨à¦¿à¦• à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦“ à¦¬à§à¦°à¦¡à¦¬à§à¦¯à¦¾à¦¨à§à¦¡ à¦‡à¦¨à§à¦Ÿà¦¾à¦°à¦¨à§‡à¦Ÿ</td>
+      <td>à¦¸à¦•à¦¾à¦² à§¯:à§¦à§¦ - à¦¬à¦¿à¦•à¦¾à¦² à§ª:à§¦à§¦</td>
     </tr>
     <tr>
-      <td><strong>বিজ্ঞানাগার</strong></td>
-      <td>পদার্থ, রসায়ন ও জীববিজ্ঞানের আধুনিক যন্ত্রপাতি</td>
-      <td>ব্যবহারিক ক্লাস চলাকালীন</td>
+      <td><strong>à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨à¦¾à¦—à¦¾à¦°</strong></td>
+      <td>à¦ªà¦¦à¦¾à¦°à§à¦¥, à¦°à¦¸à¦¾à§Ÿà¦¨ à¦“ à¦œà§€à¦¬à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨à§‡à¦° à¦†à¦§à§à¦¨à¦¿à¦• à¦¯à¦¨à§à¦¤à§à¦°à¦ªà¦¾à¦¤à¦¿</td>
+      <td>à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦°à¦¿à¦• à¦•à§à¦²à¦¾à¦¸ à¦šà¦²à¦¾à¦•à¦¾à¦²à§€à¦¨</td>
     </tr>
   </tbody>
 </table>`;
 
 const SNIPPET_ALERT = `<div style="background: #eff6ff; border-left: 5px solid #2563eb; padding: 16px 20px; border-radius: 8px; margin: 20px 0;">
-  <h4 style="margin: 0 0 6px 0; color: #1e40af; font-size: 16px;">📌 বিশেষ দ্রষ্টব্য</h4>
+  <h4 style="margin: 0 0 6px 0; color: #1e40af; font-size: 16px;">ðŸ“Œ à¦¬à¦¿à¦¶à§‡à¦· à¦¦à§à¦°à¦·à§à¦Ÿà¦¬à§à¦¯</h4>
   <p style="margin: 0; color: #1e3a8a; font-size: 14.5px; line-height: 1.6;">
-    এখানে আপনার প্রতিষ্ঠানের গুরুত্বপূর্ণ নির্দেশনা বা তথ্য লিখুন।
+    à¦à¦–à¦¾à¦¨à§‡ à¦†à¦ªà¦¨à¦¾à¦° à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦—à§à¦°à§à¦¤à§à¦¬à¦ªà§‚à¦°à§à¦£ à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾ à¦¬à¦¾ à¦¤à¦¥à§à¦¯ à¦²à¦¿à¦–à§à¦¨à¥¤
   </p>
 </div>`;
 
 const SNIPPET_VIDEO = `<div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%; border-radius: 12px; margin: 20px 0; box-shadow: 0 4px 16px rgba(0,0,0,0.12);">
   <iframe 
     src="https://www.youtube.com/embed/YOUR_VIDEO_ID" 
-    title="ভিডিও প্লেয়ার" 
+    title="à¦­à¦¿à¦¡à¦¿à¦“ à¦ªà§à¦²à§‡à§Ÿà¦¾à¦°" 
     style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" 
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
     allowfullscreen>
@@ -189,69 +189,69 @@ const SNIPPET_VIDEO = `<div style="position: relative; padding-bottom: 56.25%; h
 </div>`;
 
 const DEFAULT_MENU_ITEMS = [
-  { title: 'হোম', url: '#home' },
-  { title: 'আমাদের কথা', url: '#about' },
-  { title: 'নোটিশ বোর্ড', url: '#notices' },
-  { title: 'একাডেমিক', url: '#academic' },
-  { title: 'ভর্তি আবেদন', url: '#admission' },
-  { title: 'গ্যালারি', url: '#gallery' },
-  { title: 'যোগাযোগ', url: '#contact' }
+  { title: 'à¦¹à§‹à¦®', url: '#home' },
+  { title: 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦•à¦¥à¦¾', url: '#about' },
+  { title: 'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡', url: '#notices' },
+  { title: 'à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦•', url: '#academic' },
+  { title: 'à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨', url: '#admission' },
+  { title: 'à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿', url: '#gallery' },
+  { title: 'à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦—', url: '#contact' }
 ];
 
 const DEFAULT_GOVT_MENU_ITEMS = [
-  { title: 'প্রচ্ছদ', url: '#home' },
-  { title: 'প্রতিষ্ঠানের ইতিহাস', url: '#about' },
-  { title: 'শিক্ষকমণ্ডলী', url: '#about' },
-  { title: 'অনলাইন এডমিশন', url: '#admission' },
-  { title: 'ফটো গ্যালারি', url: '#gallery' },
-  { title: 'নোটিশ বোর্ড', url: '#notices' },
-  { title: 'একাডেমিক তথ্য', url: '#corners' },
-  { title: 'যোগাযোগ', url: '#contact' }
+  { title: 'à¦ªà§à¦°à¦šà§à¦›à¦¦', url: '#home' },
+  { title: 'à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦‡à¦¤à¦¿à¦¹à¦¾à¦¸', url: '#about' },
+  { title: 'à¦¶à¦¿à¦•à§à¦·à¦•à¦®à¦£à§à¦¡à¦²à§€', url: '#about' },
+  { title: 'à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦à¦¡à¦®à¦¿à¦¶à¦¨', url: '#admission' },
+  { title: 'à¦«à¦Ÿà§‹ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿', url: '#gallery' },
+  { title: 'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡', url: '#notices' },
+  { title: 'à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¤à¦¥à§à¦¯', url: '#corners' },
+  { title: 'à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦—', url: '#contact' }
 ];
 
 const DEFAULT_TICKER_ITEMS = [
-  { text: '২০২৬ শিক্ষাবর্ষে ৬ষ্ঠ থেকে ৯ম শ্রেণিতে অনলাইনে ভর্তি আবেদন চলছে! বিস্তারিত জানতে নোটিশ বোর্ড দেখুন।', link: '#admission' },
-  { text: 'সকল শিক্ষক, শিক্ষার্থী ও অভিভাবকদের জন্য স্মার্ট পোর্টাল সক্রিয় রয়েছে।', link: '#notices' }
+  { text: 'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡ à§¬à¦·à§à¦  à¦¥à§‡à¦•à§‡ à§¯à¦® à¦¶à§à¦°à§‡à¦£à¦¿à¦¤à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨à§‡ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦šà¦²à¦›à§‡! à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦œà¦¾à¦¨à¦¤à§‡ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡ à¦¦à§‡à¦–à§à¦¨à¥¤', link: '#admission' },
+  { text: 'à¦¸à¦•à¦² à¦¶à¦¿à¦•à§à¦·à¦•, à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à¦¦à§‡à¦° à¦œà¦¨à§à¦¯ à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² à¦¸à¦•à§à¦°à¦¿à§Ÿ à¦°à§Ÿà§‡à¦›à§‡à¥¤', link: '#notices' }
 ];
 
 const DEFAULT_QUICK_LINKS = [
-  { title: 'আমাদের সম্পর্কে', url: '#about' },
-  { title: 'নোটিশ বোর্ড', url: '#notices' },
-  { title: 'অনলাইন ভর্তি', url: '#admission' },
-  { title: 'শিক্ষক ও শিক্ষার্থী পোর্টাল', url: '/portalerp' },
-  { title: 'স্কুল ইআরপি লগইন', url: '/schoolerp' }
+  { title: 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¸à¦®à§à¦ªà¦°à§à¦•à§‡', url: '#about' },
+  { title: 'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡', url: '#notices' },
+  { title: 'à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿', url: '#admission' },
+  { title: 'à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦²', url: '/portalerp' },
+  { title: 'à¦¸à§à¦•à§à¦² à¦‡à¦†à¦°à¦ªà¦¿ à¦²à¦—à¦‡à¦¨', url: '/schoolerp' }
 ];
 
 const DEFAULT_USEFUL_LINKS = [
-  { title: 'শিক্ষা মন্ত্রণালয়', url: 'https://moedu.gov.bd' },
-  { title: 'মাউশি অধিদপ্তর', url: 'https://dshe.gov.bd' },
-  { title: 'শিক্ষা বোর্ড', url: 'https://dhakaeducationboard.gov.bd' },
-  { title: 'অনলাইন ফলাফল', url: 'http://www.educationboardresults.gov.bd' }
+  { title: 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ', url: 'https://moedu.gov.bd' },
+  { title: 'à¦®à¦¾à¦‰à¦¶à¦¿ à¦…à¦§à¦¿à¦¦à¦ªà§à¦¤à¦°', url: 'https://dshe.gov.bd' },
+  { title: 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à§‹à¦°à§à¦¡', url: 'https://dhakaeducationboard.gov.bd' },
+  { title: 'à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦«à¦²à¦¾à¦«à¦²', url: 'http://www.educationboardresults.gov.bd' }
 ];
 
 const DEFAULT_SLIDES = [
   {
     id: 's1',
     bgImg: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1600&auto=format&fit=crop',
-    tag: 'আধুনিক ডিজিটাল বিদ্যাপীঠ',
-    title: 'জ্ঞান, শৃঙ্খলা ও আদর্শ',
-    highlight: 'মানুষ গড়ার প্রত্যয়ে',
-    subtitle: 'মানসম্মত আধুনিক শিক্ষা, প্রযুক্তি ও নৈতিকতার সমন্বয়ে একটি আদর্শ শিক্ষা প্রতিষ্ঠান। আপনার সন্তানের স্বপ্ন পূরণের নির্ভরযোগ্য ঠিকানা।',
+    tag: 'à¦†à¦§à§à¦¨à¦¿à¦• à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦ªà§€à¦ ',
+    title: 'à¦œà§à¦žà¦¾à¦¨, à¦¶à§ƒà¦™à§à¦–à¦²à¦¾ à¦“ à¦†à¦¦à¦°à§à¦¶',
+    highlight: 'à¦®à¦¾à¦¨à§à¦· à¦—à§œà¦¾à¦° à¦ªà§à¦°à¦¤à§à¦¯à§Ÿà§‡',
+    subtitle: 'à¦®à¦¾à¦¨à¦¸à¦®à§à¦®à¦¤ à¦†à¦§à§à¦¨à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾, à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿ à¦“ à¦¨à§ˆà¦¤à¦¿à¦•à¦¤à¦¾à¦° à¦¸à¦®à¦¨à§à¦¬à§Ÿà§‡ à¦à¦•à¦Ÿà¦¿ à¦†à¦¦à¦°à§à¦¶ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à¥¤ à¦†à¦ªà¦¨à¦¾à¦° à¦¸à¦¨à§à¦¤à¦¾à¦¨à§‡à¦° à¦¸à§à¦¬à¦ªà§à¦¨ à¦ªà§‚à¦°à¦£à§‡à¦° à¦¨à¦¿à¦°à§à¦­à¦°à¦¯à§‹à¦—à§à¦¯ à¦ à¦¿à¦•à¦¾à¦¨à¦¾à¥¤',
     specs: [
-      { value: '১২০০+', label: 'শিক্ষার্থী' },
-      { value: '৪৫+', label: 'শিক্ষক-শিক্ষিকা' },
-      { value: '১০০%', label: 'পাসের হার' },
-      { value: '২৪+', label: 'স্মার্ট ক্লাসরুম' }
+      { value: 'à§§à§¨à§¦à§¦+', label: 'à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€' },
+      { value: 'à§ªà§«+', label: 'à¦¶à¦¿à¦•à§à¦·à¦•-à¦¶à¦¿à¦•à§à¦·à¦¿à¦•à¦¾' },
+      { value: 'à§§à§¦à§¦%', label: 'à¦ªà¦¾à¦¸à§‡à¦° à¦¹à¦¾à¦°' },
+      { value: 'à§¨à§ª+', label: 'à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦®' }
     ],
-    pills: ['কম্পিউটার ল্যাব', 'বিজ্ঞানাগার', 'সমৃদ্ধ লাইব্রেরি', 'সিসিটিভি ক্যাম্পাস', 'সহশিক্ষা কার্যক্রম'],
-    btn1Text: 'ভর্তি আবেদন ↗',
+    pills: ['à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦²à§à¦¯à¦¾à¦¬', 'à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨à¦¾à¦—à¦¾à¦°', 'à¦¸à¦®à§ƒà¦¦à§à¦§ à¦²à¦¾à¦‡à¦¬à§à¦°à§‡à¦°à¦¿', 'à¦¸à¦¿à¦¸à¦¿à¦Ÿà¦¿à¦­à¦¿ à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸', 'à¦¸à¦¹à¦¶à¦¿à¦•à§à¦·à¦¾ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦®'],
+    btn1Text: 'à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ â†—',
     btn1Link: '#admission',
-    btn2Text: 'নোটিশ বোর্ড',
+    btn2Text: 'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡',
     btn2Link: '#notices',
-    deviceStat1Val: 'ডিজিটাল',
-    deviceStat1Lbl: 'স্মার্ট ক্যাম্পাস',
-    deviceStat2Val: '১০০%',
-    deviceStat2Lbl: 'সাফল্য'
+    deviceStat1Val: 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦²',
+    deviceStat1Lbl: 'à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸',
+    deviceStat2Val: 'à§§à§¦à§¦%',
+    deviceStat2Lbl: 'à¦¸à¦¾à¦«à¦²à§à¦¯'
   }
 ];
 
@@ -303,9 +303,9 @@ const WebsiteCmsManager = () => {
     showGovtSeal: true,
     govtSealUrl: '',
     headerBadgeType: 'text_logo', // 'text_logo' | 'banner' | 'hidden'
-    headerBadgeLine1: 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার',
-    headerBadgeLine2: 'শিক্ষা মন্ত্রণালয় ও মাউশি অনুমোদিত',
-    headerBadgeLine3: 'ডিজিটাল শিক্ষা বাতায়ন',
+    headerBadgeLine1: 'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°',
+    headerBadgeLine2: 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ à¦“ à¦®à¦¾à¦‰à¦¶à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤',
+    headerBadgeLine3: 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨',
     headerBadgeLogoUrl: '',
     headerBadgeBannerUrl: '',
     headerBadgeLink: '',
@@ -324,19 +324,19 @@ const WebsiteCmsManager = () => {
     googleMapEmbedUrl: '',
     whatsappNumber: '',
     websiteTheme: 'govt',
-    newsTicker: '২০২৬ শিক্ষাবর্ষে ৬ষ্ঠ থেকে ৯ম শ্রেণিতে অনলাইন ভর্তি চলছে! বিস্তারিত নোটিশ দেখুন।',
+    newsTicker: 'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡ à§¬à¦·à§à¦  à¦¥à§‡à¦•à§‡ à§¯à¦® à¦¶à§à¦°à§‡à¦£à¦¿à¦¤à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦šà¦²à¦›à§‡! à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¦à§‡à¦–à§à¦¨à¥¤',
     isAdmissionOpen: true,
-    admissionSession: '২০২৬ শিক্ষাবর্ষ',
-    admissionClosedTitle: 'বর্তমানে অনলাইন ভর্তি আবেদন কার্যক্রম স্থগিত রয়েছে',
-    admissionClosedMessage: '২০২৬ শিক্ষাবর্ষের ভর্তি কার্যক্রম শুরু হলে অনলাইনে আবেদন ফরম পূরণ করা যাবে। যেকোনো জরুরি তথ্যের জন্য বিদ্যালয় অফিসে যোগাযোগ করার অথবা নোটিশ বোর্ড লক্ষ্য রাখার অনুরোধ করা হচ্ছে।',
+    admissionSession: 'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·',
+    admissionClosedTitle: 'à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦¸à§à¦¥à¦—à¦¿à¦¤ à¦°à§Ÿà§‡à¦›à§‡',
+    admissionClosedMessage: 'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡à¦° à¦­à¦°à§à¦¤à¦¿ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦¶à§à¦°à§ à¦¹à¦²à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨à§‡ à¦†à¦¬à§‡à¦¦à¦¨ à¦«à¦°à¦® à¦ªà§‚à¦°à¦£ à¦•à¦°à¦¾ à¦¯à¦¾à¦¬à§‡à¥¤ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦œà¦°à§à¦°à¦¿ à¦¤à¦¥à§à¦¯à§‡à¦° à¦œà¦¨à§à¦¯ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ à¦…à¦«à¦¿à¦¸à§‡ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦•à¦°à¦¾à¦° à¦…à¦¥à¦¬à¦¾ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡ à¦²à¦•à§à¦·à§à¦¯ à¦°à¦¾à¦–à¦¾à¦° à¦…à¦¨à§à¦°à§‹à¦§ à¦•à¦°à¦¾ à¦¹à¦šà§à¦›à§‡à¥¤',
     chiefAdviser: {
-      cardTitle: 'মাননীয় প্রধান উপদেষ্টা',
-      name: 'ড. মুহাম্মদ ইউনূস',
-      title: 'মাননীয় প্রধান উপদেষ্টা',
-      role: 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার',
+      cardTitle: 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+      name: 'à¦¡. à¦®à§à¦¹à¦¾à¦®à§à¦®à¦¦ à¦‡à¦‰à¦¨à§‚à¦¸',
+      title: 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+      role: 'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°',
       photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Muhammad_Yunus_2024.jpg/440px-Muhammad_Yunus_2024.jpg',
-      speech: 'একটি বৈষম্যহীন, প্রযুক্তিভিত্তিক ও সমৃদ্ধ নতুন বাংলাদেশ বিনির্মাণে গুণগত শিক্ষার কোনো বিকল্প নেই। প্রতিটি শিক্ষার্থীকে সুনাগরিক হিসেবে গড়ে তুলতে হবে।',
-      fullSpeech: 'একটি বৈষম্যহীন, প্রযুক্তিভিত্তিক ও সমৃদ্ধ নতুন বাংলাদেশ বিনির্মাণে গুণগত শিক্ষার কোনো বিকল্প নেই। প্রতিটি শিক্ষার্থীকে সৎ, দেশপ্রেমিক ও দক্ষ নাগরিক হিসেবে গড়ে তোলার লক্ষ্যে সকল শিক্ষক, শিক্ষার্থী ও অভিভাবককে ঐক্যবদ্ধভাবে কাজ করতে হবে।',
+      speech: 'à¦à¦•à¦Ÿà¦¿ à¦¬à§ˆà¦·à¦®à§à¦¯à¦¹à§€à¦¨, à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦“ à¦¸à¦®à§ƒà¦¦à§à¦§ à¦¨à¦¤à§à¦¨ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¬à¦¿à¦¨à¦¿à¦°à§à¦®à¦¾à¦£à§‡ à¦—à§à¦£à¦—à¦¤ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦•à§‹à¦¨à§‹ à¦¬à¦¿à¦•à¦²à§à¦ª à¦¨à§‡à¦‡à¥¤ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦•à§‡ à¦¸à§à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦—à§œà§‡ à¦¤à§à¦²à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
+      fullSpeech: 'à¦à¦•à¦Ÿà¦¿ à¦¬à§ˆà¦·à¦®à§à¦¯à¦¹à§€à¦¨, à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦“ à¦¸à¦®à§ƒà¦¦à§à¦§ à¦¨à¦¤à§à¦¨ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¬à¦¿à¦¨à¦¿à¦°à§à¦®à¦¾à¦£à§‡ à¦—à§à¦£à¦—à¦¤ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦•à§‹à¦¨à§‹ à¦¬à¦¿à¦•à¦²à§à¦ª à¦¨à§‡à¦‡à¥¤ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦•à§‡ à¦¸à§Ž, à¦¦à§‡à¦¶à¦ªà§à¦°à§‡à¦®à¦¿à¦• à¦“ à¦¦à¦•à§à¦· à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦—à§œà§‡ à¦¤à§‹à¦²à¦¾à¦° à¦²à¦•à§à¦·à§à¦¯à§‡ à¦¸à¦•à¦² à¦¶à¦¿à¦•à§à¦·à¦•, à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à¦•à§‡ à¦à¦•à§à¦¯à¦¬à¦¦à§à¦§à¦­à¦¾à¦¬à§‡ à¦•à¦¾à¦œ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
       visible: true
     },
     nationalAnthemUrl: DEFAULT_NATIONAL_ANTHEM_URL,
@@ -344,8 +344,8 @@ const WebsiteCmsManager = () => {
     androidAppUrl: '',
     showTeachersSection: true,
     showTeacherPhone: false,
-    teachersSectionTitle: 'আমাদের শিক্ষক ও কর্মচারী পরিচিতি',
-    teachersSectionSubtitle: 'জ্ঞান, মূল্যবোধ ও দক্ষতার আলোয় শিক্ষার্থীদের ভবিষ্যৎ গড়ার নিবেদিতপ্রাণ কারিগর',
+    teachersSectionTitle: 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿',
+    teachersSectionSubtitle: 'à¦œà§à¦žà¦¾à¦¨, à¦®à§‚à¦²à§à¦¯à¦¬à§‹à¦§ à¦“ à¦¦à¦•à§à¦·à¦¤à¦¾à¦° à¦†à¦²à§‹à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦—à§œà¦¾à¦° à¦¨à¦¿à¦¬à§‡à¦¦à¦¿à¦¤à¦ªà§à¦°à¦¾à¦£ à¦•à¦¾à¦°à¦¿à¦—à¦°',
     teachersDisplayFilter: 'all', // 'all' | 'teachers_only'
     teachersPerPage: 8,
     header: {
@@ -360,57 +360,57 @@ const WebsiteCmsManager = () => {
     },
     slides: DEFAULT_SLIDES,
     principal: {
-      title: 'প্রধান শিক্ষকের বাণী',
+      title: 'à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•à§‡à¦° à¦¬à¦¾à¦£à§€',
       name: '',
-      designation: 'অধ্যক্ষ / প্রধান শিক্ষক',
+      designation: 'à¦…à¦§à§à¦¯à¦•à§à¦· / à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•',
       photo: '',
       message: '',
       fullMessage: ''
     },
     president: {
-      title: 'সভাপতির বাণী',
+      title: 'à¦¸à¦­à¦¾à¦ªà¦¤à¦¿à¦° à¦¬à¦¾à¦£à§€',
       name: '',
-      designation: 'সভাপতি, পরিচালনা পর্ষদ',
+      designation: 'à¦¸à¦­à¦¾à¦ªà¦¤à¦¿, à¦ªà¦°à¦¿à¦šà¦¾à¦²à¦¨à¦¾ à¦ªà¦°à§à¦·à¦¦',
       photo: '',
       message: '',
       fullMessage: ''
     },
     about: {
-      title: 'ঐতিহ্য ও আধুনিকতার মেলবন্ধনে এক আদর্শ বিদ্যাপীঠ',
-      description: 'আমাদের বিদ্যালয়টি অত্র অঞ্চলের অন্যতম সেরা বিদ্যাপীঠ...',
-      vision: 'একটি সুশিক্ষিত, প্রযুক্তিমনস্ক ও দেশপ্রেমিক আগামী প্রজন্ম গড়ে তোলা।',
+      title: 'à¦à¦¤à¦¿à¦¹à§à¦¯ à¦“ à¦†à¦§à§à¦¨à¦¿à¦•à¦¤à¦¾à¦° à¦®à§‡à¦²à¦¬à¦¨à§à¦§à¦¨à§‡ à¦à¦• à¦†à¦¦à¦°à§à¦¶ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦ªà§€à¦ ',
+      description: 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà¦Ÿà¦¿ à¦…à¦¤à§à¦° à¦…à¦žà§à¦šà¦²à§‡à¦° à¦…à¦¨à§à¦¯à¦¤à¦® à¦¸à§‡à¦°à¦¾ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦ªà§€à¦ ...',
+      vision: 'à¦à¦•à¦Ÿà¦¿ à¦¸à§à¦¶à¦¿à¦•à§à¦·à¦¿à¦¤, à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿à¦®à¦¨à¦¸à§à¦• à¦“ à¦¦à§‡à¦¶à¦ªà§à¦°à§‡à¦®à¦¿à¦• à¦†à¦—à¦¾à¦®à§€ à¦ªà§à¦°à¦œà¦¨à§à¦® à¦—à§œà§‡ à¦¤à§‹à¦²à¦¾à¥¤',
       stats: [
-        { label: 'মোট শিক্ষার্থী', value: '১২০০+' },
-        { label: 'দক্ষ শিক্ষক', value: '৪৫+' },
-        { label: 'বোর্ড পাসের হার', value: '১০০%' },
-        { label: 'স্মার্ট ক্লাসরুম', value: '২৪+' }
+        { label: 'à¦®à§‹à¦Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€', value: 'à§§à§¨à§¦à§¦+' },
+        { label: 'à¦¦à¦•à§à¦· à¦¶à¦¿à¦•à§à¦·à¦•', value: 'à§ªà§«+' },
+        { label: 'à¦¬à§‹à¦°à§à¦¡ à¦ªà¦¾à¦¸à§‡à¦° à¦¹à¦¾à¦°', value: 'à§§à§¦à§¦%' },
+        { label: 'à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦®', value: 'à§¨à§ª+' }
       ]
     },
     milestoneCounters: DEFAULT_STATS_COUNTERS,
-    achieversTitle: '🏆 কৃতি শিক্ষার্থী ও মেধা তালিকা (Hall of Fame)',
+    achieversTitle: 'ðŸ† à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ (Hall of Fame)',
     achievers: DEFAULT_ACHIEVERS,
-    downloadsTitle: '📥 একাডেমিক ডাউনলোড ও সিলেবাস সেন্টার',
+    downloadsTitle: 'ðŸ“¥ à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦°',
     academicDownloads: DEFAULT_DOWNLOADS,
-    clubsTitle: '🎯 সহ-শিক্ষা কার্যক্রম ও ক্লাব সমূহ',
+    clubsTitle: 'ðŸŽ¯ à¦¸à¦¹-à¦¶à¦¿à¦•à§à¦·à¦¾ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦“ à¦•à§à¦²à¦¾à¦¬ à¦¸à¦®à§‚à¦¹',
     clubs: DEFAULT_CLUBS,
     gallery: [
-      { url: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop', title: 'বার্ষিক ক্রীড়া প্রতিযোগিতা' },
-      { url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop', title: 'স্মার্ট ক্লাসরুম কার্যক্রম' },
-      { url: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&auto=format&fit=crop', title: 'বিজ্ঞান মেলা ও প্রদর্শনী' }
+      { url: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop', title: 'à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦•à§à¦°à§€à§œà¦¾ à¦ªà§à¦°à¦¤à¦¿à¦¯à§‹à¦—à¦¿à¦¤à¦¾' },
+      { url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&auto=format&fit=crop', title: 'à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦® à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦®' },
+      { url: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&auto=format&fit=crop', title: 'à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨ à¦®à§‡à¦²à¦¾ à¦“ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨à§€' }
     ],
     showVideoGallery: false,
-    videoGalleryTitle: 'আমাদের ভিডিও চিত্র',
-    videoGallerySubtitle: 'বিদ্যালয়ের বিভিন্ন কার্যক্রম, সাংস্কৃতিক অনুষ্ঠান ও স্মৃতিময় মুহূর্তের ভিডিওচিত্র',
+    videoGalleryTitle: 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“ à¦šà¦¿à¦¤à§à¦°',
+    videoGallerySubtitle: 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¬à¦¿à¦­à¦¿à¦¨à§à¦¨ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦®, à¦¸à¦¾à¦‚à¦¸à§à¦•à§ƒà¦¤à¦¿à¦• à¦…à¦¨à§à¦·à§à¦ à¦¾à¦¨ à¦“ à¦¸à§à¦®à§ƒà¦¤à¦¿à¦®à§Ÿ à¦®à§à¦¹à§‚à¦°à§à¦¤à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“à¦šà¦¿à¦¤à§à¦°',
     videoGallery: [
-      { url: '', title: 'বার্ষিক ক্রীড়া ও সাংস্কৃতিক প্রতিযোগিতা' },
-      { url: '', title: 'ডিজিタル স্মার্ট ক্লাসরুম ও বিজ্ঞান উৎসব' },
-      { url: '', title: 'জাতীয় দিবস ও বিদায় সংবর্ধনা অনুষ্ঠান' }
+      { url: '', title: 'à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦•à§à¦°à§€à§œà¦¾ à¦“ à¦¸à¦¾à¦‚à¦¸à§à¦•à§ƒà¦¤à¦¿à¦• à¦ªà§à¦°à¦¤à¦¿à¦¯à§‹à¦—à¦¿à¦¤à¦¾' },
+      { url: '', title: 'à¦¡à¦¿à¦œà¦¿ã‚¿ãƒ« à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦® à¦“ à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨ à¦‰à§Žà¦¸à¦¬' },
+      { url: '', title: 'à¦œà¦¾à¦¤à§€à¦¯à¦¼ à¦¦à¦¿à¦¬à¦¸ à¦“ à¦¬à¦¿à¦¦à¦¾à¦¯à¦¼ à¦¸à¦‚à¦¬à¦°à§à¦§à¦¨à¦¾ à¦…à¦¨à§à¦·à§à¦ à¦¾à¦¨' }
     ],
     footer: {
       footerBg: '#071026',
       footerTextColor: '#94a3b8',
       footerHeadingColor: '#ffffff',
-      aboutText: 'একটি অনন্য ও আধুনিক শিক্ষালয়, যেখানে মানসম্মত শিক্ষা ও নৈতিকতার মেলবন্ধন ঘটে।',
+      aboutText: 'à¦à¦•à¦Ÿà¦¿ à¦…à¦¨à¦¨à§à¦¯ à¦“ à¦†à¦§à§à¦¨à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾à¦²à§Ÿ, à¦¯à§‡à¦–à¦¾à¦¨à§‡ à¦®à¦¾à¦¨à¦¸à¦®à§à¦®à¦¤ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦“ à¦¨à§ˆà¦¤à¦¿à¦•à¦¤à¦¾à¦° à¦®à§‡à¦²à¦¬à¦¨à§à¦§à¦¨ à¦˜à¦Ÿà§‡à¥¤',
       quickLinks: DEFAULT_QUICK_LINKS,
       usefulLinks: DEFAULT_USEFUL_LINKS,
       social: {
@@ -419,7 +419,7 @@ const WebsiteCmsManager = () => {
         whatsapp: '',
         twitter: ''
       },
-      copyrightText: `© ${new Date().getFullYear()} সকল স্বত্ব সংরক্ষিত।`
+      copyrightText: `Â© ${new Date().getFullYear()} à¦¸à¦•à¦² à¦¸à§à¦¬à¦¤à§à¦¬ à¦¸à¦‚à¦°à¦•à§à¦·à¦¿à¦¤à¥¤`
     },
     seo: {
       title: '',
@@ -511,9 +511,9 @@ const WebsiteCmsManager = () => {
           showGovtSeal: webData.showGovtSeal !== false,
           govtSealUrl: webData.govtSealUrl || '',
           headerBadgeType: webData.headerBadgeType || 'text_logo',
-          headerBadgeLine1: webData.headerBadgeLine1 || 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার',
-          headerBadgeLine2: webData.headerBadgeLine2 || 'শিক্ষা মন্ত্রণালয় ও মাউশি অনুমোদিত',
-          headerBadgeLine3: webData.headerBadgeLine3 || 'ডিজিটাল শিক্ষা বাতায়ন',
+          headerBadgeLine1: webData.headerBadgeLine1 || 'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°',
+          headerBadgeLine2: webData.headerBadgeLine2 || 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ à¦“ à¦®à¦¾à¦‰à¦¶à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤',
+          headerBadgeLine3: webData.headerBadgeLine3 || 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨',
           headerBadgeLogoUrl: webData.headerBadgeLogoUrl || webData.govtSealUrl || '',
           headerBadgeBannerUrl: webData.headerBadgeBannerUrl || webData.badgeBannerUrl || '',
           headerBadgeLink: webData.headerBadgeLink || '',
@@ -535,15 +535,15 @@ const WebsiteCmsManager = () => {
           websiteTheme: 'govt',
           newsTicker: webData.newsTicker || prev.newsTicker,
           isAdmissionOpen: webData.isAdmissionOpen !== false,
-          admissionSession: webData.admissionSession || '২০২৬ শিক্ষাবর্ষ',
-          admissionClosedTitle: webData.admissionClosedTitle || 'বর্তমানে অনলাইন ভর্তি আবেদন কার্যক্রম স্থগিত রয়েছে',
-          admissionClosedMessage: webData.admissionClosedMessage || '২০২৬ শিক্ষাবর্ষের ভর্তি কার্যক্রম শুরু হলে অনলাইনে আবেদন ফরম পূরণ করা যাবে। যেকোনো জরুরি তথ্যের জন্য বিদ্যালয় অফিসে যোগাযোগ করার অথবা নোটিশ বোর্ড লক্ষ্য রাখার অনুরোধ করা হচ্ছে।',
+          admissionSession: webData.admissionSession || 'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·',
+          admissionClosedTitle: webData.admissionClosedTitle || 'à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦¸à§à¦¥à¦—à¦¿à¦¤ à¦°à§Ÿà§‡à¦›à§‡',
+          admissionClosedMessage: webData.admissionClosedMessage || 'à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·à§‡à¦° à¦­à¦°à§à¦¤à¦¿ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦¶à§à¦°à§ à¦¹à¦²à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨à§‡ à¦†à¦¬à§‡à¦¦à¦¨ à¦«à¦°à¦® à¦ªà§‚à¦°à¦£ à¦•à¦°à¦¾ à¦¯à¦¾à¦¬à§‡à¥¤ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦œà¦°à§à¦°à¦¿ à¦¤à¦¥à§à¦¯à§‡à¦° à¦œà¦¨à§à¦¯ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ à¦…à¦«à¦¿à¦¸à§‡ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦•à¦°à¦¾à¦° à¦…à¦¥à¦¬à¦¾ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡ à¦²à¦•à§à¦·à§à¦¯ à¦°à¦¾à¦–à¦¾à¦° à¦…à¦¨à§à¦°à§‹à¦§ à¦•à¦°à¦¾ à¦¹à¦šà§à¦›à§‡à¥¤',
           chiefAdviser: {
             ...prev.chiefAdviser,
-            cardTitle: webData.chiefAdviser?.cardTitle || webData.chiefAdviser?.title || prev.chiefAdviser?.cardTitle || 'মাননীয় প্রধান উপদেষ্টা',
-            name: webData.chiefAdviser?.name || prev.chiefAdviser?.name || 'ড. মুহাম্মদ ইউনূস',
-            title: webData.chiefAdviser?.title || prev.chiefAdviser?.title || 'মাননীয় প্রধান উপদেষ্টা',
-            role: webData.chiefAdviser?.role || prev.chiefAdviser?.role || 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার',
+            cardTitle: webData.chiefAdviser?.cardTitle || webData.chiefAdviser?.title || prev.chiefAdviser?.cardTitle || 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+            name: webData.chiefAdviser?.name || prev.chiefAdviser?.name || 'à¦¡. à¦®à§à¦¹à¦¾à¦®à§à¦®à¦¦ à¦‡à¦‰à¦¨à§‚à¦¸',
+            title: webData.chiefAdviser?.title || prev.chiefAdviser?.title || 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+            role: webData.chiefAdviser?.role || prev.chiefAdviser?.role || 'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°',
             photo: webData.chiefAdviser?.photo || prev.chiefAdviser?.photo || '',
             speech: webData.chiefAdviser?.speech || prev.chiefAdviser?.speech || '',
             fullSpeech: webData.chiefAdviser?.fullSpeech || prev.chiefAdviser?.fullSpeech || '',
@@ -573,18 +573,18 @@ const WebsiteCmsManager = () => {
           slides: webData.slides && webData.slides.length > 0 ? webData.slides : prev.slides,
           principal: {
             ...prev.principal,
-            title: webData.principal?.title || 'প্রধান শিক্ষকের বাণী',
+            title: webData.principal?.title || 'à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•à§‡à¦° à¦¬à¦¾à¦£à§€',
             name: webData.principal?.name || globalData.principalBn || '',
-            designation: webData.principal?.designation || 'অধ্যক্ষ / প্রধান শিক্ষক',
+            designation: webData.principal?.designation || 'à¦…à¦§à§à¦¯à¦•à§à¦· / à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•',
             photo: webData.principal?.photo || globalData.principalSign || '',
             message: webData.principal?.message || '',
             fullMessage: webData.principal?.fullMessage || ''
           },
           president: {
             ...prev.president,
-            title: webData.president?.title || 'সভাপতির বাণী',
+            title: webData.president?.title || 'à¦¸à¦­à¦¾à¦ªà¦¤à¦¿à¦° à¦¬à¦¾à¦£à§€',
             name: webData.president?.name || '',
-            designation: webData.president?.designation || 'সভাপতি, পরিচালনা পর্ষদ',
+            designation: webData.president?.designation || 'à¦¸à¦­à¦¾à¦ªà¦¤à¦¿, à¦ªà¦°à¦¿à¦šà¦¾à¦²à¦¨à¦¾ à¦ªà¦°à§à¦·à¦¦',
             photo: webData.president?.photo || '',
             message: webData.president?.message || '',
             fullMessage: webData.president?.fullMessage || ''
@@ -598,24 +598,24 @@ const WebsiteCmsManager = () => {
             : (Array.isArray(webData.statsCounters) && webData.statsCounters.length > 0)
               ? webData.statsCounters
               : DEFAULT_STATS_COUNTERS,
-          achieversTitle: webData.achieversTitle || '🏆 কৃতি শিক্ষার্থী ও মেধা তালিকা (Hall of Fame)',
+          achieversTitle: webData.achieversTitle || 'ðŸ† à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ (Hall of Fame)',
           achievers: (Array.isArray(webData.achievers) && webData.achievers.length > 0)
             ? webData.achievers
             : DEFAULT_ACHIEVERS,
-          downloadsTitle: webData.downloadsTitle || '📥 একাডেমিক ডাউনলোড ও সিলেবাস সেন্টার',
+          downloadsTitle: webData.downloadsTitle || 'ðŸ“¥ à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦°',
           academicDownloads: (Array.isArray(webData.academicDownloads) && webData.academicDownloads.length > 0)
             ? webData.academicDownloads
             : (Array.isArray(webData.downloads) && webData.downloads.length > 0)
               ? webData.downloads
               : DEFAULT_DOWNLOADS,
-          clubsTitle: webData.clubsTitle || '🎯 সহ-শিক্ষা কার্যক্রম ও ক্লাব সমূহ',
+          clubsTitle: webData.clubsTitle || 'ðŸŽ¯ à¦¸à¦¹-à¦¶à¦¿à¦•à§à¦·à¦¾ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦“ à¦•à§à¦²à¦¾à¦¬ à¦¸à¦®à§‚à¦¹',
           clubs: (Array.isArray(webData.clubs) && webData.clubs.length > 0)
             ? webData.clubs
             : DEFAULT_CLUBS,
           gallery: webData.gallery || prev.gallery,
           showVideoGallery: Boolean(webData.showVideoGallery),
-          videoGalleryTitle: webData.videoGalleryTitle || prev.videoGalleryTitle || 'আমাদের ভিডিও চিত্র',
-          videoGallerySubtitle: webData.videoGallerySubtitle || prev.videoGallerySubtitle || 'বিদ্যালয়ের বিভিন্ন কার্যক্রম, সাংস্কৃতিক অনুষ্ঠান ও স্মৃতিময় মুহূর্তের ভিডিওচিত্র',
+          videoGalleryTitle: webData.videoGalleryTitle || prev.videoGalleryTitle || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“ à¦šà¦¿à¦¤à§à¦°',
+          videoGallerySubtitle: webData.videoGallerySubtitle || prev.videoGallerySubtitle || 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¬à¦¿à¦­à¦¿à¦¨à§à¦¨ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦®, à¦¸à¦¾à¦‚à¦¸à§à¦•à§ƒà¦¤à¦¿à¦• à¦…à¦¨à§à¦·à§à¦ à¦¾à¦¨ à¦“ à¦¸à§à¦®à§ƒà¦¤à¦¿à¦®à§Ÿ à¦®à§à¦¹à§‚à¦°à§à¦¤à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“à¦šà¦¿à¦¤à§à¦°',
           videoGallery: (Array.isArray(webData.videoGallery) && webData.videoGallery.length > 0)
             ? webData.videoGallery
             : prev.videoGallery,
@@ -636,8 +636,8 @@ const WebsiteCmsManager = () => {
           },
           showTeachersSection: webData.showTeachersSection !== false,
           showTeacherPhone: webData.showTeacherPhone === true,
-          teachersSectionTitle: webData.teachersSectionTitle || prev.teachersSectionTitle || 'আমাদের শিক্ষক ও কর্মচারী পরিচিতি',
-          teachersSectionSubtitle: webData.teachersSectionSubtitle || prev.teachersSectionSubtitle || 'জ্ঞান, মূল্যবোধ ও দক্ষতার আলোয় শিক্ষার্থীদের ভবিষ্যৎ গড়ার নিবেদিতপ্রাণ কারিগর',
+          teachersSectionTitle: webData.teachersSectionTitle || prev.teachersSectionTitle || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿',
+          teachersSectionSubtitle: webData.teachersSectionSubtitle || prev.teachersSectionSubtitle || 'à¦œà§à¦žà¦¾à¦¨, à¦®à§‚à¦²à§à¦¯à¦¬à§‹à¦§ à¦“ à¦¦à¦•à§à¦·à¦¤à¦¾à¦° à¦†à¦²à§‹à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦—à§œà¦¾à¦° à¦¨à¦¿à¦¬à§‡à¦¦à¦¿à¦¤à¦ªà§à¦°à¦¾à¦£ à¦•à¦¾à¦°à¦¿à¦—à¦°',
           teachersDisplayFilter: webData.teachersDisplayFilter || prev.teachersDisplayFilter || 'all',
           teachersPerPage: Number(webData.teachersPerPage) || 8,
           seo: {
@@ -696,23 +696,23 @@ const WebsiteCmsManager = () => {
       if (selectedAdmission?.id === appId) {
         setSelectedAdmission(prev => ({ ...prev, status: newStatus }));
       }
-      toast.success(`আবেদনের স্ট্যাটাস পরিবর্তিত হয়েছে: ${newStatus === 'approved' ? 'অনুমোদিত' : newStatus === 'rejected' ? 'বাতিল' : 'অপেক্ষমান'}`);
+      toast.success(`à¦†à¦¬à§‡à¦¦à¦¨à§‡à¦° à¦¸à§à¦Ÿà§à¦¯à¦¾à¦Ÿà¦¾à¦¸ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¿à¦¤ à¦¹à§Ÿà§‡à¦›à§‡: ${newStatus === 'approved' ? 'à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤' : newStatus === 'rejected' ? 'à¦¬à¦¾à¦¤à¦¿à¦²' : 'à¦…à¦ªà§‡à¦•à§à¦·à¦®à¦¾à¦¨'}`);
     } catch (e) {
       console.error(e);
-      toast.error('স্ট্যাটাস পরিবর্তন ব্যর্থ হয়েছে।');
+      toast.error('à¦¸à§à¦Ÿà§à¦¯à¦¾à¦Ÿà¦¾à¦¸ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦¬à§à¦¯à¦°à§à¦¥ à¦¹à§Ÿà§‡à¦›à§‡à¥¤');
     }
   };
 
   const handleDeleteAdmission = async (appId) => {
-    if (!window.confirm("আপনি কি নিশ্চিত এই আবেদনটি মুছে ফেলতে চান?")) return;
+    if (!window.confirm("à¦†à¦ªà¦¨à¦¿ à¦•à¦¿ à¦¨à¦¿à¦¶à§à¦šà¦¿à¦¤ à¦à¦‡ à¦†à¦¬à§‡à¦¦à¦¨à¦Ÿà¦¿ à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¤à§‡ à¦šà¦¾à¦¨?")) return;
     try {
       await deleteDoc(doc(db, 'schools', schoolId, 'online_admissions', appId));
       setAdmissionsList(prev => prev.filter(item => item.id !== appId));
       if (selectedAdmission?.id === appId) setSelectedAdmission(null);
-      toast.success('আবেদন সফলভাবে মুছে ফেলা হয়েছে।');
+      toast.success('à¦†à¦¬à§‡à¦¦à¦¨ à¦¸à¦«à¦²à¦­à¦¾à¦¬à§‡ à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤');
     } catch (e) {
       console.error(e);
-      toast.error('মুছে ফেলতে সমস্যা হয়েছে।');
+      toast.error('à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤');
     }
   };
 
@@ -720,20 +720,20 @@ const WebsiteCmsManager = () => {
     if (!app) return;
     const printWindow = window.open('', '_blank', 'width=880,height=960');
     if (!printWindow) {
-      toast.error('পপ-আপ উইন্ডো ব্লক করা রয়েছে। ব্রাউজারে Pop-up allow করুন।');
+      toast.error('à¦ªà¦ª-à¦†à¦ª à¦‰à¦‡à¦¨à§à¦¡à§‹ à¦¬à§à¦²à¦• à¦•à¦°à¦¾ à¦°à§Ÿà§‡à¦›à§‡à¥¤ à¦¬à§à¦°à¦¾à¦‰à¦œà¦¾à¦°à§‡ Pop-up allow à¦•à¦°à§à¦¨à¥¤');
       return;
     }
 
     const appliedDateStr = app.appliedAt
       ? (app.appliedAt.toDate ? app.appliedAt.toDate() : new Date(app.appliedAt)).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' })
-      : (app.createdAt ? new Date(app.createdAt).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) : 'আজ');
+      : (app.createdAt ? new Date(app.createdAt).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) : 'à¦†à¦œ');
 
     const html = `
       <!DOCTYPE html>
       <html lang="bn">
       <head>
         <meta charset="utf-8">
-        <title>ভর্তি আবেদন স্বীকৃতিপত্র - ${app.trackingId || 'Application'}</title>
+        <title>à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦¸à§à¦¬à§€à¦•à§ƒà¦¤à¦¿à¦ªà¦¤à§à¦° - ${app.trackingId || 'Application'}</title>
         <style>
           @page { size: A4 portrait; margin: 14mm 16mm; }
           * { box-sizing: border-box; }
@@ -846,85 +846,85 @@ const WebsiteCmsManager = () => {
         <div class="card-border">
           <div class="header">
             ${cmsData.logoUrl ? `<img src="${cmsData.logoUrl}" style="width:65px;height:65px;border-radius:50%;margin-bottom:6px;object-fit:cover;" /><br/>` : ''}
-            <h1 class="school-name">${cmsData.schoolNameBn || 'বিদ্যালয়ের নাম'}</h1>
+            <h1 class="school-name">${cmsData.schoolNameBn || 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¨à¦¾à¦®'}</h1>
             <div class="school-sub">${cmsData.schoolNameEn || ''}</div>
             <div class="school-contact">
               ${cmsData.eiin ? `EIIN: ${cmsData.eiin} | ` : ''}
-              ${cmsData.topAddress || ''} | ফোন: ${cmsData.topPhone || ''}
+              ${cmsData.topAddress || ''} | à¦«à§‹à¦¨: ${cmsData.topPhone || ''}
             </div>
           </div>
 
           <div style="text-align: center;">
-            <span class="slip-badge">অনলাইন ভর্তি আবেদন ফরম / স্বীকৃতিপত্র</span>
+            <span class="slip-badge">à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦«à¦°à¦® / à¦¸à§à¦¬à§€à¦•à§ƒà¦¤à¦¿à¦ªà¦¤à§à¦°</span>
           </div>
 
           <div class="tracking-box">
             <div>
-              <strong>আবেদন ট্র্যাকিং নম্বর:</strong>
+              <strong>à¦†à¦¬à§‡à¦¦à¦¨ à¦Ÿà§à¦°à§à¦¯à¦¾à¦•à¦¿à¦‚ à¦¨à¦®à§à¦¬à¦°:</strong>
               <div class="tracking-id">${app.trackingId || 'N/A'}</div>
             </div>
             <div style="text-align: right;">
-              <div><strong>আবেদনের তারিখ:</strong> ${appliedDateStr}</div>
-              <div><strong>আবেদনের অবস্থা:</strong> ${app.status === 'approved' ? 'অনুমোদিত' : app.status === 'rejected' ? 'বাতিল' : 'অপেক্ষমান (Pending)'}</div>
+              <div><strong>à¦†à¦¬à§‡à¦¦à¦¨à§‡à¦° à¦¤à¦¾à¦°à¦¿à¦–:</strong> ${appliedDateStr}</div>
+              <div><strong>à¦†à¦¬à§‡à¦¦à¦¨à§‡à¦° à¦…à¦¬à¦¸à§à¦¥à¦¾:</strong> ${app.status === 'approved' ? 'à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤' : app.status === 'rejected' ? 'à¦¬à¦¾à¦¤à¦¿à¦²' : 'à¦…à¦ªà§‡à¦•à§à¦·à¦®à¦¾à¦¨ (Pending)'}</div>
             </div>
           </div>
 
           <table>
             <tr>
-              <th>শিক্ষার্থীর নাম (বাংলা)</th>
+              <th>à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦° à¦¨à¦¾à¦® (à¦¬à¦¾à¦‚à¦²à¦¾)</th>
               <td><strong>${app.studentNameBn || ''}</strong></td>
             </tr>
             <tr>
-              <th>শিক্ষার্থীর নাম (ইংরেজি)</th>
-              <td>${app.studentNameEn || '—'}</td>
+              <th>à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦° à¦¨à¦¾à¦® (à¦‡à¦‚à¦°à§‡à¦œà¦¿)</th>
+              <td>${app.studentNameEn || 'â€”'}</td>
             </tr>
             <tr>
-              <th>ভর্তি ইচ্ছুক শ্রেণি</th>
+              <th>à¦­à¦°à§à¦¤à¦¿ à¦‡à¦šà§à¦›à§à¦• à¦¶à§à¦°à§‡à¦£à¦¿</th>
               <td><strong style="color: #0f766e;">${app.desiredClass || ''}</strong></td>
             </tr>
             <tr>
-              <th>লিঙ্গ</th>
+              <th>à¦²à¦¿à¦™à§à¦—</th>
               <td>${app.gender || ''}</td>
             </tr>
             <tr>
-              <th>পিতার নাম</th>
-              <td>${app.fatherName || '—'}</td>
+              <th>à¦ªà¦¿à¦¤à¦¾à¦° à¦¨à¦¾à¦®</th>
+              <td>${app.fatherName || 'â€”'}</td>
             </tr>
             <tr>
-              <th>মাতার নাম</th>
-              <td>${app.motherName || '—'}</td>
+              <th>à¦®à¦¾à¦¤à¦¾à¦° à¦¨à¦¾à¦®</th>
+              <td>${app.motherName || 'â€”'}</td>
             </tr>
             <tr>
-              <th>মোবাইল নম্বর</th>
+              <th>à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¨à¦®à§à¦¬à¦°</th>
               <td><strong>${app.mobile || ''}</strong></td>
             </tr>
             <tr>
-              <th>বিকল্প / অভিভাবক মোবাইল</th>
-              <td>${app.guardianMobile || '—'}</td>
+              <th>à¦¬à¦¿à¦•à¦²à§à¦ª / à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦• à¦®à§‹à¦¬à¦¾à¦‡à¦²</th>
+              <td>${app.guardianMobile || 'â€”'}</td>
             </tr>
             <tr>
-              <th>ঠিকানা</th>
-              <td>${app.address || '—'}</td>
+              <th>à¦ à¦¿à¦•à¦¾à¦¨à¦¾</th>
+              <td>${app.address || 'â€”'}</td>
             </tr>
             <tr>
-              <th>পূর্ববর্তী বিদ্যালয়ের নাম</th>
-              <td>${app.previousSchool || '—'}</td>
+              <th>à¦ªà§‚à¦°à§à¦¬à¦¬à¦°à§à¦¤à§€ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¨à¦¾à¦®</th>
+              <td>${app.previousSchool || 'â€”'}</td>
             </tr>
           </table>
 
           <div class="instructions">
-            <strong>নির্দেশনা:</strong> এই স্বীকৃতিপত্রটি প্রিন্ট করে সংরক্ষণ করুন। ভর্তি পরীক্ষার ফলাফল, মৌখিক সাক্ষাৎকার ও চূড়ান্ত ভর্তির সময় প্রয়োজনীয় কাগজপত্রসহ প্রতিষ্ঠানে উপস্থিত হতে হবে।
+            <strong>à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾:</strong> à¦à¦‡ à¦¸à§à¦¬à§€à¦•à§ƒà¦¤à¦¿à¦ªà¦¤à§à¦°à¦Ÿà¦¿ à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ à¦•à¦°à§‡ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨à¥¤ à¦­à¦°à§à¦¤à¦¿ à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦«à¦²à¦¾à¦«à¦², à¦®à§Œà¦–à¦¿à¦• à¦¸à¦¾à¦•à§à¦·à¦¾à§Žà¦•à¦¾à¦° à¦“ à¦šà§‚à§œà¦¾à¦¨à§à¦¤ à¦­à¦°à§à¦¤à¦¿à¦° à¦¸à¦®à§Ÿ à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦•à¦¾à¦—à¦œà¦ªà¦¤à§à¦°à¦¸à¦¹ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡ à¦‰à¦ªà¦¸à§à¦¥à¦¿à¦¤ à¦¹à¦¤à§‡ à¦¹à¦¬à§‡à¥¤
           </div>
 
           <div class="sig-row">
             <div class="sig-block">
-              অভিভাবকের স্বাক্ষর
+              à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à§‡à¦° à¦¸à§à¦¬à¦¾à¦•à§à¦·à¦°
             </div>
             <div class="sig-block">
-              ভর্তি কমিটির অনুমোদন
+              à¦­à¦°à§à¦¤à¦¿ à¦•à¦®à¦¿à¦Ÿà¦¿à¦° à¦…à¦¨à§à¦®à§‹à¦¦à¦¨
             </div>
             <div class="sig-block">
-              অধ্যক্ষ / প্রধান শিক্ষক
+              à¦…à¦§à§à¦¯à¦•à§à¦· / à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•
             </div>
           </div>
         </div>
@@ -960,7 +960,7 @@ const WebsiteCmsManager = () => {
       });
 
       if (res.success && res.url) {
-        toast.success('ছবি আপলোড সফল হয়েছে!');
+        toast.success('à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦¸à¦«à¦² à¦¹à§Ÿà§‡à¦›à§‡!');
         // Update nested target path
         if (targetPath === 'logoUrl') {
           setCmsData(prev => ({ ...prev, logoUrl: res.url }));
@@ -986,7 +986,7 @@ const WebsiteCmsManager = () => {
         } else if (targetPath === 'galleryNew') {
           setCmsData(prev => ({
             ...prev,
-            gallery: [...prev.gallery, { url: res.url, title: 'নতুন ক্যাম্পাস ছবি' }]
+            gallery: [...prev.gallery, { url: res.url, title: 'à¦¨à¦¤à§à¦¨ à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸ à¦›à¦¬à¦¿' }]
           }));
         } else if (targetPath.startsWith('achieverImg_')) {
           const idx = parseInt(targetPath.split('_')[1], 10);
@@ -1009,11 +1009,11 @@ const WebsiteCmsManager = () => {
           }));
         }
       } else {
-        toast.error(res.error || 'ছবি আপলোড ব্যর্থ হয়েছে।');
+        toast.error(res.error || 'à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦¬à§à¦¯à¦°à§à¦¥ à¦¹à§Ÿà§‡à¦›à§‡à¥¤');
       }
     } catch (err) {
       console.error("Upload error:", err);
-      toast.error('ছবি আপলোডে সমস্যা দেখা দিয়েছে।');
+      toast.error('à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¦à§‡à¦–à¦¾ à¦¦à¦¿à§Ÿà§‡à¦›à§‡à¥¤');
     } finally {
       setUploadingField(null);
     }
@@ -1040,7 +1040,7 @@ const sanitizeForFirestore = (obj) => {
   // Save All Settings
   const handleSaveAll = async () => {
     if (!schoolId) {
-      toast.error('স্কুল আইডি সনাক্ত করা যায়নি। অনুগ্রহ করে পুনরায় লগইন করুন।');
+      toast.error('à¦¸à§à¦•à§à¦² à¦†à¦‡à¦¡à¦¿ à¦¸à¦¨à¦¾à¦•à§à¦¤ à¦•à¦°à¦¾ à¦¯à¦¾à§Ÿà¦¨à¦¿à¥¤ à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ à¦ªà§à¦¨à¦°à¦¾à§Ÿ à¦²à¦—à¦‡à¦¨ à¦•à¦°à§à¦¨à¥¤');
       return;
     }
     setSaving(true);
@@ -1053,9 +1053,9 @@ const sanitizeForFirestore = (obj) => {
         customDomain: cleanCustom,
         customPages: sanitizedCustomPages,
         headerBadgeType: cmsData.headerBadgeType || 'text_logo',
-        headerBadgeLine1: cmsData.headerBadgeLine1 || 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার',
-        headerBadgeLine2: cmsData.headerBadgeLine2 || 'শিক্ষা মন্ত্রণালয় ও মাউশি অনুমোদিত',
-        headerBadgeLine3: cmsData.headerBadgeLine3 || 'ডিজিটাল শিক্ষা বাতায়ন',
+        headerBadgeLine1: cmsData.headerBadgeLine1 || 'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°',
+        headerBadgeLine2: cmsData.headerBadgeLine2 || 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ à¦“ à¦®à¦¾à¦‰à¦¶à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤',
+        headerBadgeLine3: cmsData.headerBadgeLine3 || 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨',
         headerBadgeLogoUrl: cmsData.headerBadgeLogoUrl || '',
         headerBadgeBannerUrl: cmsData.headerBadgeBannerUrl || '',
         headerBadgeLink: cmsData.headerBadgeLink || '',
@@ -1067,12 +1067,12 @@ const sanitizeForFirestore = (obj) => {
         androidAppUrl: cmsData.androidAppUrl || '',
         showTeachersSection: cmsData.showTeachersSection !== false,
         showTeacherPhone: Boolean(cmsData.showTeacherPhone),
-        teachersSectionTitle: cmsData.teachersSectionTitle || 'আমাদের শিক্ষক ও কর্মচারী পরিচিতি',
-        teachersSectionSubtitle: cmsData.teachersSectionSubtitle || 'জ্ঞান, মূল্যবোধ ও দক্ষতার আলোয় শিক্ষার্থীদের ভবিষ্যৎ গড়ার নিবেদিতপ্রাণ কারিগর',
+        teachersSectionTitle: cmsData.teachersSectionTitle || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿',
+        teachersSectionSubtitle: cmsData.teachersSectionSubtitle || 'à¦œà§à¦žà¦¾à¦¨, à¦®à§‚à¦²à§à¦¯à¦¬à§‹à¦§ à¦“ à¦¦à¦•à§à¦·à¦¤à¦¾à¦° à¦†à¦²à§‹à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦—à§œà¦¾à¦° à¦¨à¦¿à¦¬à§‡à¦¦à¦¿à¦¤à¦ªà§à¦°à¦¾à¦£ à¦•à¦¾à¦°à¦¿à¦—à¦°',
         teachersDisplayFilter: cmsData.teachersDisplayFilter || 'all',
         teachersPerPage: Number(cmsData.teachersPerPage) || 8,
         showVideoGallery: Boolean(cmsData.showVideoGallery),
-        videoGalleryTitle: cmsData.videoGalleryTitle || 'আমাদের ভিডিও চিত্র',
+        videoGalleryTitle: cmsData.videoGalleryTitle || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“ à¦šà¦¿à¦¤à§à¦°',
         videoGallerySubtitle: cmsData.videoGallerySubtitle || '',
         videoGallery: (cmsData.videoGallery || []).map(v => ({
           url: (v.url || '').trim(),
@@ -1080,12 +1080,12 @@ const sanitizeForFirestore = (obj) => {
         })),
         milestoneCounters: (cmsData.milestoneCounters || DEFAULT_STATS_COUNTERS).map(c => ({
           id: c.id || '',
-          icon: c.icon || '🎓',
+          icon: c.icon || 'ðŸŽ“',
           value: c.value || '',
           label: c.label || '',
           desc: c.desc || ''
         })),
-        achieversTitle: cmsData.achieversTitle || '🏆 কৃতি শিক্ষার্থী ও মেধা তালিকা (Hall of Fame)',
+        achieversTitle: cmsData.achieversTitle || 'ðŸ† à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ (Hall of Fame)',
         achievers: (cmsData.achievers || DEFAULT_ACHIEVERS).map(a => ({
           id: a.id || `ach_${Date.now()}`,
           name: a.name || '',
@@ -1097,7 +1097,7 @@ const sanitizeForFirestore = (obj) => {
           image: a.image || '',
           quote: a.quote || ''
         })),
-        downloadsTitle: cmsData.downloadsTitle || '📥 একাডেমিক ডাউনলোড ও সিলেবাস সেন্টার',
+        downloadsTitle: cmsData.downloadsTitle || 'ðŸ“¥ à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦°',
         academicDownloads: (cmsData.academicDownloads || DEFAULT_DOWNLOADS).map(d => ({
           id: d.id || `dl_${Date.now()}`,
           title: d.title || '',
@@ -1106,12 +1106,12 @@ const sanitizeForFirestore = (obj) => {
           date: d.date || '',
           fileSize: d.fileSize || ''
         })),
-        clubsTitle: cmsData.clubsTitle || '🎯 সহ-শিক্ষা কার্যক্রম ও ক্লাব সমূহ',
+        clubsTitle: cmsData.clubsTitle || 'ðŸŽ¯ à¦¸à¦¹-à¦¶à¦¿à¦•à§à¦·à¦¾ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦“ à¦•à§à¦²à¦¾à¦¬ à¦¸à¦®à§‚à¦¹',
         clubs: (cmsData.clubs || DEFAULT_CLUBS).map(cl => ({
           id: cl.id || `club_${Date.now()}`,
           name: cl.name || '',
           category: cl.category || 'Scouts',
-          icon: cl.icon || '🏅',
+          icon: cl.icon || 'ðŸ…',
           description: cl.description || '',
           image: cl.image || '',
           badge: cl.badge || ''
@@ -1208,10 +1208,10 @@ const sanitizeForFirestore = (obj) => {
         console.warn("Could not sync root school document (non-critical):", rootErr);
       }
 
-      toast.success('ওয়েবসাইটের সকল তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+      toast.success('à¦“à¦¯à¦¼à§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦«à¦²à¦­à¦¾à¦¬à§‡ à¦¸à¦‚à¦°à¦•à§à¦·à¦¿à¦¤ à¦¹à¦¯à¦¼à§‡à¦›à§‡!');
     } catch (err) {
       console.error("Error saving CMS data:", err);
-      toast.error('তথ্য সংরক্ষণে সমস্যা দেখা দিয়েছে: ' + (err.message || 'অনাকাঙ্ক্ষিত ত্রুটি'));
+      toast.error('à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¦à§‡à¦–à¦¾ à¦¦à¦¿à§Ÿà§‡à¦›à§‡: ' + (err.message || 'à¦…à¦¨à¦¾à¦•à¦¾à¦™à§à¦•à§à¦·à¦¿à¦¤ à¦¤à§à¦°à§à¦Ÿà¦¿'));
     } finally {
       setSaving(false);
     }
@@ -1222,7 +1222,7 @@ const sanitizeForFirestore = (obj) => {
 
   const handleOpenCreatePage = () => {
     if ((cmsData.customPages?.length || 0) >= MAX_CUSTOM_PAGES) {
-      toast.error('সর্বোচ্চ ১৫টির বেশি কাস্টম পেজ যোগ করা সম্ভব নয়। নতুন পেজ তৈরি করতে পূর্বের কোনো পেজ মুছুন।');
+      toast.error('à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š à§§à§«à¦Ÿà¦¿à¦° à¦¬à§‡à¦¶à¦¿ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ à¦¯à§‹à¦— à¦•à¦°à¦¾ à¦¸à¦®à§à¦­à¦¬ à¦¨à§Ÿà¥¤ à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à¦¤à§‡ à¦ªà§‚à¦°à§à¦¬à§‡à¦° à¦•à§‹à¦¨à§‹ à¦ªà§‡à¦œ à¦®à§à¦›à§à¦¨à¥¤');
       return;
     }
     setEditingCustomPage(null);
@@ -1258,12 +1258,12 @@ const sanitizeForFirestore = (obj) => {
       ...prev,
       content: prev.content ? `${prev.content}\n\n${snippet}` : snippet
     }));
-    toast.success('কোড স্নsnippet যোগ করা হয়েছে!');
+    toast.success('à¦•à§‹à¦¡ à¦¸à§à¦¨snippet à¦¯à§‹à¦— à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
   };
 
   const handleSaveCustomPage = async () => {
     if (!customPageForm.title.trim()) {
-      toast.error('পেজের শিরোনাম (Title) লিখুন।');
+      toast.error('à¦ªà§‡à¦œà§‡à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Title) à¦²à¦¿à¦–à§à¦¨à¥¤');
       return;
     }
     const cleanSlug = (customPageForm.slug || customPageForm.title)
@@ -1277,7 +1277,7 @@ const sanitizeForFirestore = (obj) => {
       p => p.slug === cleanSlug && p.id !== customPageForm.id
     );
     if (duplicate) {
-      toast.error(`'${cleanSlug}' স্লাগটি ইতোমধ্যে অন্য পেজে ব্যবহৃত হয়েছে। ভিন্ন স্লাগ দিন।`);
+      toast.error(`'${cleanSlug}' à¦¸à§à¦²à¦¾à¦—à¦Ÿà¦¿ à¦‡à¦¤à§‹à¦®à¦§à§à¦¯à§‡ à¦…à¦¨à§à¦¯ à¦ªà§‡à¦œà§‡ à¦¬à§à¦¯à¦¬à¦¹à§ƒà¦¤ à¦¹à§Ÿà§‡à¦›à§‡à¥¤ à¦­à¦¿à¦¨à§à¦¨ à¦¸à§à¦²à¦¾à¦— à¦¦à¦¿à¦¨à¥¤`);
       return;
     }
 
@@ -1296,7 +1296,7 @@ const sanitizeForFirestore = (obj) => {
       updatedList = (cmsData.customPages || []).map(p => p.id === editingCustomPage.id ? updatedPageObj : p);
     } else {
       if ((cmsData.customPages?.length || 0) >= MAX_CUSTOM_PAGES) {
-        toast.error(`সর্বোচ্চ ${MAX_CUSTOM_PAGES}টির বেশি পেজ যোগ করা যাবে না।`);
+        toast.error(`à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š ${MAX_CUSTOM_PAGES}à¦Ÿà¦¿à¦° à¦¬à§‡à¦¶à¦¿ à¦ªà§‡à¦œ à¦¯à§‹à¦— à¦•à¦°à¦¾ à¦¯à¦¾à¦¬à§‡ à¦¨à¦¾à¥¤`);
         return;
       }
       updatedList = [...(cmsData.customPages || []), { ...updatedPageObj, createdAt: new Date().toISOString() }];
@@ -1322,11 +1322,11 @@ const sanitizeForFirestore = (obj) => {
         }, { merge: true });
       }
 
-      toast.success(editingCustomPage ? '✅ কাস্টম পেজ সফলভাবে ক্লাউডে আপডেট হয়েছে!' : '✅ নতুন কাস্টম পেজ সফলভাবে ক্লাউডে সংরক্ষিত হয়েছে!');
+      toast.success(editingCustomPage ? 'âœ… à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ à¦¸à¦«à¦²à¦­à¦¾à¦¬à§‡ à¦•à§à¦²à¦¾à¦‰à¦¡à§‡ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦¹à§Ÿà§‡à¦›à§‡!' : 'âœ… à¦¨à¦¤à§à¦¨ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ à¦¸à¦«à¦²à¦­à¦¾à¦¬à§‡ à¦•à§à¦²à¦¾à¦‰à¦¡à§‡ à¦¸à¦‚à¦°à¦•à§à¦·à¦¿à¦¤ à¦¹à§Ÿà§‡à¦›à§‡!');
       setCustomPageModalOpen(false);
     } catch (err) {
       console.error("Direct save custom page error:", err);
-      toast.error('ক্লাউডে সেভ করতে সমস্যা হয়েছে। নিচে "সকল তথ্য সংরক্ষণ করুন" বাটনে ক্লিক করুন।');
+      toast.error('à¦•à§à¦²à¦¾à¦‰à¦¡à§‡ à¦¸à§‡à¦­ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤ à¦¨à¦¿à¦šà§‡ "à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨" à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨à¥¤');
       setCustomPageModalOpen(false);
     } finally {
       setSavingCustomPage(false);
@@ -1334,7 +1334,7 @@ const sanitizeForFirestore = (obj) => {
   };
 
   const handleDeleteCustomPage = async (pageId) => {
-    if (!window.confirm('আপনি কি নিশ্চিতভাবে এই পেজটি মুছে ফেলতে চান?')) return;
+    if (!window.confirm('à¦†à¦ªà¦¨à¦¿ à¦•à¦¿ à¦¨à¦¿à¦¶à§à¦šà¦¿à¦¤à¦­à¦¾à¦¬à§‡ à¦à¦‡ à¦ªà§‡à¦œà¦Ÿà¦¿ à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¤à§‡ à¦šà¦¾à¦¨?')) return;
     const filteredPages = (cmsData.customPages || []).filter(p => p.id !== pageId);
     setCmsData(prev => ({
       ...prev,
@@ -1352,10 +1352,10 @@ const sanitizeForFirestore = (obj) => {
           updatedAt: new Date().toISOString()
         }, { merge: true });
       }
-      toast.success('✅ পেজটি স্থায়ীভাবে মুছে ফেলা হয়েছে!');
+      toast.success('âœ… à¦ªà§‡à¦œà¦Ÿà¦¿ à¦¸à§à¦¥à¦¾à§Ÿà§€à¦­à¦¾à¦¬à§‡ à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
     } catch (err) {
       console.error("Direct delete custom page error:", err);
-      toast.error('মুছে ফেলার পর ক্লাউডে আপডেট করতে সমস্যা হয়েছে।');
+      toast.error('à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¾à¦° à¦ªà¦° à¦•à§à¦²à¦¾à¦‰à¦¡à§‡ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤');
     }
   };
 
@@ -1366,14 +1366,14 @@ const sanitizeForFirestore = (obj) => {
       const clean = rawCustom.toLowerCase().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
       if (clean) baseOrigin = `https://${clean}`;
     }
-    const pageUrl = (rawCustom || isCustom) ? `${baseOrigin}/page/${slug}` : `${baseOrigin}/${schoolId}/page/${slug}`;
+    const pageUrl = (rawCustom || Boolean(isCustomDomain())) ? `${baseOrigin}/page/${slug}` : `${baseOrigin}/${schoolId}/page/${slug}`;
     navigator.clipboard.writeText(pageUrl);
-    toast.success('📋 পেজের পূর্ণাঙ্গ লিংক কপি হয়েছে!');
+    toast.success('ðŸ“‹ à¦ªà§‡à¦œà§‡à¦° à¦ªà§‚à¦°à§à¦£à¦¾à¦™à§à¦— à¦²à¦¿à¦‚à¦• à¦•à¦ªà¦¿ à¦¹à§Ÿà§‡à¦›à§‡!');
   };
 
   const handleAddPageToMenu = (page) => {
     const pageUrl = `/page/${page.slug}`;
-    const choice = window.prompt(`'${page.title}' পেজটি কোন মূল মেনুর অধীনে সাব-মেনু হিসেবে যুক্ত করতে চান?\n\n• নতুন প্রধান মেনু হিসেবে যুক্ত করতে লিখুন: new\n• অথবা যেকোনো মেনুর নম্বর লিখুন (১ থেকে ${cmsData.header.menuItems?.length || 0}):`, 'new');
+    const choice = window.prompt(`'${page.title}' à¦ªà§‡à¦œà¦Ÿà¦¿ à¦•à§‹à¦¨ à¦®à§‚à¦² à¦®à§‡à¦¨à§à¦° à¦…à¦§à§€à¦¨à§‡ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¤à§‡ à¦šà¦¾à¦¨?\n\nâ€¢ à¦¨à¦¤à§à¦¨ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦®à§‡à¦¨à§ à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¤à§‡ à¦²à¦¿à¦–à§à¦¨: new\nâ€¢ à¦…à¦¥à¦¬à¦¾ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦®à§‡à¦¨à§à¦° à¦¨à¦®à§à¦¬à¦° à¦²à¦¿à¦–à§à¦¨ (à§§ à¦¥à§‡à¦•à§‡ ${cmsData.header.menuItems?.length || 0}):`, 'new');
     if (!choice) return;
 
     if (choice.trim().toLowerCase() === 'new') {
@@ -1387,7 +1387,7 @@ const sanitizeForFirestore = (obj) => {
           ]
         }
       }));
-      toast.success(`'${page.title}' নতুন প্রধান মেনু হিসেবে যুক্ত হয়েছে! সেভ বাটনে ক্লিক করুন।`);
+      toast.success(`'${page.title}' à¦¨à¦¤à§à¦¨ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦®à§‡à¦¨à§ à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦¯à§à¦•à§à¦¤ à¦¹à§Ÿà§‡à¦›à§‡! à¦¸à§‡à¦­ à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨à¥¤`);
     } else {
       const idx = parseInt(choice, 10) - 1;
       if (!isNaN(idx) && cmsData.header.menuItems && cmsData.header.menuItems[idx]) {
@@ -1399,9 +1399,9 @@ const sanitizeForFirestore = (obj) => {
           ...prev,
           header: { ...prev.header, menuItems: nextItems }
         }));
-        toast.success(`'${page.title}' পেজটি '${target.title}' মেনুর সাব-মেনু হিসেবে যুক্ত হয়েছে! সেভ বাটনে ক্লিক করুন।`);
+        toast.success(`'${page.title}' à¦ªà§‡à¦œà¦Ÿà¦¿ '${target.title}' à¦®à§‡à¦¨à§à¦° à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦¯à§à¦•à§à¦¤ à¦¹à§Ÿà§‡à¦›à§‡! à¦¸à§‡à¦­ à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨à¥¤`);
       } else {
-        toast.error('সঠিক মেনু নম্বর পাওয়া যায়নি।');
+        toast.error('à¦¸à¦ à¦¿à¦• à¦®à§‡à¦¨à§ à¦¨à¦®à§à¦¬à¦° à¦ªà¦¾à¦“à§Ÿà¦¾ à¦¯à¦¾à§Ÿà¦¨à¦¿à¥¤');
       }
     }
   };
@@ -1415,25 +1415,25 @@ const sanitizeForFirestore = (obj) => {
         {
           id: 's_' + Date.now(),
           bgImg: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1600&auto=format&fit=crop',
-          tag: 'ডিজিটাল শিক্ষা',
-          title: 'নতুন দিগন্তের উন্মোচন',
-          highlight: 'স্মার্ট ক্লাসরুম',
-          subtitle: 'আধুনিক সুযোগ-সুবিধা সম্বলিত ক্যাম্পাসে আপনার সন্তান গড়ে উঠবে উজ্জ্বল ভবিষ্যতের প্রত্যয়ে।',
+          tag: 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾',
+          title: 'à¦¨à¦¤à§à¦¨ à¦¦à¦¿à¦—à¦¨à§à¦¤à§‡à¦° à¦‰à¦¨à§à¦®à§‹à¦šà¦¨',
+          highlight: 'à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦®',
+          subtitle: 'à¦†à¦§à§à¦¨à¦¿à¦• à¦¸à§à¦¯à§‹à¦—-à¦¸à§à¦¬à¦¿à¦§à¦¾ à¦¸à¦®à§à¦¬à¦²à¦¿à¦¤ à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸à§‡ à¦†à¦ªà¦¨à¦¾à¦° à¦¸à¦¨à§à¦¤à¦¾à¦¨ à¦—à§œà§‡ à¦‰à¦ à¦¬à§‡ à¦‰à¦œà§à¦œà§à¦¬à¦² à¦­à¦¬à¦¿à¦·à§à¦¯à¦¤à§‡à¦° à¦ªà§à¦°à¦¤à§à¦¯à§Ÿà§‡à¥¤',
           specs: [
-            { value: '১০০০+', label: 'শিক্ষার্থী' },
-            { value: '৪০+', label: 'শিক্ষক' },
-            { value: '১০০%', label: 'সাফল্য' },
-            { value: '২০+', label: 'ল্যাব' }
+            { value: 'à§§à§¦à§¦à§¦+', label: 'à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€' },
+            { value: 'à§ªà§¦+', label: 'à¦¶à¦¿à¦•à§à¦·à¦•' },
+            { value: 'à§§à§¦à§¦%', label: 'à¦¸à¦¾à¦«à¦²à§à¦¯' },
+            { value: 'à§¨à§¦+', label: 'à¦²à§à¦¯à¦¾à¦¬' }
           ],
-          pills: ['মাল্টিমিডিয়া ক্লাসরুম', 'কম্পিউটার ল্যাব'],
-          btn1Text: 'ভর্তি আবেদন ↗',
+          pills: ['à¦®à¦¾à¦²à§à¦Ÿà¦¿à¦®à¦¿à¦¡à¦¿à§Ÿà¦¾ à¦•à§à¦²à¦¾à¦¸à¦°à§à¦®', 'à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦²à§à¦¯à¦¾à¦¬'],
+          btn1Text: 'à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ â†—',
           btn1Link: '#admission',
-          btn2Text: 'নোটিশ বোর্ড',
+          btn2Text: 'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡',
           btn2Link: '#notices',
-          deviceStat1Val: 'স্মার্ট',
-          deviceStat1Lbl: 'ক্যাম্পাস',
-          deviceStat2Val: '১০০%',
-          deviceStat2Lbl: 'সাফল্য'
+          deviceStat1Val: 'à¦¸à§à¦®à¦¾à¦°à§à¦Ÿ',
+          deviceStat1Lbl: 'à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸',
+          deviceStat2Val: 'à§§à§¦à§¦%',
+          deviceStat2Lbl: 'à¦¸à¦¾à¦«à¦²à§à¦¯'
         }
       ]
     }));
@@ -1441,7 +1441,7 @@ const sanitizeForFirestore = (obj) => {
 
   const handleDeleteSlide = (idx) => {
     if (cmsData.slides.length <= 1) {
-      toast.error('কমপক্ষে ১টি স্লাইড থাকতে হবে।');
+      toast.error('à¦•à¦®à¦ªà¦•à§à¦·à§‡ à§§à¦Ÿà¦¿ à¦¸à§à¦²à¦¾à¦‡à¦¡ à¦¥à¦¾à¦•à¦¤à§‡ à¦¹à¦¬à§‡à¥¤');
       return;
     }
     setCmsData(prev => ({
@@ -1485,29 +1485,29 @@ const sanitizeForFirestore = (obj) => {
   if (loading) {
     return (
       <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
-        তথ্য লোড হচ্ছে...
+        à¦¤à¦¥à§à¦¯ à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...
       </div>
     );
   }
 
   return (
     <div className={styles.container}>
-      {/* ════════ HEADER BAR ════════ */}
+      {/* â•â•â•â•â•â•â•â• HEADER BAR â•â•â•â•â•â•â•â• */}
       <div className={styles.headerCard}>
         <div>
           <h1 className={styles.headerTitle}>
             <MdLanguage style={{ fontSize: '28px' }} />
-            ওয়েবসাইট নিয়ন্ত্রণ ও CMS ম্যানেজার
+            à¦“à¦¯à¦¼à§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦¨à¦¿à¦¯à¦¼à¦¨à§à¦¤à§à¦°à¦£ à¦“ CMS à¦®à§à¦¯à¦¾à¦¨à§‡à¦œà¦¾à¦°
           </h1>
           <p className={styles.headerSubtitle}>
-            আপনার বিদ্যালয়ের পাবলিক ওয়েবসাইটের স্লাইডার, বাণী, পরিচিতি, ছবি ও ফুটার তথ্য এখান থেকে সহজে পরিবর্তন করুন।
+            à¦†à¦ªà¦¨à¦¾à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼à§‡à¦° à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦“à¦¯à¦¼à§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦¸à§à¦²à¦¾à¦‡à¦¡à¦¾à¦°, à¦¬à¦¾à¦£à§€, à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿, à¦›à¦¬à¦¿ à¦“ à¦«à§à¦Ÿà¦¾à¦° à¦¤à¦¥à§à¦¯ à¦à¦–à¦¾à¦¨ à¦¥à§‡à¦•à§‡ à¦¸à¦¹à¦œà§‡ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨à¥¤
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           {isSuperAdmin && availableSchools.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f1f5f9', padding: '6px 12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
-              <span style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>🏫 স্কুল পরিবর্তন:</span>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: '#334155' }}>ðŸ« à¦¸à§à¦•à§à¦² à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨:</span>
               <select
                 value={schoolId}
                 onChange={e => {
@@ -1529,7 +1529,7 @@ const sanitizeForFirestore = (obj) => {
             rel="noopener noreferrer" 
             className={styles.previewBtn}
           >
-            <MdOpenInNew /> লাইভ ওয়েবসাইট দেখুন
+            <MdOpenInNew /> à¦²à¦¾à¦‡à¦­ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦¦à§‡à¦–à§à¦¨
           </a>
 
           <button 
@@ -1537,107 +1537,107 @@ const sanitizeForFirestore = (obj) => {
             onClick={handleSaveAll}
             disabled={saving}
           >
-            <MdSave /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'সকল তথ্য সংরক্ষণ করুন'}
+            <MdSave /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
           </button>
         </div>
       </div>
 
-      {/* ════════ NAVIGATION TABS ════════ */}
+      {/* â•â•â•â•â•â•â•â• NAVIGATION TABS â•â•â•â•â•â•â•â• */}
       <div className={styles.tabsNav}>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'theme' ? styles.active : ''}`}
           onClick={() => setActiveTab('theme')}
         >
-          <MdPalette /> থিম ও লেআউট (Theme Layout)
+          <MdPalette /> à¦¥à¦¿à¦® à¦“ à¦²à§‡à¦†à¦‰à¦Ÿ (Theme Layout)
         </button>
         <button 
           className={`${styles.tabBtn} ${(activeTab === 'header' || activeTab === 'general') ? styles.active : ''}`}
           onClick={() => setActiveTab('header')}
         >
-          <MdInfo /> হেডার ও মেনু সেটিং
+          <MdInfo /> à¦¹à§‡à¦¡à¦¾à¦° à¦“ à¦®à§‡à¦¨à§ à¦¸à§‡à¦Ÿà¦¿à¦‚
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'pages' ? styles.active : ''}`}
           onClick={() => setActiveTab('pages')}
         >
-          <MdArticle /> 📄 কাস্টম পেজ ({cmsData.customPages?.length || 0}/১৫)
+          <MdArticle /> ðŸ“„ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ ({cmsData.customPages?.length || 0}/à§§à§«)
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'slider' ? styles.active : ''}`}
           onClick={() => setActiveTab('slider')}
         >
-          <MdViewCarousel /> হিরো স্লাইডার
+          <MdViewCarousel /> à¦¹à¦¿à¦°à§‹ à¦¸à§à¦²à¦¾à¦‡à¦¡à¦¾à¦°
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'messages' ? styles.active : ''}`}
           onClick={() => setActiveTab('messages')}
         >
-          <MdMessage /> বাণী ও বার্তা
+          <MdMessage /> à¦¬à¦¾à¦£à§€ à¦“ à¦¬à¦¾à¦°à§à¦¤à¦¾
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'corners' ? styles.active : ''}`}
           onClick={() => setActiveTab('corners')}
         >
-          <MdAssignmentTurnedIn /> 🏛️ সেবা কর্নার ({cmsData.serviceCorners?.length || 6})
+          <MdAssignmentTurnedIn /> ðŸ›ï¸ à¦¸à§‡à¦¬à¦¾ à¦•à¦°à§à¦¨à¦¾à¦° ({cmsData.serviceCorners?.length || 6})
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'about' ? styles.active : ''}`}
           onClick={() => setActiveTab('about')}
         >
-          <MdSchool /> পরিচিতি ও পরিসংখ্যান
+          <MdSchool /> à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦“ à¦ªà¦°à¦¿à¦¸à¦‚à¦–à§à¦¯à¦¾à¦¨
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'gallery' ? styles.active : ''}`}
           onClick={() => setActiveTab('gallery')}
         >
-          <MdPhotoLibrary /> ফটো গ্যালারি
+          <MdPhotoLibrary /> à¦«à¦Ÿà§‹ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'teachers' ? styles.active : ''}`}
           onClick={() => setActiveTab('teachers')}
         >
-          <MdGroups /> 👨‍🏫 শিক্ষক ও স্টাফ
+          <MdGroups /> ðŸ‘¨â€ðŸ« à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦¸à§à¦Ÿà¦¾à¦«
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'achievers' ? styles.active : ''}`}
           onClick={() => setActiveTab('achievers')}
         >
-          <FaTrophy /> 🏆 কৃতি শিক্ষার্থী ({cmsData.achievers?.length || 0})
+          <FaTrophy /> ðŸ† à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ ({cmsData.achievers?.length || 0})
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'downloads' ? styles.active : ''}`}
           onClick={() => setActiveTab('downloads')}
         >
-          <MdFileDownload /> 📥 ডাউনলোড সেন্টার ({cmsData.academicDownloads?.length || 0})
+          <MdFileDownload /> ðŸ“¥ à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦° ({cmsData.academicDownloads?.length || 0})
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'footer' ? styles.active : ''}`}
           onClick={() => setActiveTab('footer')}
         >
-          <MdLink /> ফুটার সেটিং
+          <MdLink /> à¦«à§à¦Ÿà¦¾à¦° à¦¸à§‡à¦Ÿà¦¿à¦‚
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'admission' ? styles.active : ''}`}
           onClick={() => setActiveTab('admission')}
         >
-          <MdAssignmentTurnedIn /> অনলাইন ভর্তি আবেদন ({admissionsList.length})
+          <MdAssignmentTurnedIn /> à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ ({admissionsList.length})
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'seo' ? styles.active : ''}`}
           onClick={() => setActiveTab('seo')}
         >
-          <MdSearch /> 🔍 এসইও সেটিংস (SEO)
+          <MdSearch /> ðŸ” à¦à¦¸à¦‡à¦“ à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ (SEO)
         </button>
       </div>
 
-      {/* ════════ TAB CONTENT ════════ */}
+      {/* â•â•â•â•â•â•â•â• TAB CONTENT â•â•â•â•â•â•â•â• */}
       <div className={styles.contentCard}>
-        {/* ── TAB 0: THEME & LAYOUT SELECTION ── */}
+        {/* â”€â”€ TAB 0: THEME & LAYOUT SELECTION â”€â”€ */}
         {activeTab === 'theme' && (
           <div>
-            <h2 className={styles.sectionHeading}>ওয়েবসাইট থিম ও লেআউট (Official Govt Theme)</h2>
+            <h2 className={styles.sectionHeading}>à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦¥à¦¿à¦® à¦“ à¦²à§‡à¦†à¦‰à¦Ÿ (Official Govt Theme)</h2>
             <p className={styles.subCardDesc} style={{ marginBottom: '20px' }}>
-              আপনার শিক্ষা প্রতিষ্ঠানের পাবলিক ওয়েবসাইটটি স্থায়ীভাবে বাংলাদেশ জাতীয় তথ্য বাতায়ন স্ট্যান্ডার্ড (BD Govt Standard Portal) অনুযায়ী পরিচালিত হচ্ছে। সিস্টেমের আধুনিক থিম অপশন সম্পূর্ণভাবে অপসারণ করা হয়েছে।
+              à¦†à¦ªà¦¨à¦¾à¦° à¦¶à¦¿à¦•à§à¦·à¦¾ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà¦Ÿà¦¿ à¦¸à§à¦¥à¦¾à§Ÿà§€à¦­à¦¾à¦¬à§‡ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦œà¦¾à¦¤à§€à§Ÿ à¦¤à¦¥à§à¦¯ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¸à§à¦Ÿà§à¦¯à¦¾à¦¨à§à¦¡à¦¾à¦°à§à¦¡ (BD Govt Standard Portal) à¦…à¦¨à§à¦¯à¦¾à§Ÿà§€ à¦ªà¦°à¦¿à¦šà¦¾à¦²à¦¿à¦¤ à¦¹à¦šà§à¦›à§‡à¥¤ à¦¸à¦¿à¦¸à§à¦Ÿà§‡à¦®à§‡à¦° à¦†à¦§à§à¦¨à¦¿à¦• à¦¥à¦¿à¦® à¦…à¦ªà¦¶à¦¨ à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£à¦­à¦¾à¦¬à§‡ à¦…à¦ªà¦¸à¦¾à¦°à¦£ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤
             </p>
 
             <div style={{ maxWidth: '820px' }}>
@@ -1648,10 +1648,10 @@ const sanitizeForFirestore = (obj) => {
               >
                 <div className={styles.themeCardHeader}>
                   <div>
-                    <h3 className={styles.themeTitle} style={{ color: '#006a4e' }}>🏛️ বাংলাদেশ সরকারি বাতায়ন থিম (BD Govt Standard Portal)</h3>
-                    <p className={styles.themeDesc}>জাতীয় তথ্য বাতায়ন স্ট্যান্ডার্ড অনুযায়ী সবুজ ও লাল থিম, সিক্স-কর্নার গ্রিড, প্রধান উপদেষ্টার বাণী ও জরুরি হটলাইনসহ অফিসিয়াল লুক। এটি সিস্টেমের একমাত্র ও স্থায়ী থিম।</p>
+                    <h3 className={styles.themeTitle} style={{ color: '#006a4e' }}>ðŸ›ï¸ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¥à¦¿à¦® (BD Govt Standard Portal)</h3>
+                    <p className={styles.themeDesc}>à¦œà¦¾à¦¤à§€à§Ÿ à¦¤à¦¥à§à¦¯ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¸à§à¦Ÿà§à¦¯à¦¾à¦¨à§à¦¡à¦¾à¦°à§à¦¡ à¦…à¦¨à§à¦¯à¦¾à§Ÿà§€ à¦¸à¦¬à§à¦œ à¦“ à¦²à¦¾à¦² à¦¥à¦¿à¦®, à¦¸à¦¿à¦•à§à¦¸-à¦•à¦°à§à¦¨à¦¾à¦° à¦—à§à¦°à¦¿à¦¡, à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾à¦° à¦¬à¦¾à¦£à§€ à¦“ à¦œà¦°à§à¦°à¦¿ à¦¹à¦Ÿà¦²à¦¾à¦‡à¦¨à¦¸à¦¹ à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦²à§à¦•à¥¤ à¦à¦Ÿà¦¿ à¦¸à¦¿à¦¸à§à¦Ÿà§‡à¦®à§‡à¦° à¦à¦•à¦®à¦¾à¦¤à§à¦° à¦“ à¦¸à§à¦¥à¦¾à§Ÿà§€ à¦¥à¦¿à¦®à¥¤</p>
                   </div>
-                  <span className={styles.themeActiveBadge} style={{ background: '#006a4e' }}>✓ সিস্টেমের একমাত্র ও স্থায়ী থিম</span>
+                  <span className={styles.themeActiveBadge} style={{ background: '#006a4e' }}>âœ“ à¦¸à¦¿à¦¸à§à¦Ÿà§‡à¦®à§‡à¦° à¦à¦•à¦®à¦¾à¦¤à§à¦° à¦“ à¦¸à§à¦¥à¦¾à§Ÿà§€ à¦¥à¦¿à¦®</span>
                 </div>
 
                 <div 
@@ -1660,33 +1660,33 @@ const sanitizeForFirestore = (obj) => {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#006a4e', color: '#fff', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏛️</div>
-                      <strong style={{ fontSize: '14px', color: '#006a4e' }}>{cmsData.schoolNameBn || 'আল-হুদা ইসলামিক কিডস একাডেমি'}</strong>
+                      <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#006a4e', color: '#fff', fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>ðŸ›ï¸</div>
+                      <strong style={{ fontSize: '14px', color: '#006a4e' }}>{cmsData.schoolNameBn || 'à¦†à¦²-à¦¹à§à¦¦à¦¾ à¦‡à¦¸à¦²à¦¾à¦®à¦¿à¦• à¦•à¦¿à¦¡à¦¸ à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿'}</strong>
                     </div>
-                    <span style={{ fontSize: '10.5px', background: '#fef08a', color: '#713f12', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</span>
+                    <span style={{ fontSize: '10.5px', background: '#fef08a', color: '#713f12', padding: '3px 8px', borderRadius: '4px', fontWeight: 700 }}>à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°</span>
                   </div>
                   <div style={{ background: '#006a4e', color: '#fff', padding: '6px 10px', fontSize: '12px', display: 'flex', justifyContent: 'space-between', borderRadius: '4px', margin: '10px 0' }}>
-                    <span>🏠 প্রচ্ছদ | পরিচিতি | নোটিশ | একাডেমিক | ফলাফল</span>
-                    <span style={{ background: '#da291c', padding: '2px 8px', borderRadius: '3px', fontWeight: 600 }}>পোর্টাল লগইন</span>
+                    <span>ðŸ  à¦ªà§à¦°à¦šà§à¦›à¦¦ | à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ | à¦¨à§‹à¦Ÿà¦¿à¦¶ | à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• | à¦«à¦²à¦¾à¦«à¦²</span>
+                    <span style={{ background: '#da291c', padding: '2px 8px', borderRadius: '3px', fontWeight: 600 }}>à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² à¦²à¦—à¦‡à¦¨</span>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-                    <span style={{ fontSize: '10px', background: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0', padding: '4px 6px', borderRadius: '4px', textAlign: 'center', fontWeight: 600 }}>🧑‍🎓 শিক্ষার্থী কর্নার</span>
-                    <span style={{ fontSize: '10px', background: '#eff6ff', color: '#1e40af', border: '1px solid #bfdbfe', padding: '4px 6px', borderRadius: '4px', textAlign: 'center', fontWeight: 600 }}>👨‍🏫 শিক্ষক কর্নার</span>
-                    <span style={{ fontSize: '10px', background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', padding: '4px 6px', borderRadius: '4px', textAlign: 'center', fontWeight: 600 }}>🚨 ৩৩৩/৯৯৯ হটলাইন</span>
+                    <span style={{ fontSize: '10px', background: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0', padding: '4px 6px', borderRadius: '4px', textAlign: 'center', fontWeight: 600 }}>ðŸ§‘â€ðŸŽ“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦•à¦°à§à¦¨à¦¾à¦°</span>
+                    <span style={{ fontSize: '10px', background: '#eff6ff', color: '#1e40af', border: '1px solid #bfdbfe', padding: '4px 6px', borderRadius: '4px', textAlign: 'center', fontWeight: 600 }}>ðŸ‘¨â€ðŸ« à¦¶à¦¿à¦•à§à¦·à¦• à¦•à¦°à§à¦¨à¦¾à¦°</span>
+                    <span style={{ fontSize: '10px', background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', padding: '4px 6px', borderRadius: '4px', textAlign: 'center', fontWeight: 600 }}>ðŸš¨ à§©à§©à§©/à§¯à§¯à§¯ à¦¹à¦Ÿà¦²à¦¾à¦‡à¦¨</span>
                   </div>
                 </div>
 
                 <ul className={styles.themeFeatures}>
-                  <li className={styles.themeFeatureItem}>✓ বাংলাদেশ জাতীয় তথ্য বাতায়ন স্ট্যান্ডার্ড (National Web Portal) অনুযায়ী নির্মিত</li>
-                  <li className={styles.themeFeatureItem}>✓ শিক্ষার্থী, শিক্ষক, ডাউনলোড, আইন ও কর্মসম্পাদনসহ সিক্স-কর্নার গ্রিড বক্স</li>
-                  <li className={styles.themeFeatureItem}>✓ মাননীয় প্রধান উপদেষ্টা, সভাপতি ও অধ্যক্ষের প্রতিকৃতি ও বাণী সেকশন</li>
-                  <li className={styles.themeFeatureItem}>✓ ৩৩৩, ৯৯৯, ১০৯, ১০৬ সহ সকল অফিসিয়াল জরুরি সেবা হটলাইন বাতায়ন</li>
-                  <li className={styles.themeFeatureItem}>✓ জাতীয় সংগীত (আমার সোনার বাংলা) অডিও প্লেয়ার ও প্রজ্ঞাপন বাতায়ন</li>
+                  <li className={styles.themeFeatureItem}>âœ“ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦œà¦¾à¦¤à§€à§Ÿ à¦¤à¦¥à§à¦¯ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¸à§à¦Ÿà§à¦¯à¦¾à¦¨à§à¦¡à¦¾à¦°à§à¦¡ (National Web Portal) à¦…à¦¨à§à¦¯à¦¾à§Ÿà§€ à¦¨à¦¿à¦°à§à¦®à¦¿à¦¤</li>
+                  <li className={styles.themeFeatureItem}>âœ“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€, à¦¶à¦¿à¦•à§à¦·à¦•, à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡, à¦†à¦‡à¦¨ à¦“ à¦•à¦°à§à¦®à¦¸à¦®à§à¦ªà¦¾à¦¦à¦¨à¦¸à¦¹ à¦¸à¦¿à¦•à§à¦¸-à¦•à¦°à§à¦¨à¦¾à¦° à¦—à§à¦°à¦¿à¦¡ à¦¬à¦•à§à¦¸</li>
+                  <li className={styles.themeFeatureItem}>âœ“ à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾, à¦¸à¦­à¦¾à¦ªà¦¤à¦¿ à¦“ à¦…à¦§à§à¦¯à¦•à§à¦·à§‡à¦° à¦ªà§à¦°à¦¤à¦¿à¦•à§ƒà¦¤à¦¿ à¦“ à¦¬à¦¾à¦£à§€ à¦¸à§‡à¦•à¦¶à¦¨</li>
+                  <li className={styles.themeFeatureItem}>âœ“ à§©à§©à§©, à§¯à§¯à§¯, à§§à§¦à§¯, à§§à§¦à§¬ à¦¸à¦¹ à¦¸à¦•à¦² à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦œà¦°à§à¦°à¦¿ à¦¸à§‡à¦¬à¦¾ à¦¹à¦Ÿà¦²à¦¾à¦‡à¦¨ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨</li>
+                  <li className={styles.themeFeatureItem}>âœ“ à¦œà¦¾à¦¤à§€à§Ÿ à¦¸à¦‚à¦—à§€à¦¤ (à¦†à¦®à¦¾à¦° à¦¸à§‹à¦¨à¦¾à¦° à¦¬à¦¾à¦‚à¦²à¦¾) à¦…à¦¡à¦¿à¦“ à¦ªà§à¦²à§‡à§Ÿà¦¾à¦° à¦“ à¦ªà§à¦°à¦œà§à¦žà¦¾à¦ªà¦¨ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨</li>
                 </ul>
 
                 <div className={styles.themeCardFooter}>
                   <span style={{ fontSize: '13px', color: '#006a4e', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    ✓ স্থায়ীভাবে সক্রিয়
+                    âœ“ à¦¸à§à¦¥à¦¾à§Ÿà§€à¦­à¦¾à¦¬à§‡ à¦¸à¦•à§à¦°à¦¿à§Ÿ
                   </span>
 
                   <a 
@@ -1696,7 +1696,7 @@ const sanitizeForFirestore = (obj) => {
                     className={styles.previewBtn}
                     style={{ padding: '8px 16px', fontSize: '13px', borderColor: '#006a4e', color: '#006a4e' }}
                   >
-                    <MdOpenInNew /> লাইভ সরকারি বাতায়ন দেখুন
+                    <MdOpenInNew /> à¦²à¦¾à¦‡à¦­ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¦à§‡à¦–à§à¦¨
                   </a>
                 </div>
               </div>
@@ -1704,24 +1704,24 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB 1: HEADER & MENU SETTINGS ── */}
+        {/* â”€â”€ TAB 1: HEADER & MENU SETTINGS â”€â”€ */}
         {(activeTab === 'header' || activeTab === 'general') && (
           <div>
-            <h2 className={styles.sectionHeading}>হেডার, টপবার ও মেনু কনফিগারেশন</h2>
+            <h2 className={styles.sectionHeading}>à¦¹à§‡à¦¡à¦¾à¦°, à¦Ÿà¦ªà¦¬à¦¾à¦° à¦“ à¦®à§‡à¦¨à§ à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨</h2>
             
             {/* SubCard 1: Branding & Identity */}
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdSchool /> বিদ্যালয় পরিচিতি ও ব্র্যান্ডিং</h3>
-                  <p className={styles.subCardDesc}>লোগো, বিদ্যালয়ের নাম, স্লোগান ও পরিচিতি নম্বর নির্ধারণ করুন।</p>
+                  <h3 className={styles.subCardTitle}><MdSchool /> à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦“ à¦¬à§à¦°à§à¦¯à¦¾à¦¨à§à¦¡à¦¿à¦‚</h3>
+                  <p className={styles.subCardDesc}>à¦²à§‹à¦—à§‹, à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¨à¦¾à¦®, à¦¸à§à¦²à§‹à¦—à¦¾à¦¨ à¦“ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦¨à¦®à§à¦¬à¦° à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦£ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div className={styles.formGrid}>
                 {/* Logo Upload Box */}
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>বিদ্যালয়ের লোগো (Header & Circular Logo)</label>
+                  <label className={styles.label}>à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦²à§‹à¦—à§‹ (Header & Circular Logo)</label>
                   <div className={styles.imageUploadBox}>
                     {cmsData.logoUrl ? (
                       <img src={cmsData.logoUrl} alt="Logo" className={styles.imagePreview} style={{ borderRadius: '50%', border: '2px solid #0f766e', padding: '2px' }} />
@@ -1732,7 +1732,7 @@ const sanitizeForFirestore = (obj) => {
                     )}
                     <div>
                       <label className={styles.uploadBtn}>
-                        <MdCloudUpload /> {uploadingField === 'logoUrl' ? 'আপলোড হচ্ছে...' : 'নতুন লোগো আপলোড'}
+                        <MdCloudUpload /> {uploadingField === 'logoUrl' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦¨à¦¤à§à¦¨ à¦²à§‹à¦—à§‹ à¦†à¦ªà¦²à§‹à¦¡'}
                         <input 
                           type="file" 
                           accept="image/*" 
@@ -1740,13 +1740,13 @@ const sanitizeForFirestore = (obj) => {
                           onChange={e => handleImageUpload(e, 'logoUrl')}
                         />
                       </label>
-                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>ওয়েবসাইটে লোগোটি গোল ফ্রেমের ভেতর চমৎকারভাবে প্রদর্শিত হবে।</div>
+                      <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦²à§‹à¦—à§‹à¦Ÿà¦¿ à¦—à§‹à¦² à¦«à§à¦°à§‡à¦®à§‡à¦° à¦­à§‡à¦¤à¦° à¦šà¦®à§Žà¦•à¦¾à¦°à¦­à¦¾à¦¬à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤</div>
                     </div>
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>বিদ্যালয়ের নাম (বাংলায়) *</label>
+                  <label className={styles.label}>à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¨à¦¾à¦® (à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼) *</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -1756,7 +1756,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>বিদ্যালয়ের নাম (ইংরেজিতে)</label>
+                  <label className={styles.label}>à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¨à¦¾à¦® (à¦‡à¦‚à¦°à§‡à¦œà¦¿à¦¤à§‡)</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -1766,7 +1766,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>কাস্টম ডোমেইন (Custom Domain)</label>
+                  <label className={styles.label}>à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦¡à§‹à¦®à§‡à¦‡à¦¨ (Custom Domain)</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -1776,58 +1776,58 @@ const sanitizeForFirestore = (obj) => {
                   />
                   <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
                     {cmsData.customDomain ? (
-                      <span style={{ color: '#0d9488', fontWeight: 600 }}>🌐 লাইভ লিংক: https://{cmsData.customDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}</span>
+                      <span style={{ color: '#0d9488', fontWeight: 600 }}>ðŸŒ à¦²à¦¾à¦‡à¦­ à¦²à¦¿à¦‚à¦•: https://{cmsData.customDomain.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}</span>
                     ) : (
-                      <span>কাস্টম ডোমেইন না থাকলে সিস্টেমের ডিফল্ট লিঙ্ক: {window.location.origin}/s/{schoolId}/home</span>
+                      <span>à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦¡à§‹à¦®à§‡à¦‡à¦¨ à¦¨à¦¾ à¦¥à¦¾à¦•à¦²à§‡ à¦¸à¦¿à¦¸à§à¦Ÿà§‡à¦®à§‡à¦° à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦²à¦¿à¦™à§à¦•: {window.location.origin}/s/{schoolId}/home</span>
                     )}
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>বিদ্যালয়ের নাম প্রদর্শন মোড (Display Language Mode) *</label>
+                  <label className={styles.label}>à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¨à¦¾à¦® à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦®à§‹à¦¡ (Display Language Mode) *</label>
                   <select
                     className={styles.input}
                     value={cmsData.nameDisplayMode || 'both'}
                     onChange={e => setCmsData({ ...cmsData, nameDisplayMode: e.target.value })}
                   >
-                    <option value="both">উভয়ই (বাংলা প্রধান + ইংরেজি সাব-টাইটেল)</option>
-                    <option value="bn_only">শুধুমাত্র বাংলা নাম (Only Bangla Name)</option>
-                    <option value="en_only">শুধুমাত্র ইংরেজি নাম (Only English Name)</option>
+                    <option value="both">à¦‰à¦­à¦¯à¦¼à¦‡ (à¦¬à¦¾à¦‚à¦²à¦¾ à¦ªà§à¦°à¦§à¦¾à¦¨ + à¦‡à¦‚à¦°à§‡à¦œà¦¿ à¦¸à¦¾à¦¬-à¦Ÿà¦¾à¦‡à¦Ÿà§‡à¦²)</option>
+                    <option value="bn_only">à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦¬à¦¾à¦‚à¦²à¦¾ à¦¨à¦¾à¦® (Only Bangla Name)</option>
+                    <option value="en_only">à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦‡à¦‚à¦°à§‡à¦œà¦¿ à¦¨à¦¾à¦® (Only English Name)</option>
                   </select>
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
-                    হেডারে শুধুমাত্র বাংলা বা শুধুমাত্র ইংরেজি অথবা উভয় নাম একসাথে দেখানোর জন্য নির্বাচন করুন।
+                    à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦¬à¦¾à¦‚à¦²à¦¾ à¦¬à¦¾ à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦‡à¦‚à¦°à§‡à¦œà¦¿ à¦…à¦¥à¦¬à¦¾ à¦‰à¦­à§Ÿ à¦¨à¦¾à¦® à¦à¦•à¦¸à¦¾à¦¥à§‡ à¦¦à§‡à¦–à¦¾à¦¨à§‹à¦° à¦œà¦¨à§à¦¯ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦•à¦°à§à¦¨à¥¤
                   </div>
                 </div>
 
                 {/* Right Header Badge & Custom Banner Configuration */}
                 <div className={`${styles.formGroup} ${styles.fullWidth}`} style={{ background: '#f8fafc', padding: '18px 20px', borderRadius: '12px', border: '1px solid #cbd5e1', marginTop: '12px' }}>
                   <label className={styles.label} style={{ fontSize: '15px', color: '#006a4e', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}>
-                    🏛️ হেডারের ডানপাশের ব্যাজ ও তথ্য কর্নার (Right Header Badge & Custom Banner)
+                    ðŸ›ï¸ à¦¹à§‡à¦¡à¦¾à¦°à§‡à¦° à¦¡à¦¾à¦¨à¦ªà¦¾à¦¶à§‡à¦° à¦¬à§à¦¯à¦¾à¦œ à¦“ à¦¤à¦¥à§à¦¯ à¦•à¦°à§à¦¨à¦¾à¦° (Right Header Badge & Custom Banner)
                   </label>
                   <p style={{ fontSize: '12.5px', color: '#64748b', margin: '4px 0 14px' }}>
-                    হেডারের ডানপাশে সরকারি অনুমোদন ব্যাজ, ভর্তি চলছে ছোট ব্যানার বা রজত জয়ন্তী/প্রতিষ্ঠাবার্ষিকী লোগো ও তথ্য প্রদর্শন করুন।
+                    à¦¹à§‡à¦¡à¦¾à¦°à§‡à¦° à¦¡à¦¾à¦¨à¦ªà¦¾à¦¶à§‡ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ à¦¬à§à¦¯à¦¾à¦œ, à¦­à¦°à§à¦¤à¦¿ à¦šà¦²à¦›à§‡ à¦›à§‹à¦Ÿ à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦¬à¦¾ à¦°à¦œà¦¤ à¦œà§Ÿà¦¨à§à¦¤à§€/à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¬à¦¾à¦°à§à¦·à¦¿à¦•à§€ à¦²à§‹à¦—à§‹ à¦“ à¦¤à¦¥à§à¦¯ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦•à¦°à§à¦¨à¥¤
                   </p>
 
                   <div className={styles.formGrid} style={{ marginBottom: '14px' }}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>প্রদর্শন মোড (Badge Style)</label>
+                      <label className={styles.label}>à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦®à§‹à¦¡ (Badge Style)</label>
                       <select
                         className={styles.input}
                         value={cmsData.headerBadgeType || 'text_logo'}
                         onChange={e => setCmsData({ ...cmsData, headerBadgeType: e.target.value })}
                       >
-                        <option value="text_logo">🏛️ টেক্সট ও সিলমোহর/লোগো ব্যাজ (Text & Logo)</option>
-                        <option value="banner">🖼️ কাস্টম গ্রাফিক ব্যানার (ভর্তি চলছে / রজত জয়ন্তী ব্যানার ইত্যাদি)</option>
-                        <option value="hidden">🚫 বন্ধ রাখুন (Hide Badge)</option>
+                        <option value="text_logo">ðŸ›ï¸ à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦“ à¦¸à¦¿à¦²à¦®à§‹à¦¹à¦°/à¦²à§‹à¦—à§‹ à¦¬à§à¦¯à¦¾à¦œ (Text & Logo)</option>
+                        <option value="banner">ðŸ–¼ï¸ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦—à§à¦°à¦¾à¦«à¦¿à¦• à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° (à¦­à¦°à§à¦¤à¦¿ à¦šà¦²à¦›à§‡ / à¦°à¦œà¦¤ à¦œà§Ÿà¦¨à§à¦¤à§€ à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦‡à¦¤à§à¦¯à¦¾à¦¦à¦¿)</option>
+                        <option value="hidden">ðŸš« à¦¬à¦¨à§à¦§ à¦°à¦¾à¦–à§à¦¨ (Hide Badge)</option>
                       </select>
                     </div>
 
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>ক্লিক লিংক (ঐচ্ছিক)</label>
+                      <label className={styles.label}>à¦•à§à¦²à¦¿à¦• à¦²à¦¿à¦‚à¦• (à¦à¦šà§à¦›à¦¿à¦•)</label>
                       <input 
                         type="text" 
                         className={styles.input}
-                        placeholder="যেমন: #admission বা নোটিশ লিংক বা ওয়েবসাইট URL"
+                        placeholder="à¦¯à§‡à¦®à¦¨: #admission à¦¬à¦¾ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦²à¦¿à¦‚à¦• à¦¬à¦¾ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ URL"
                         value={cmsData.headerBadgeLink || ''}
                         onChange={e => setCmsData({ ...cmsData, headerBadgeLink: e.target.value })}
                       />
@@ -1836,7 +1836,7 @@ const sanitizeForFirestore = (obj) => {
 
                   {cmsData.headerBadgeType === 'banner' ? (
                     <div style={{ background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px dashed #0f766e' }}>
-                      <label className={styles.label}>কাস্টম ব্যানার ইমেজ আপলোড (Custom Banner Image)</label>
+                      <label className={styles.label}>à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦‡à¦®à§‡à¦œ à¦†à¦ªà¦²à§‹à¦¡ (Custom Banner Image)</label>
                       <div className={styles.imageUploadBox}>
                         {cmsData.headerBadgeBannerUrl ? (
                           <img 
@@ -1846,12 +1846,12 @@ const sanitizeForFirestore = (obj) => {
                           />
                         ) : (
                           <div style={{ width: '180px', height: '60px', background: '#f1f5f9', border: '1px dashed #cbd5e1', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: '#64748b' }}>
-                            ব্যানার ছবি নেই
+                            à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦›à¦¬à¦¿ à¦¨à§‡à¦‡
                           </div>
                         )}
                         <div>
                           <label className={styles.uploadBtn}>
-                            <MdCloudUpload /> {uploadingField === 'headerBadgeBannerUrl' ? 'আপলোড হচ্ছে...' : 'ব্যানার ছবি আপলোড'}
+                            <MdCloudUpload /> {uploadingField === 'headerBadgeBannerUrl' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡'}
                             <input 
                               type="file" 
                               accept="image/*" 
@@ -1863,12 +1863,12 @@ const sanitizeForFirestore = (obj) => {
                             type="text" 
                             className={styles.input}
                             style={{ marginTop: '8px', fontSize: '12px' }}
-                            placeholder="অথবা সরাসরি ইমেজ URL পেস্ট করুন"
+                            placeholder="à¦…à¦¥à¦¬à¦¾ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦‡à¦®à§‡à¦œ URL à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨"
                             value={cmsData.headerBadgeBannerUrl || ''}
                             onChange={e => setCmsData({ ...cmsData, headerBadgeBannerUrl: e.target.value })}
                           />
                           <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
-                            প্রস্তাবিত সাইজ: 240px x 65px (যেমন: 'ভর্তি চলছে' বা 'রজত জয়ন্তী' ব্যানার)।
+                            à¦ªà§à¦°à¦¸à§à¦¤à¦¾à¦¬à¦¿à¦¤ à¦¸à¦¾à¦‡à¦œ: 240px x 65px (à¦¯à§‡à¦®à¦¨: 'à¦­à¦°à§à¦¤à¦¿ à¦šà¦²à¦›à§‡' à¦¬à¦¾ 'à¦°à¦œà¦¤ à¦œà§Ÿà¦¨à§à¦¤à§€' à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦°)à¥¤
                           </div>
                         </div>
                       </div>
@@ -1877,31 +1877,31 @@ const sanitizeForFirestore = (obj) => {
                     <div style={{ background: '#ffffff', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                       <div className={styles.formGrid}>
                         <div className={styles.formGroup}>
-                          <label className={styles.label}>১ম লাইন (শীর্ষ টেক্সট)</label>
+                          <label className={styles.label}>à§§à¦® à¦²à¦¾à¦‡à¦¨ (à¦¶à§€à¦°à§à¦· à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ)</label>
                           <input 
                             type="text" 
                             className={styles.input}
-                            placeholder="যেমন: গণপ্রজাতন্ত্রী বাংলাদেশ সরকার বা রজত জয়ন্তী উৎসব"
+                            placeholder="à¦¯à§‡à¦®à¦¨: à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦° à¦¬à¦¾ à¦°à¦œà¦¤ à¦œà§Ÿà¦¨à§à¦¤à§€ à¦‰à§Žà¦¸à¦¬"
                             value={cmsData.headerBadgeLine1 || ''}
                             onChange={e => setCmsData({ ...cmsData, headerBadgeLine1: e.target.value })}
                           />
                         </div>
                         <div className={styles.formGroup}>
-                          <label className={styles.label}>২য় লাইন (মধ্যম টেক্সট)</label>
+                          <label className={styles.label}>à§¨à§Ÿ à¦²à¦¾à¦‡à¦¨ (à¦®à¦§à§à¦¯à¦® à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ)</label>
                           <input 
                             type="text" 
                             className={styles.input}
-                            placeholder="যেমন: শিক্ষা মন্ত্রণালয় ও মাউশি অনুমোদিত বা ২৫ বছর পূর্তি"
+                            placeholder="à¦¯à§‡à¦®à¦¨: à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ à¦“ à¦®à¦¾à¦‰à¦¶à¦¿ à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤ à¦¬à¦¾ à§¨à§« à¦¬à¦›à¦° à¦ªà§‚à¦°à§à¦¤à¦¿"
                             value={cmsData.headerBadgeLine2 || ''}
                             onChange={e => setCmsData({ ...cmsData, headerBadgeLine2: e.target.value })}
                           />
                         </div>
                         <div className={styles.formGroup}>
-                          <label className={styles.label}>৩য় লাইন (নিচের হাইলাইট টেক্সট)</label>
+                          <label className={styles.label}>à§©à§Ÿ à¦²à¦¾à¦‡à¦¨ (à¦¨à¦¿à¦šà§‡à¦° à¦¹à¦¾à¦‡à¦²à¦¾à¦‡à¦Ÿ à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ)</label>
                           <input 
                             type="text" 
                             className={styles.input}
-                            placeholder="যেমন: ডিজিটাল শিক্ষা বাতায়ন বা ভর্তি চলছে"
+                            placeholder="à¦¯à§‡à¦®à¦¨: à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¬à¦¾ à¦­à¦°à§à¦¤à¦¿ à¦šà¦²à¦›à§‡"
                             value={cmsData.headerBadgeLine3 || ''}
                             onChange={e => setCmsData({ ...cmsData, headerBadgeLine3: e.target.value })}
                           />
@@ -1909,7 +1909,7 @@ const sanitizeForFirestore = (obj) => {
                       </div>
 
                       <div style={{ marginTop: '12px' }}>
-                        <label className={styles.label}>ব্যাজ লোগো / সিলমোহর ছবি (Badge Logo)</label>
+                        <label className={styles.label}>à¦¬à§à¦¯à¦¾à¦œ à¦²à§‹à¦—à§‹ / à¦¸à¦¿à¦²à¦®à§‹à¦¹à¦° à¦›à¦¬à¦¿ (Badge Logo)</label>
                         <div className={styles.imageUploadBox}>
                           {cmsData.headerBadgeLogoUrl ? (
                             <img 
@@ -1919,12 +1919,12 @@ const sanitizeForFirestore = (obj) => {
                             />
                           ) : (
                             <div style={{ width: '60px', height: '60px', background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>
-                              🇧🇩
+                              ðŸ‡§ðŸ‡©
                             </div>
                           )}
                           <div>
                             <label className={styles.uploadBtn}>
-                              <MdCloudUpload /> {uploadingField === 'headerBadgeLogoUrl' ? 'আপলোড হচ্ছে...' : 'লোগো আপলোড'}
+                              <MdCloudUpload /> {uploadingField === 'headerBadgeLogoUrl' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦²à§‹à¦—à§‹ à¦†à¦ªà¦²à§‹à¦¡'}
                               <input 
                                 type="file" 
                                 accept="image/*" 
@@ -1936,12 +1936,12 @@ const sanitizeForFirestore = (obj) => {
                               type="text" 
                               className={styles.input}
                               style={{ marginTop: '8px', fontSize: '12px' }}
-                              placeholder="খালি রাখলে বাংলাদেশ সরকারের অফিসিয়াল মনোগ্রাম স্বয়ংক্রিয়ভাবে দেখাবে"
+                              placeholder="à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°à§‡à¦° à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦®à¦¨à§‹à¦—à§à¦°à¦¾à¦® à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦¦à§‡à¦–à¦¾à¦¬à§‡"
                               value={cmsData.headerBadgeLogoUrl || ''}
                               onChange={e => setCmsData({ ...cmsData, headerBadgeLogoUrl: e.target.value })}
                             />
                             <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
-                              খালি রাখলে বাংলাদেশ সরকারের আসল ভেক্টর মনোগ্রাম প্রদর্শিত হবে। আপনি চাইলে রজত জয়ন্তী বা বিদ্যালয়ের বিশেষ লোগো দিতে পারেন।
+                              à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°à§‡à¦° à¦†à¦¸à¦² à¦­à§‡à¦•à§à¦Ÿà¦° à¦®à¦¨à§‹à¦—à§à¦°à¦¾à¦® à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤ à¦†à¦ªà¦¨à¦¿ à¦šà¦¾à¦‡à¦²à§‡ à¦°à¦œà¦¤ à¦œà§Ÿà¦¨à§à¦¤à§€ à¦¬à¦¾ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¬à¦¿à¦¶à§‡à¦· à¦²à§‹à¦—à§‹ à¦¦à¦¿à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤
                             </div>
                           </div>
                         </div>
@@ -1951,59 +1951,59 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>স্লোগান / ট্যাগলাইন (বাংলায়)</label>
+                  <label className={styles.label}>à¦¸à§à¦²à§‹à¦—à¦¾à¦¨ / à¦Ÿà§à¦¯à¦¾à¦—à¦²à¦¾à¦‡à¦¨ (à¦¬à¦¾à¦‚à¦²à¦¾à¦¯à¦¼)</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: একটি আধুনিক ইসলামিক শিক্ষা প্রতিষ্ঠান"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à¦à¦•à¦Ÿà¦¿ à¦†à¦§à§à¦¨à¦¿à¦• à¦‡à¦¸à¦²à¦¾à¦®à¦¿à¦• à¦¶à¦¿à¦•à§à¦·à¦¾ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨"
                     value={cmsData.sloganBn || ''}
                     onChange={e => setCmsData({ ...cmsData, sloganBn: e.target.value })}
                   />
                   <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
-                    বাংলা ভাষা নির্বাচিত থাকলে হেডারে এই বাংলা স্লোগানটি প্রদর্শিত হবে।
+                    à¦¬à¦¾à¦‚à¦²à¦¾ à¦­à¦¾à¦·à¦¾ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¿à¦¤ à¦¥à¦¾à¦•à¦²à§‡ à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦à¦‡ à¦¬à¦¾à¦‚à¦²à¦¾ à¦¸à§à¦²à§‹à¦—à¦¾à¦¨à¦Ÿà¦¿ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>স্লোগান / ট্যাগলাইন (ইংরেজিতে - English Slogan)</label>
+                  <label className={styles.label}>à¦¸à§à¦²à§‹à¦—à¦¾à¦¨ / à¦Ÿà§à¦¯à¦¾à¦—à¦²à¦¾à¦‡à¦¨ (à¦‡à¦‚à¦°à§‡à¦œà¦¿à¦¤à§‡ - English Slogan)</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: An Ideal Modern Educational Institution"
+                    placeholder="à¦¯à§‡à¦®à¦¨: An Ideal Modern Educational Institution"
                     value={cmsData.sloganEn || ''}
                     onChange={e => setCmsData({ ...cmsData, sloganEn: e.target.value })}
                   />
                   <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
-                    ইংরেজি ভাষা নির্বাচিত থাকলে হেডারে এই ইংরেজি স্লোগানটি প্রদর্শিত হবে।
+                    à¦‡à¦‚à¦°à§‡à¦œà¦¿ à¦­à¦¾à¦·à¦¾ à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¿à¦¤ à¦¥à¦¾à¦•à¦²à§‡ à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦à¦‡ à¦‡à¦‚à¦°à§‡à¦œà¦¿ à¦¸à§à¦²à§‹à¦—à¦¾à¦¨à¦Ÿà¦¿ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤
                   </div>
                 </div>
 
                 {/* EIIN & School Code Header Controls */}
                 <div className={`${styles.formGroup} ${styles.fullWidth}`} style={{ background: '#f8fafc', padding: '16px 20px', borderRadius: '10px', border: '1px solid #e2e8f0', marginTop: '8px' }}>
                   <label className={styles.label} style={{ fontSize: '14.5px', color: '#0f766e', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    🏛️ হেডারে EIIN ও স্কুল কোড প্রদর্শন নিয়ন্ত্রণ
+                    ðŸ›ï¸ à¦¹à§‡à¦¡à¦¾à¦°à§‡ EIIN à¦“ à¦¸à§à¦•à§à¦² à¦•à§‹à¦¡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦¨à¦¿à§Ÿà¦¨à§à¦¤à§à¦°à¦£
                   </label>
                   <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 14px' }}>
-                    হেডারে ঠিকানার পাশে EIIN নম্বর ও প্রতিষ্ঠান কোড প্রদর্শিত হবে কিনা তা এখান থেকে নির্ধারণ ও পরিবর্তন করতে পারেন।
+                    à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦ à¦¿à¦•à¦¾à¦¨à¦¾à¦° à¦ªà¦¾à¦¶à§‡ EIIN à¦¨à¦®à§à¦¬à¦° à¦“ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨ à¦•à§‹à¦¡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡ à¦•à¦¿à¦¨à¦¾ à¦¤à¦¾ à¦à¦–à¦¾à¦¨ à¦¥à§‡à¦•à§‡ à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦£ à¦“ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤
                   </p>
 
                   <div className={styles.formGrid}>
                     <div className={styles.formGroup}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <label className={styles.label} style={{ margin: 0 }}>🏛️ EIIN (ইআইআইএন) নম্বর</label>
+                        <label className={styles.label} style={{ margin: 0 }}>ðŸ›ï¸ EIIN (à¦‡à¦†à¦‡à¦†à¦‡à¦à¦¨) à¦¨à¦®à§à¦¬à¦°</label>
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', cursor: 'pointer', color: '#0f766e', fontWeight: 600 }}>
                           <input 
                             type="checkbox"
                             checked={cmsData.showEiin !== false}
                             onChange={e => setCmsData({ ...cmsData, showEiin: e.target.checked })}
                           />
-                          হেডারে দেখান
+                          à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦¦à§‡à¦–à¦¾à¦¨
                         </label>
                       </div>
                       <input 
                         type="text" 
                         className={styles.input}
-                        placeholder="যেমন: ১৩৮৯২০"
+                        placeholder="à¦¯à§‡à¦®à¦¨: à§§à§©à§®à§¯à§¨à§¦"
                         value={cmsData.eiin || ''}
                         onChange={e => setCmsData({ ...cmsData, eiin: e.target.value })}
                       />
@@ -2011,27 +2011,27 @@ const sanitizeForFirestore = (obj) => {
 
                     <div className={styles.formGroup}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                        <label className={styles.label} style={{ margin: 0 }}>🏷️ স্কুল কোড (School Code)</label>
+                        <label className={styles.label} style={{ margin: 0 }}>ðŸ·ï¸ à¦¸à§à¦•à§à¦² à¦•à§‹à¦¡ (School Code)</label>
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', cursor: 'pointer', color: '#0f766e', fontWeight: 600 }}>
                           <input 
                             type="checkbox"
                             checked={cmsData.showSchoolCode !== false}
                             onChange={e => setCmsData({ ...cmsData, showSchoolCode: e.target.checked })}
                           />
-                          হেডারে দেখান
+                          à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦¦à§‡à¦–à¦¾à¦¨
                         </label>
                       </div>
                       <input 
                         type="text" 
                         className={styles.input}
-                        placeholder="যেমন: ৪৫০২"
+                        placeholder="à¦¯à§‡à¦®à¦¨: à§ªà§«à§¦à§¨"
                         value={cmsData.schoolCode || ''}
                         onChange={e => setCmsData({ ...cmsData, schoolCode: e.target.value })}
                       />
                     </div>
                   </div>
                   <div style={{ fontSize: '12px', color: '#047857', background: '#ecfdf5', padding: '8px 12px', borderRadius: '6px', marginTop: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>💡 <b>প্রিভিউ:</b> হেডারে ঠিকানার পাশে 📍 {cmsData.topAddress || 'ঠিকানা'} &nbsp;|&nbsp; {cmsData.showEiin !== false && cmsData.eiin ? `🏛️ EIIN: ${cmsData.eiin}` : ''} {cmsData.showSchoolCode !== false && cmsData.schoolCode ? ` | 🏷️ স্কুল কোড: ${cmsData.schoolCode}` : ''} হিসেবে সুন্দরভাবে ফুটে উঠবে।</span>
+                    <span>ðŸ’¡ <b>à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰:</b> à¦¹à§‡à¦¡à¦¾à¦°à§‡ à¦ à¦¿à¦•à¦¾à¦¨à¦¾à¦° à¦ªà¦¾à¦¶à§‡ ðŸ“ {cmsData.topAddress || 'à¦ à¦¿à¦•à¦¾à¦¨à¦¾'} &nbsp;|&nbsp; {cmsData.showEiin !== false && cmsData.eiin ? `ðŸ›ï¸ EIIN: ${cmsData.eiin}` : ''} {cmsData.showSchoolCode !== false && cmsData.schoolCode ? ` | ðŸ·ï¸ à¦¸à§à¦•à§à¦² à¦•à§‹à¦¡: ${cmsData.schoolCode}` : ''} à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦¸à§à¦¨à§à¦¦à¦°à¦­à¦¾à¦¬à§‡ à¦«à§à¦Ÿà§‡ à¦‰à¦ à¦¬à§‡à¥¤</span>
                   </div>
                 </div>
               </div>
@@ -2041,14 +2041,14 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdPalette /> টপ বার কনফিগারেশন ও কালার (Top Bar)</h3>
-                  <p className={styles.subCardDesc}>টপবারে প্রদর্শিত ফোন, ইমেইল, পূর্ণ ঠিকানা ও ব্যাকগ্রাউন্ড কালার পরিবর্তন করুন।</p>
+                  <h3 className={styles.subCardTitle}><MdPalette /> à¦Ÿà¦ª à¦¬à¦¾à¦° à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨ à¦“ à¦•à¦¾à¦²à¦¾à¦° (Top Bar)</h3>
+                  <p className={styles.subCardDesc}>à¦Ÿà¦ªà¦¬à¦¾à¦°à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦«à§‹à¦¨, à¦‡à¦®à§‡à¦‡à¦², à¦ªà§‚à¦°à§à¦£ à¦ à¦¿à¦•à¦¾à¦¨à¦¾ à¦“ à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦•à¦¾à¦²à¦¾à¦° à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div className={styles.colorGrid}>
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>টপ বার ব্যাকগ্রাউন্ড কালার</label>
+                  <label className={styles.label}>à¦Ÿà¦ª à¦¬à¦¾à¦° à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -2073,7 +2073,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>টপ বার টেক্সট কালার</label>
+                  <label className={styles.label}>à¦Ÿà¦ª à¦¬à¦¾à¦° à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -2100,7 +2100,7 @@ const sanitizeForFirestore = (obj) => {
 
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>টপবার ফোন / মোবাইল নম্বর</label>
+                  <label className={styles.label}>à¦Ÿà¦ªà¦¬à¦¾à¦° à¦«à§‹à¦¨ / à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¨à¦®à§à¦¬à¦°</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -2110,7 +2110,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>টপবার ইমেইল এড্রেস</label>
+                  <label className={styles.label}>à¦Ÿà¦ªà¦¬à¦¾à¦° à¦‡à¦®à§‡à¦‡à¦² à¦à¦¡à§à¦°à§‡à¦¸</label>
                   <input 
                     type="email" 
                     className={styles.input}
@@ -2121,22 +2121,22 @@ const sanitizeForFirestore = (obj) => {
 
                 <div className={styles.formGroup}>
                   <label className={styles.label} style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#16a34a', fontWeight: 700 }}>
-                    <FaWhatsapp style={{ fontSize: '18px' }} /> অফিসিয়াল WhatsApp নম্বর (Floating & Contact) *
+                    <FaWhatsapp style={{ fontSize: '18px' }} /> à¦…à¦«à¦¿à¦¸à¦¿à¦¯à¦¼à¦¾à¦² WhatsApp à¦¨à¦®à§à¦¬à¦° (Floating & Contact) *
                   </label>
                   <input 
                     type="tel" 
-                    placeholder="যেমন: 01700123456"
+                    placeholder="à¦¯à§‡à¦®à¦¨: 01700123456"
                     className={styles.input}
                     value={cmsData.whatsappNumber || ''}
                     onChange={e => setCmsData({ ...cmsData, whatsappNumber: e.target.value })}
                   />
                   <div style={{ fontSize: '11.5px', color: '#15803d', marginTop: '4px' }}>
-                    ওয়েবসাইটের নিচের ভাসমান (Floating) WhatsApp বাটনে ও যোগাযোগ সেকশনে এই নম্বরে সরাসরি চ্যাট শুরু হবে।
+                    à¦“à¦¯à¦¼à§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦¨à¦¿à¦šà§‡à¦° à¦­à¦¾à¦¸à¦®à¦¾à¦¨ (Floating) WhatsApp à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦“ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦¸à§‡à¦•à¦¶à¦¨à§‡ à¦à¦‡ à¦¨à¦®à§à¦¬à¦°à§‡ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦šà§à¦¯à¦¾à¦Ÿ à¦¶à§à¦°à§ à¦¹à¦¬à§‡à¥¤
                   </div>
                 </div>
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>পূর্ণাঙ্গ ঠিকানা (টপবারে ডানপাশে প্রদর্শিত)</label>
+                  <label className={styles.label}>à¦ªà§‚à¦°à§à¦£à¦¾à¦™à§à¦— à¦ à¦¿à¦•à¦¾à¦¨à¦¾ (à¦Ÿà¦ªà¦¬à¦¾à¦°à§‡ à¦¡à¦¾à¦¨à¦ªà¦¾à¦¶à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤)</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -2148,17 +2148,17 @@ const sanitizeForFirestore = (obj) => {
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                   <label className={styles.label}>
                     <MdLocationOn style={{ color: '#dc2626', verticalAlign: 'middle', marginRight: '4px' }} />
-                    গুগল ম্যাপ এমবেড কোড বা লিংক (ঐচ্ছিক)
+                    à¦—à§à¦—à¦² à¦®à§à¦¯à¦¾à¦ª à¦à¦®à¦¬à§‡à¦¡ à¦•à§‹à¦¡ à¦¬à¦¾ à¦²à¦¿à¦‚à¦• (à¦à¦šà§à¦›à¦¿à¦•)
                   </label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="খালি রাখলে স্বয়ংক্রিয়ভাবে বিদ্যালয়ের ঠিকানা অনুযায়ী লাইভ গুগল ম্যাপ তৈরি হবে"
+                    placeholder="à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦ à¦¿à¦•à¦¾à¦¨à¦¾ à¦…à¦¨à§à¦¯à¦¾à§Ÿà§€ à¦²à¦¾à¦‡à¦­ à¦—à§à¦—à¦² à¦®à§à¦¯à¦¾à¦ª à¦¤à§ˆà¦°à¦¿ à¦¹à¦¬à§‡"
                     value={cmsData.googleMapEmbedUrl || ''}
                     onChange={e => setCmsData({ ...cmsData, googleMapEmbedUrl: e.target.value })}
                   />
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '4px' }}>
-                    স্কুল ওয়েবসাইটের যোগাযোগ সেকশনে এই গুগল ম্যাপটি সরাসরি প্রদর্শিত হবে। আপনি চাইলে Google Maps Embed লিংক পেস্ট করতে পারেন অথবা খালি রাখলে স্বয়ংক্রিয়ভাবে ঠিকানা অনুযায়ী ম্যাপ তৈরি হবে।
+                    à¦¸à§à¦•à§à¦² à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦¸à§‡à¦•à¦¶à¦¨à§‡ à¦à¦‡ à¦—à§à¦—à¦² à¦®à§à¦¯à¦¾à¦ªà¦Ÿà¦¿ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤ à¦†à¦ªà¦¨à¦¿ à¦šà¦¾à¦‡à¦²à§‡ Google Maps Embed à¦²à¦¿à¦‚à¦• à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨ à¦…à¦¥à¦¬à¦¾ à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦ à¦¿à¦•à¦¾à¦¨à¦¾ à¦…à¦¨à§à¦¯à¦¾à§Ÿà§€ à¦®à§à¦¯à¦¾à¦ª à¦¤à§ˆà¦°à¦¿ à¦¹à¦¬à§‡à¥¤
                   </div>
                 </div>
               </div>
@@ -2168,14 +2168,14 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdPalette /> হেডার ও মেনু কালার সেটিংস</h3>
-                  <p className={styles.subCardDesc}>হেডারের ব্যাকগ্রাউন্ড কালার এবং মেনু লিংকের সাধারণ ও হোভার কালার নির্বাচন করুন।</p>
+                  <h3 className={styles.subCardTitle}><MdPalette /> à¦¹à§‡à¦¡à¦¾à¦° à¦“ à¦®à§‡à¦¨à§ à¦•à¦¾à¦²à¦¾à¦° à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸</h3>
+                  <p className={styles.subCardDesc}>à¦¹à§‡à¦¡à¦¾à¦°à§‡à¦° à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦•à¦¾à¦²à¦¾à¦° à¦à¦¬à¦‚ à¦®à§‡à¦¨à§ à¦²à¦¿à¦‚à¦•à§‡à¦° à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦“ à¦¹à§‹à¦­à¦¾à¦° à¦•à¦¾à¦²à¦¾à¦° à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div className={styles.colorGrid}>
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>হেডার ব্যাকগ্রাউন্ড কালার</label>
+                  <label className={styles.label}>à¦¹à§‡à¦¡à¦¾à¦° à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -2200,7 +2200,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>হেডার টাইটেল কালার</label>
+                  <label className={styles.label}>à¦¹à§‡à¦¡à¦¾à¦° à¦Ÿà¦¾à¦‡à¦Ÿà§‡à¦² à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -2225,7 +2225,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>মেনু লিংক টেক্সট কালার</label>
+                  <label className={styles.label}>à¦®à§‡à¦¨à§ à¦²à¦¿à¦‚à¦• à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -2250,7 +2250,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>মেনু লিংক হোভার কালার</label>
+                  <label className={styles.label}>à¦®à§‡à¦¨à§ à¦²à¦¿à¦‚à¦• à¦¹à§‹à¦­à¦¾à¦° à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -2280,8 +2280,8 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdLink /> হেডার মেনু তালিকা (Navigation Menu)</h3>
-                  <p className={styles.subCardDesc}>হেডার মেনুর নাম ও লিংক (#home, #about, #notices, #academic, #admission, #gallery, #contact) কাস্টমাইজ করুন।</p>
+                  <h3 className={styles.subCardTitle}><MdLink /> à¦¹à§‡à¦¡à¦¾à¦° à¦®à§‡à¦¨à§ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ (Navigation Menu)</h3>
+                  <p className={styles.subCardDesc}>à¦¹à§‡à¦¡à¦¾à¦° à¦®à§‡à¦¨à§à¦° à¦¨à¦¾à¦® à¦“ à¦²à¦¿à¦‚à¦• (#home, #about, #notices, #academic, #admission, #gallery, #contact) à¦•à¦¾à¦¸à§à¦Ÿà¦®à¦¾à¦‡à¦œ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button 
@@ -2295,13 +2295,13 @@ const sanitizeForFirestore = (obj) => {
                           ...cmsData.header,
                           menuItems: [
                             ...(cmsData.header.menuItems || []),
-                            { title: 'নতুন মেনু', url: '#home' }
+                            { title: 'à¦¨à¦¤à§à¦¨ à¦®à§‡à¦¨à§', url: '#home' }
                           ]
                         }
                       });
                     }}
                   >
-                    <MdAdd /> নতুন মেনু যোগ করুন
+                    <MdAdd /> à¦¨à¦¤à§à¦¨ à¦®à§‡à¦¨à§ à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                   </button>
                   <button 
                     type="button" 
@@ -2315,10 +2315,10 @@ const sanitizeForFirestore = (obj) => {
                           menuItems: DEFAULT_GOVT_NAV_MENU
                         }
                       });
-                      toast.success('🇧🇩 সরকারি বাতায়ন মেনু (ড্রপডাউন সাব-মেনু সহ) রিসেট করা হয়েছে!');
+                      toast.success('ðŸ‡§ðŸ‡© à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦®à§‡à¦¨à§ (à¦¡à§à¦°à¦ªà¦¡à¦¾à¦‰à¦¨ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¸à¦¹) à¦°à¦¿à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                     }}
                   >
-                    🏛️ সরকারি বাতায়ন মেনু
+                    ðŸ›ï¸ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦®à§‡à¦¨à§
                   </button>
                   <button 
                     type="button" 
@@ -2332,10 +2332,10 @@ const sanitizeForFirestore = (obj) => {
                           menuItems: DEFAULT_MENU_ITEMS
                         }
                       });
-                      toast.success('🌟 আধুনিক মেনু সেট করা হয়েছে!');
+                      toast.success('ðŸŒŸ à¦†à¦§à§à¦¨à¦¿à¦• à¦®à§‡à¦¨à§ à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                     }}
                   >
-                    🌟 আধুনিক মেনু
+                    ðŸŒŸ à¦†à¦§à§à¦¨à¦¿à¦• à¦®à§‡à¦¨à§
                   </button>
                   <button 
                     type="button" 
@@ -2349,10 +2349,10 @@ const sanitizeForFirestore = (obj) => {
                           menuItems: DEFAULT_GOVT_NAV_MENU
                         }
                       });
-                      toast.success('ডিফল্ট মেনু সেট করা হয়েছে!');
+                      toast.success('à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦®à§‡à¦¨à§ à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                     }}
                   >
-                    ডিফল্ট রিসেট
+                    à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦°à¦¿à¦¸à§‡à¦Ÿ
                   </button>
                 </div>
               </div>
@@ -2367,7 +2367,7 @@ const sanitizeForFirestore = (obj) => {
                         <span style={{ fontWeight: 700, color: '#0f766e', minWidth: '24px' }}>{mIdx + 1}.</span>
                         <input 
                           type="text" 
-                          placeholder="মেনু নাম (যেমন: পরিচিতি)" 
+                          placeholder="à¦®à§‡à¦¨à§ à¦¨à¦¾à¦® (à¦¯à§‡à¦®à¦¨: à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿)" 
                           className={styles.input}
                           value={mItem.title}
                           onChange={e => {
@@ -2381,7 +2381,7 @@ const sanitizeForFirestore = (obj) => {
                         />
                         <input 
                           type="text" 
-                          placeholder="লিংক (যেমন: #about, #admission, /page/slug)" 
+                          placeholder="à¦²à¦¿à¦‚à¦• (à¦¯à§‡à¦®à¦¨: #about, #admission, /page/slug)" 
                           className={styles.input}
                           value={mItem.url}
                           onChange={e => {
@@ -2398,9 +2398,9 @@ const sanitizeForFirestore = (obj) => {
                           className={styles.addBtn}
                           style={{ marginTop: 0, padding: '7px 12px', fontSize: '12px', background: isExpanded ? '#0f766e' : '#f1f5f9', color: isExpanded ? '#ffffff' : '#334155', border: '1px solid #cbd5e1', whiteSpace: 'nowrap' }}
                           onClick={() => setExpandedMenuIdx(isExpanded ? null : mIdx)}
-                          title="এই মেনুর সাব-মেনুসমূহ দেখুন বা এডিট করুন"
+                          title="à¦à¦‡ à¦®à§‡à¦¨à§à¦° à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§à¦¸à¦®à§‚à¦¹ à¦¦à§‡à¦–à§à¦¨ à¦¬à¦¾ à¦à¦¡à¦¿à¦Ÿ à¦•à¦°à§à¦¨"
                         >
-                          {isExpanded ? '▴ বন্ধ করুন' : `▾ সাব-মেনু (${subCount})`}
+                          {isExpanded ? 'â–´ à¦¬à¦¨à§à¦§ à¦•à¦°à§à¦¨' : `â–¾ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ (${subCount})`}
                         </button>
                         <button 
                           type="button"
@@ -2414,7 +2414,7 @@ const sanitizeForFirestore = (obj) => {
                               }
                             });
                           }}
-                          title="এই মেনুটি মুছুন"
+                          title="à¦à¦‡ à¦®à§‡à¦¨à§à¦Ÿà¦¿ à¦®à§à¦›à§à¦¨"
                         >
                           <MdDelete />
                         </button>
@@ -2425,7 +2425,7 @@ const sanitizeForFirestore = (obj) => {
                         <div style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '14px', marginTop: '8px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                             <strong style={{ fontSize: '13px', color: '#0f766e' }}>
-                              📂 '{mItem.title || `মেনু ${mIdx + 1}`}' এর ড্রপডাউন সাব-মেনু তালিকা ({subCount}টি)
+                              ðŸ“‚ '{mItem.title || `à¦®à§‡à¦¨à§ ${mIdx + 1}`}' à¦à¦° à¦¡à§à¦°à¦ªà¦¡à¦¾à¦‰à¦¨ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ ({subCount}à¦Ÿà¦¿)
                             </strong>
                             <button
                               type="button"
@@ -2436,7 +2436,7 @@ const sanitizeForFirestore = (obj) => {
                                 const currentSubs = nextItems[mIdx].subItems || [];
                                 nextItems[mIdx] = {
                                   ...nextItems[mIdx],
-                                  subItems: [...currentSubs, { title: 'নতুন সাব-মেনু', url: '#about' }]
+                                  subItems: [...currentSubs, { title: 'à¦¨à¦¤à§à¦¨ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§', url: '#about' }]
                                 };
                                 setCmsData({
                                   ...cmsData,
@@ -2444,22 +2444,22 @@ const sanitizeForFirestore = (obj) => {
                                 });
                               }}
                             >
-                              <MdAdd /> + সাব-মেনু যোগ করুন
+                              <MdAdd /> + à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                             </button>
                           </div>
 
                           {subCount === 0 ? (
                             <div style={{ fontSize: '12.5px', color: '#64748b', fontStyle: 'italic', padding: '6px 0' }}>
-                              এই মেনুর অধীনে কোনো সাব-মেনু নেই। উপরের '+ সাব-মেনু যোগ করুন' বাটনে ক্লিক করে ড্রপডাউন লিংক যুক্ত করতে পারেন।
+                              à¦à¦‡ à¦®à§‡à¦¨à§à¦° à¦…à¦§à§€à¦¨à§‡ à¦•à§‹à¦¨à§‹ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¨à§‡à¦‡à¥¤ à¦‰à¦ªà¦°à§‡à¦° '+ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¯à§‹à¦— à¦•à¦°à§à¦¨' à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§‡ à¦¡à§à¦°à¦ªà¦¡à¦¾à¦‰à¦¨ à¦²à¦¿à¦‚à¦• à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤
                             </div>
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                               {(mItem.subItems || []).map((sub, sIdx) => (
                                 <div key={sIdx} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                  <span style={{ fontSize: '12px', color: '#94a3b8' }}>•</span>
+                                  <span style={{ fontSize: '12px', color: '#94a3b8' }}>â€¢</span>
                                   <input 
                                     type="text" 
-                                    placeholder="সাব-মেনু শিরোনাম" 
+                                    placeholder="à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®" 
                                     className={styles.input}
                                     style={{ flex: 1, fontSize: '13px', padding: '6px 10px' }}
                                     value={sub.title}
@@ -2476,7 +2476,7 @@ const sanitizeForFirestore = (obj) => {
                                   />
                                   <input 
                                     type="text" 
-                                    placeholder="লিংক (#about, #corners, /page/slug)" 
+                                    placeholder="à¦²à¦¿à¦‚à¦• (#about, #corners, /page/slug)" 
                                     className={styles.input}
                                     style={{ flex: 1, fontSize: '13px', padding: '6px 10px' }}
                                     value={sub.url}
@@ -2525,8 +2525,8 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdCampaign /> স্ক্রলিং নোটিশ ও নিউজ টিকার (News Ticker with Links)</h3>
-                  <p className={styles.subCardDesc}>হেডারের নিচে স্ক্রল হওয়া ব্রেকিং নোটিশসমূহ যুক্ত করুন। প্রতিটি নোটিশে ক্লিকযোগ্য লিংক দেওয়া যায়।</p>
+                  <h3 className={styles.subCardTitle}><MdCampaign /> à¦¸à§à¦•à§à¦°à¦²à¦¿à¦‚ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦“ à¦¨à¦¿à¦‰à¦œ à¦Ÿà¦¿à¦•à¦¾à¦° (News Ticker with Links)</h3>
+                  <p className={styles.subCardDesc}>à¦¹à§‡à¦¡à¦¾à¦°à§‡à¦° à¦¨à¦¿à¦šà§‡ à¦¸à§à¦•à§à¦°à¦² à¦¹à¦“à§Ÿà¦¾ à¦¬à§à¦°à§‡à¦•à¦¿à¦‚ à¦¨à§‹à¦Ÿà¦¿à¦¶à¦¸à¦®à§‚à¦¹ à¦¯à§à¦•à§à¦¤ à¦•à¦°à§à¦¨à¥¤ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¨à§‹à¦Ÿà¦¿à¦¶à§‡ à¦•à§à¦²à¦¿à¦•à¦¯à§‹à¦—à§à¦¯ à¦²à¦¿à¦‚à¦• à¦¦à§‡à¦“à§Ÿà¦¾ à¦¯à¦¾à§Ÿà¥¤</p>
                 </div>
                 <button 
                   type="button" 
@@ -2539,13 +2539,13 @@ const sanitizeForFirestore = (obj) => {
                         ...cmsData.header,
                         tickerItems: [
                           ...(cmsData.header.tickerItems || []),
-                          { text: 'নতুন জরুরী নোটিশ...', link: '#notices' }
+                          { text: 'à¦¨à¦¤à§à¦¨ à¦œà¦°à§à¦°à§€ à¦¨à§‹à¦Ÿà¦¿à¦¶...', link: '#notices' }
                         ]
                       }
                     });
                   }}
                 >
-                  <MdAdd /> নতুন নোটিশ টিকার যোগ করুন
+                  <MdAdd /> à¦¨à¦¤à§à¦¨ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦Ÿà¦¿à¦•à¦¾à¦° à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                 </button>
               </div>
 
@@ -2554,7 +2554,7 @@ const sanitizeForFirestore = (obj) => {
                   <div key={tIdx} className={styles.tickerItemRow}>
                     <input 
                       type="text" 
-                      placeholder="নোটিশ / সংবাদের বিবরণ..." 
+                      placeholder="à¦¨à§‹à¦Ÿà¦¿à¦¶ / à¦¸à¦‚à¦¬à¦¾à¦¦à§‡à¦° à¦¬à¦¿à¦¬à¦°à¦£..." 
                       className={styles.input}
                       value={tItem.text}
                       onChange={e => {
@@ -2568,7 +2568,7 @@ const sanitizeForFirestore = (obj) => {
                     />
                     <input 
                       type="text" 
-                      placeholder="ক্লিকযোগ্য লিংক (যেমন: #admission, #notices, https://...)" 
+                      placeholder="à¦•à§à¦²à¦¿à¦•à¦¯à§‹à¦—à§à¦¯ à¦²à¦¿à¦‚à¦• (à¦¯à§‡à¦®à¦¨: #admission, #notices, https://...)" 
                       className={styles.input}
                       value={tItem.link}
                       onChange={e => {
@@ -2602,24 +2602,24 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB: CUSTOM PAGES (MAX 10 PAGES) ── */}
+        {/* â”€â”€ TAB: CUSTOM PAGES (MAX 10 PAGES) â”€â”€ */}
         {activeTab === 'pages' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '20px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
               <div>
                 <h2 className={styles.sectionHeading} style={{ margin: 0, border: 'none', padding: 0 }}>
                   <MdArticle style={{ color: '#0f766e', fontSize: '24px' }} />
-                  কাস্টম পেজসমূহ (Custom Pages)
+                  à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œà¦¸à¦®à§‚à¦¹ (Custom Pages)
                 </h2>
                 <p className={styles.subCardDesc} style={{ marginTop: '4px' }}>
-                  আপনার প্রতিষ্ঠানের বিভিন্ন সুবিধা যেমন: কম্পিউটার ল্যাব, বিজ্ঞানাগার, লাইব্রেরি, হোস্টেল সুবিধা, সহশিক্ষা ইত্যাদি নতুন পেজ যোগ করুন।
+                  à¦†à¦ªà¦¨à¦¾à¦° à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦¬à¦¿à¦­à¦¿à¦¨à§à¦¨ à¦¸à§à¦¬à¦¿à¦§à¦¾ à¦¯à§‡à¦®à¦¨: à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦²à§à¦¯à¦¾à¦¬, à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨à¦¾à¦—à¦¾à¦°, à¦²à¦¾à¦‡à¦¬à§à¦°à§‡à¦°à¦¿, à¦¹à§‹à¦¸à§à¦Ÿà§‡à¦² à¦¸à§à¦¬à¦¿à¦§à¦¾, à¦¸à¦¹à¦¶à¦¿à¦•à§à¦·à¦¾ à¦‡à¦¤à§à¦¯à¦¾à¦¦à¦¿ à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œ à¦¯à§‹à¦— à¦•à¦°à§à¦¨à¥¤
                 </p>
               </div>
 
               {/* 15 Pages Limit Indicator & Add Button */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <div style={{ background: (cmsData.customPages?.length || 0) >= 15 ? '#fee2e2' : '#f0fdfa', border: `1px solid ${(cmsData.customPages?.length || 0) >= 15 ? '#fca5a5' : '#99f6e4'}`, padding: '6px 14px', borderRadius: '8px', fontSize: '13px', fontWeight: 700, color: (cmsData.customPages?.length || 0) >= 15 ? '#b91c1c' : '#0f766e' }}>
-                  পেজ কোটা: {cmsData.customPages?.length || 0} / ১৫টি
+                  à¦ªà§‡à¦œ à¦•à§‹à¦Ÿà¦¾: {cmsData.customPages?.length || 0} / à§§à§«à¦Ÿà¦¿
                 </div>
 
                 <button 
@@ -2635,7 +2635,7 @@ const sanitizeForFirestore = (obj) => {
                   disabled={(cmsData.customPages?.length || 0) >= 15}
                   onClick={handleOpenCreatePage}
                 >
-                  <MdAdd /> + নতুন পেজ তৈরি করুন
+                  <MdAdd /> + à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à§à¦¨
                 </button>
               </div>
             </div>
@@ -2643,9 +2643,9 @@ const sanitizeForFirestore = (obj) => {
             {/* Warning when limit reached */}
             {(cmsData.customPages?.length || 0) >= 15 && (
               <div style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', padding: '12px 18px', borderRadius: '8px', fontSize: '13.5px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '20px' }}>⚠️</span>
+                <span style={{ fontSize: '20px' }}>âš ï¸</span>
                 <span>
-                  <strong>লিমিট পূর্ণ:</strong> আপনি সর্বোচ্চ ১৫টি পেজ যোগ করার কোটা পূর্ণ করেছেন (১৫/১৫)। নতুন পেজ যোগ করার পূর্বে অপ্রয়োজনীয় পেজ মুছে ফেলুন।
+                  <strong>à¦²à¦¿à¦®à¦¿à¦Ÿ à¦ªà§‚à¦°à§à¦£:</strong> à¦†à¦ªà¦¨à¦¿ à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š à§§à§«à¦Ÿà¦¿ à¦ªà§‡à¦œ à¦¯à§‹à¦— à¦•à¦°à¦¾à¦° à¦•à§‹à¦Ÿà¦¾ à¦ªà§‚à¦°à§à¦£ à¦•à¦°à§‡à¦›à§‡à¦¨ (à§§à§«/à§§à§«)à¥¤ à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œ à¦¯à§‹à¦— à¦•à¦°à¦¾à¦° à¦ªà§‚à¦°à§à¦¬à§‡ à¦…à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦ªà§‡à¦œ à¦®à§à¦›à§‡ à¦«à§‡à¦²à§à¦¨à¥¤
                 </span>
               </div>
             )}
@@ -2653,10 +2653,10 @@ const sanitizeForFirestore = (obj) => {
             {/* Pages List */}
             {(!cmsData.customPages || cmsData.customPages.length === 0) ? (
               <div style={{ textAlign: 'center', padding: '40px 20px', background: '#f8fafc', borderRadius: '12px', border: '2px dashed #cbd5e1' }}>
-                <div style={{ fontSize: '48px', marginBottom: '10px' }}>📄</div>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#334155', margin: '0 0 6px' }}>এখনো কোনো কাস্টম পেজ তৈরি করা হয়নি</h3>
+                <div style={{ fontSize: '48px', marginBottom: '10px' }}>ðŸ“„</div>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#334155', margin: '0 0 6px' }}>à¦à¦–à¦¨à§‹ à¦•à§‹à¦¨à§‹ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à¦¾ à¦¹à§Ÿà¦¨à¦¿</h3>
                 <p style={{ fontSize: '13px', color: '#64748b', maxWidth: '480px', margin: '0 auto 16px' }}>
-                  আপনার বিদ্যালয়ের বিশেষ সুবিধা, ইতিহাস, হোস্টেল বা লাইব্রেরি নিয়ে নতুন পেজ তৈরি করতে উপরের '+ নতুন পেজ তৈরি করুন' বাটনে ক্লিক করুন।
+                  à¦†à¦ªà¦¨à¦¾à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¬à¦¿à¦¶à§‡à¦· à¦¸à§à¦¬à¦¿à¦§à¦¾, à¦‡à¦¤à¦¿à¦¹à¦¾à¦¸, à¦¹à§‹à¦¸à§à¦Ÿà§‡à¦² à¦¬à¦¾ à¦²à¦¾à¦‡à¦¬à§à¦°à§‡à¦°à¦¿ à¦¨à¦¿à§Ÿà§‡ à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à¦¤à§‡ à¦‰à¦ªà¦°à§‡à¦° '+ à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à§à¦¨' à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨à¥¤
                 </p>
                 <button 
                   type="button" 
@@ -2664,7 +2664,7 @@ const sanitizeForFirestore = (obj) => {
                   style={{ display: 'inline-flex', padding: '8px 20px' }}
                   onClick={handleOpenCreatePage}
                 >
-                  <MdAdd /> প্রথম পেজ তৈরি করুন
+                  <MdAdd /> à¦ªà§à¦°à¦¥à¦® à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à§à¦¨
                 </button>
               </div>
             ) : (
@@ -2676,14 +2676,14 @@ const sanitizeForFirestore = (obj) => {
                         <div style={{ height: '120px', overflow: 'hidden', position: 'relative' }}>
                           <img src={page.bannerImage} alt={page.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           <span style={{ position: 'absolute', top: '10px', right: '10px', background: page.published ? '#059669' : '#64748b', color: '#fff', fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px' }}>
-                            {page.published ? '✓ প্রকাশিত' : 'খসড়া (Draft)'}
+                            {page.published ? 'âœ“ à¦ªà§à¦°à¦•à¦¾à¦¶à¦¿à¦¤' : 'à¦–à¦¸à§œà¦¾ (Draft)'}
                           </span>
                         </div>
                       ) : (
                         <div style={{ height: '70px', background: 'linear-gradient(135deg, #0f766e, #115e59)', color: '#ffffff', padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '22px' }}>📄</span>
+                          <span style={{ fontSize: '22px' }}>ðŸ“„</span>
                           <span style={{ background: page.published ? 'rgba(255,255,255,0.2)' : '#64748b', color: '#fff', fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px' }}>
-                            {page.published ? '✓ প্রকাশিত' : 'খসড়া'}
+                            {page.published ? 'âœ“ à¦ªà§à¦°à¦•à¦¾à¦¶à¦¿à¦¤' : 'à¦–à¦¸à§œà¦¾'}
                           </span>
                         </div>
                       )}
@@ -2691,10 +2691,10 @@ const sanitizeForFirestore = (obj) => {
                       <div style={{ padding: '16px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                         <h3 style={{ fontSize: '16px', fontWeight: 700, color: '#1e293b', margin: '0 0 6px' }}>{page.title}</h3>
                         <div style={{ fontSize: '12px', color: '#64748b', fontFamily: 'monospace', marginBottom: '12px' }}>
-                          স্লাগ: <strong>{page.slug}</strong>
+                          à¦¸à§à¦²à¦¾à¦—: <strong>{page.slug}</strong>
                         </div>
                         <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5, margin: '0 0 14px', flex: 1, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                          {page.content ? page.content.substring(0, 120) + '...' : 'কোনো বিবরণ দেওয়া হয়নি।'}
+                          {page.content ? page.content.substring(0, 120) + '...' : 'à¦•à§‹à¦¨à§‹ à¦¬à¦¿à¦¬à¦°à¦£ à¦¦à§‡à¦“à§Ÿà¦¾ à¦¹à§Ÿà¦¨à¦¿à¥¤'}
                         </p>
 
                         <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -2703,9 +2703,9 @@ const sanitizeForFirestore = (obj) => {
                             className={styles.addBtn}
                             style={{ marginTop: 0, padding: '5px 10px', fontSize: '12px', background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1' }}
                             onClick={() => handleCopyPageUrl(page.slug)}
-                            title="পেজ লিংক কপি করুন"
+                            title="à¦ªà§‡à¦œ à¦²à¦¿à¦‚à¦• à¦•à¦ªà¦¿ à¦•à¦°à§à¦¨"
                           >
-                            📋 লিংক কপি
+                            ðŸ“‹ à¦²à¦¿à¦‚à¦• à¦•à¦ªà¦¿
                           </button>
 
                           <button
@@ -2713,9 +2713,9 @@ const sanitizeForFirestore = (obj) => {
                             className={styles.addBtn}
                             style={{ marginTop: 0, padding: '5px 10px', fontSize: '12px', background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0' }}
                             onClick={() => handleAddPageToMenu(page)}
-                            title="হেডার মেনু বা সাব-মেনুতে যুক্ত করুন"
+                            title="à¦¹à§‡à¦¡à¦¾à¦° à¦®à§‡à¦¨à§ à¦¬à¦¾ à¦¸à¦¾à¦¬-à¦®à§‡à¦¨à§à¦¤à§‡ à¦¯à§à¦•à§à¦¤ à¦•à¦°à§à¦¨"
                           >
-                            ➕ মেনুতে যোগ
+                            âž• à¦®à§‡à¦¨à§à¦¤à§‡ à¦¯à§‹à¦—
                           </button>
 
                           <div style={{ display: 'flex', gap: '6px' }}>
@@ -2725,7 +2725,7 @@ const sanitizeForFirestore = (obj) => {
                               style={{ marginTop: 0, padding: '5px 10px', fontSize: '12px', background: '#0f766e', color: '#ffffff' }}
                               onClick={() => handleOpenEditPage(page)}
                             >
-                              ✏️ এডিট
+                              âœï¸ à¦à¦¡à¦¿à¦Ÿ
                             </button>
                             <button
                               type="button"
@@ -2746,13 +2746,13 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB 2: HERO SLIDER ── */}
+        {/* â”€â”€ TAB 2: HERO SLIDER â”€â”€ */}
         {activeTab === 'slider' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h2 className={styles.sectionHeading} style={{ margin: 0 }}>হিরো স্লাইডার কনফিগারেশন</h2>
+              <h2 className={styles.sectionHeading} style={{ margin: 0 }}>à¦¹à¦¿à¦°à§‹ à¦¸à§à¦²à¦¾à¦‡à¦¡à¦¾à¦° à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨</h2>
               <button className={styles.addBtn} onClick={handleAddSlide} style={{ marginTop: 0 }}>
-                <MdAdd /> নতুন স্লাইড যোগ করুন
+                <MdAdd /> à¦¨à¦¤à§à¦¨ à¦¸à§à¦²à¦¾à¦‡à¦¡ à¦¯à§‹à¦— à¦•à¦°à§à¦¨
               </button>
             </div>
 
@@ -2760,18 +2760,18 @@ const sanitizeForFirestore = (obj) => {
               {(cmsData.slides || []).map((slide, idx) => (
                 <div key={slide.id || idx} className={styles.slideCard}>
                   <div className={styles.slideHeader}>
-                    <div className={styles.slideTitle}>স্লাইড #{idx + 1}</div>
+                    <div className={styles.slideTitle}>à¦¸à§à¦²à¦¾à¦‡à¦¡ #{idx + 1}</div>
                     <button 
                       className={styles.deleteBtn}
                       onClick={() => handleDeleteSlide(idx)}
                     >
-                      <MdDelete /> ডিলিট করুন
+                      <MdDelete /> à¦¡à¦¿à¦²à¦¿à¦Ÿ à¦•à¦°à§à¦¨
                     </button>
                   </div>
 
                   <div className={styles.formGrid}>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>ট্যাগ / ব্যাজ লেখা (Tag)</label>
+                      <label className={styles.label}>à¦Ÿà§à¦¯à¦¾à¦— / à¦¬à§à¦¯à¦¾à¦œ à¦²à§‡à¦–à¦¾ (Tag)</label>
                       <input 
                         type="text" 
                         className={styles.input}
@@ -2781,7 +2781,7 @@ const sanitizeForFirestore = (obj) => {
                     </div>
 
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>মূল শিরোনাম (Title)</label>
+                      <label className={styles.label}>à¦®à§‚à¦² à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Title)</label>
                       <input 
                         type="text" 
                         className={styles.input}
@@ -2791,7 +2791,7 @@ const sanitizeForFirestore = (obj) => {
                     </div>
 
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>হাইলাইটেড শব্দ (Highlight Color)</label>
+                      <label className={styles.label}>à¦¹à¦¾à¦‡à¦²à¦¾à¦‡à¦Ÿà§‡à¦¡ à¦¶à¦¬à§à¦¦ (Highlight Color)</label>
                       <input 
                         type="text" 
                         className={styles.input}
@@ -2801,7 +2801,7 @@ const sanitizeForFirestore = (obj) => {
                     </div>
 
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>উপ-শিরোনাম / বর্ণনা (Subtitle)</label>
+                      <label className={styles.label}>à¦‰à¦ª-à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® / à¦¬à¦°à§à¦£à¦¨à¦¾ (Subtitle)</label>
                       <input 
                         type="text" 
                         className={styles.input}
@@ -2811,11 +2811,11 @@ const sanitizeForFirestore = (obj) => {
                     </div>
 
                     <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                      <label className={styles.label}>ব্যাকগ্রাউন্ড ছবি (Slider Image)</label>
+                      <label className={styles.label}>à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦›à¦¬à¦¿ (Slider Image)</label>
                       <div className={styles.imageUploadBox}>
                         <img src={slide.bgImg} alt="Slide Preview" className={styles.imagePreview} style={{ width: '100px', height: '60px' }} />
                         <label className={styles.uploadBtn}>
-                          <MdCloudUpload /> {uploadingField === `slideBg_${idx}` ? 'আপলোড হচ্ছে...' : 'ছবি পরিবর্তন করুন'}
+                          <MdCloudUpload /> {uploadingField === `slideBg_${idx}` ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦›à¦¬à¦¿ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨'}
                           <input 
                             type="file" 
                             accept="image/*" 
@@ -2828,13 +2828,13 @@ const sanitizeForFirestore = (obj) => {
 
                     {/* 4 Specs */}
                     <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                      <label className={styles.label}>৪টি প্রধান পরিসংখ্যান (Key Specs Counters)</label>
+                      <label className={styles.label}>à§ªà¦Ÿà¦¿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦ªà¦°à¦¿à¦¸à¦‚à¦–à§à¦¯à¦¾à¦¨ (Key Specs Counters)</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
                         {(slide.specs || DEFAULT_SLIDES[0].specs).map((spec, spIdx) => (
                           <div key={spIdx} style={{ background: '#ffffff', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
                             <input 
                               type="text" 
-                              placeholder="মান (যেমন ১২০০+)"
+                              placeholder="à¦®à¦¾à¦¨ (à¦¯à§‡à¦®à¦¨ à§§à§¨à§¦à§¦+)"
                               className={styles.input} 
                               style={{ marginBottom: '6px', fontWeight: 700 }}
                               value={spec.value || ''}
@@ -2842,7 +2842,7 @@ const sanitizeForFirestore = (obj) => {
                             />
                             <input 
                               type="text" 
-                              placeholder="লেবেল (যেমন শিক্ষার্থী)"
+                              placeholder="à¦²à§‡à¦¬à§‡à¦² (à¦¯à§‡à¦®à¦¨ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€)"
                               className={styles.input}
                               value={spec.label || ''}
                               onChange={e => handleSlideSpecChange(idx, spIdx, 'label', e.target.value)}
@@ -2854,16 +2854,16 @@ const sanitizeForFirestore = (obj) => {
 
                     {/* Action Buttons */}
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>বাটন ১ লেখা (Button 1 Text)</label>
+                      <label className={styles.label}>à¦¬à¦¾à¦Ÿà¦¨ à§§ à¦²à§‡à¦–à¦¾ (Button 1 Text)</label>
                       <input 
                         type="text" 
                         className={styles.input}
-                        value={slide.btn1Text || 'ভর্তি আবেদন ↗'}
+                        value={slide.btn1Text || 'à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ â†—'}
                         onChange={e => handleSlideChange(idx, 'btn1Text', e.target.value)}
                       />
                     </div>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>বাটন ১ লিঙ্ক (Button 1 Link)</label>
+                      <label className={styles.label}>à¦¬à¦¾à¦Ÿà¦¨ à§§ à¦²à¦¿à¦™à§à¦• (Button 1 Link)</label>
                       <input 
                         type="text" 
                         className={styles.input}
@@ -2873,16 +2873,16 @@ const sanitizeForFirestore = (obj) => {
                     </div>
 
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>বাটন ২ লেখা (Button 2 Text)</label>
+                      <label className={styles.label}>à¦¬à¦¾à¦Ÿà¦¨ à§¨ à¦²à§‡à¦–à¦¾ (Button 2 Text)</label>
                       <input 
                         type="text" 
                         className={styles.input}
-                        value={slide.btn2Text || 'নোটিশ বোর্ড'}
+                        value={slide.btn2Text || 'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡'}
                         onChange={e => handleSlideChange(idx, 'btn2Text', e.target.value)}
                       />
                     </div>
                     <div className={styles.formGroup}>
-                      <label className={styles.label}>বাটন ২ লিঙ্ক (Button 2 Link)</label>
+                      <label className={styles.label}>à¦¬à¦¾à¦Ÿà¦¨ à§¨ à¦²à¦¿à¦™à§à¦• (Button 2 Link)</label>
                       <input 
                         type="text" 
                         className={styles.input}
@@ -2897,29 +2897,29 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB 3: PRINCIPAL & PRESIDENT MESSAGES ── */}
+        {/* â”€â”€ TAB 3: PRINCIPAL & PRESIDENT MESSAGES â”€â”€ */}
         {activeTab === 'messages' && (
           <div>
-            <h2 className={styles.sectionHeading}>দিকনির্দেশনা ও শুভেচ্ছা বাণী (প্রধান শিক্ষক / সভাপতি / চেয়ারম্যান)</h2>
+            <h2 className={styles.sectionHeading}>à¦¦à¦¿à¦•à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾ à¦“ à¦¶à§à¦­à§‡à¦šà§à¦›à¦¾ à¦¬à¦¾à¦£à§€ (à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦• / à¦¸à¦­à¦¾à¦ªà¦¤à¦¿ / à¦šà§‡à§Ÿà¦¾à¦°à¦®à§à¦¯à¦¾à¦¨)</h2>
             
             {/* Principal Box */}
             <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '24px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px', color: '#0f766e' }}>
-                ১. প্রধান শিক্ষক / অধ্যক্ষের তথ্য ও বাণী
+                à§§. à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦• / à¦…à¦§à§à¦¯à¦•à§à¦·à§‡à¦° à¦¤à¦¥à§à¦¯ à¦“ à¦¬à¦¾à¦£à§€
               </h3>
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>বাণীর শিরোনাম / কার্ডের হেডিং</label>
+                  <label className={styles.label}>à¦¬à¦¾à¦£à§€à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® / à¦•à¦¾à¦°à§à¦¡à§‡à¦° à¦¹à§‡à¦¡à¦¿à¦‚</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="ডিফল্ট: প্রধান শিক্ষকের বাণী"
+                    placeholder="à¦¡à¦¿à¦«à¦²à§à¦Ÿ: à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦•à§‡à¦° à¦¬à¦¾à¦£à§€"
                     value={cmsData.principal.title || ''}
                     onChange={e => setCmsData({ ...cmsData, principal: { ...cmsData.principal, title: e.target.value } })}
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>নাম *</label>
+                  <label className={styles.label}>à¦¨à¦¾à¦® *</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -2928,7 +2928,7 @@ const sanitizeForFirestore = (obj) => {
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>পদবি</label>
+                  <label className={styles.label}>à¦ªà¦¦à¦¬à¦¿</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -2937,13 +2937,13 @@ const sanitizeForFirestore = (obj) => {
                   />
                 </div>
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>ছবি</label>
+                  <label className={styles.label}>à¦›à¦¬à¦¿</label>
                   <div className={styles.imageUploadBox}>
                     {cmsData.principal.photo && (
                       <img src={cmsData.principal.photo} alt="Principal" className={styles.imagePreview} />
                     )}
                     <label className={styles.uploadBtn}>
-                      <MdCloudUpload /> {uploadingField === 'principalPhoto' ? 'আপলোড হচ্ছে...' : 'ছবি আপলোড করুন'}
+                      <MdCloudUpload /> {uploadingField === 'principalPhoto' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦•à¦°à§à¦¨'}
                       <input 
                         type="file" 
                         accept="image/*" 
@@ -2954,7 +2954,7 @@ const sanitizeForFirestore = (obj) => {
                   </div>
                 </div>
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>সংক্ষিপ্ত বাণী (হোমপেজে কার্ডে প্রদর্শিত হবে)</label>
+                  <label className={styles.label}>à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦¾à¦£à§€ (à¦¹à§‹à¦®à¦ªà§‡à¦œà§‡ à¦•à¦¾à¦°à§à¦¡à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡)</label>
                   <textarea 
                     rows="3" 
                     className={styles.textarea}
@@ -2963,7 +2963,7 @@ const sanitizeForFirestore = (obj) => {
                   />
                 </div>
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>সম্পূর্ণ বাণী (বিস্তারিত ডায়লগে প্রদর্শিত হবে - HTML সাপোর্ট করে)</label>
+                  <label className={styles.label}>à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦¬à¦¾à¦£à§€ (à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¡à¦¾à§Ÿà¦²à¦—à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡ - HTML à¦¸à¦¾à¦ªà§‹à¦°à§à¦Ÿ à¦•à¦°à§‡)</label>
                   <textarea 
                     rows="6" 
                     className={styles.textarea}
@@ -2977,21 +2977,21 @@ const sanitizeForFirestore = (obj) => {
             {/* President Box */}
             <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px', color: '#0f766e' }}>
-                ২. সভাপতি / চেয়ারম্যান / পরিচালনা পর্ষদের প্রধানের তথ্য ও বাণী
+                à§¨. à¦¸à¦­à¦¾à¦ªà¦¤à¦¿ / à¦šà§‡à§Ÿà¦¾à¦°à¦®à§à¦¯à¦¾à¦¨ / à¦ªà¦°à¦¿à¦šà¦¾à¦²à¦¨à¦¾ à¦ªà¦°à§à¦·à¦¦à§‡à¦° à¦ªà§à¦°à¦§à¦¾à¦¨à§‡à¦° à¦¤à¦¥à§à¦¯ à¦“ à¦¬à¦¾à¦£à§€
               </h3>
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>বাণীর শিরোনাম / কার্ডের হেডিং (যেমন: সভাপতির বাণী, চেয়ারম্যানের বাণী, প্রতিষ্ঠাতার বাণী)</label>
+                  <label className={styles.label}>à¦¬à¦¾à¦£à§€à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® / à¦•à¦¾à¦°à§à¦¡à§‡à¦° à¦¹à§‡à¦¡à¦¿à¦‚ (à¦¯à§‡à¦®à¦¨: à¦¸à¦­à¦¾à¦ªà¦¤à¦¿à¦° à¦¬à¦¾à¦£à§€, à¦šà§‡à¦¯à¦¼à¦¾à¦°à¦®à§à¦¯à¦¾à¦¨à§‡à¦° à¦¬à¦¾à¦£à§€, à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¤à¦¾à¦° à¦¬à¦¾à¦£à§€)</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="ডিফল্ট: সভাপতির বাণী"
+                    placeholder="à¦¡à¦¿à¦«à¦²à§à¦Ÿ: à¦¸à¦­à¦¾à¦ªà¦¤à¦¿à¦° à¦¬à¦¾à¦£à§€"
                     value={cmsData.president.title || ''}
                     onChange={e => setCmsData({ ...cmsData, president: { ...cmsData.president, title: e.target.value } })}
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>নাম</label>
+                  <label className={styles.label}>à¦¨à¦¾à¦®</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -3000,7 +3000,7 @@ const sanitizeForFirestore = (obj) => {
                   />
                 </div>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>পদবি</label>
+                  <label className={styles.label}>à¦ªà¦¦à¦¬à¦¿</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -3009,13 +3009,13 @@ const sanitizeForFirestore = (obj) => {
                   />
                 </div>
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>ছবি</label>
+                  <label className={styles.label}>à¦›à¦¬à¦¿</label>
                   <div className={styles.imageUploadBox}>
                     {cmsData.president.photo && (
                       <img src={cmsData.president.photo} alt="President" className={styles.imagePreview} />
                     )}
                     <label className={styles.uploadBtn}>
-                      <MdCloudUpload /> {uploadingField === 'presidentPhoto' ? 'আপলোড হচ্ছে...' : 'ছবি আপলোড করুন'}
+                      <MdCloudUpload /> {uploadingField === 'presidentPhoto' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦•à¦°à§à¦¨'}
                       <input 
                         type="file" 
                         accept="image/*" 
@@ -3026,7 +3026,7 @@ const sanitizeForFirestore = (obj) => {
                   </div>
                 </div>
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>সংক্ষিপ্ত বাণী (হোমপেজে কার্ডে প্রদর্শিত হবে)</label>
+                  <label className={styles.label}>à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦¾à¦£à§€ (à¦¹à§‹à¦®à¦ªà§‡à¦œà§‡ à¦•à¦¾à¦°à§à¦¡à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡)</label>
                   <textarea 
                     rows="3" 
                     className={styles.textarea}
@@ -3035,7 +3035,7 @@ const sanitizeForFirestore = (obj) => {
                   />
                 </div>
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>সম্পূর্ণ বাণী (বিস্তারিত ডায়লগে প্রদর্শিত হবে - HTML সাপোর্ট করে)</label>
+                  <label className={styles.label}>à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦¬à¦¾à¦£à§€ (à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¡à¦¾à§Ÿà¦²à¦—à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡ - HTML à¦¸à¦¾à¦ªà§‹à¦°à§à¦Ÿ à¦•à¦°à§‡)</label>
                   <textarea 
                     rows="6" 
                     className={styles.textarea}
@@ -3050,7 +3050,7 @@ const sanitizeForFirestore = (obj) => {
             <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0', marginTop: '24px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#006a4e' }}>
-                  ৩. বিশিষ্ট ব্যক্তির তথ্য ও দিকনির্দেশনামূলক বাণী (প্রধান উপদেষ্টা / শিক্ষা মন্ত্রী / রাষ্ট্রপতি - সরকারি থিম)
+                  à§©. à¦¬à¦¿à¦¶à¦¿à¦·à§à¦Ÿ à¦¬à§à¦¯à¦•à§à¦¤à¦¿à¦° à¦¤à¦¥à§à¦¯ à¦“ à¦¦à¦¿à¦•à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾à¦®à§‚à¦²à¦• à¦¬à¦¾à¦£à§€ (à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ / à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à§€ / à¦°à¦¾à¦·à§à¦Ÿà§à¦°à¦ªà¦¤à¦¿ - à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¥à¦¿à¦®)
                 </h3>
               </div>
 
@@ -3064,13 +3064,13 @@ const sanitizeForFirestore = (obj) => {
                   style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                 />
                 <label htmlFor="chiefAdviserVisible" style={{ fontSize: '13.5px', fontWeight: 600, color: '#065f46', cursor: 'pointer' }}>
-                  সাইডবারে বিশিষ্ট ব্যক্তিত্বের (প্রধান উপদেষ্টা / শিক্ষা মন্ত্রী / রাষ্ট্রপতি) তথ্য ও বাণী কার্ডটি দেখান
+                  à¦¸à¦¾à¦‡à¦¡à¦¬à¦¾à¦°à§‡ à¦¬à¦¿à¦¶à¦¿à¦·à§à¦Ÿ à¦¬à§à¦¯à¦•à§à¦¤à¦¿à¦¤à§à¦¬à§‡à¦° (à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ / à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à§€ / à¦°à¦¾à¦·à§à¦Ÿà§à¦°à¦ªà¦¤à¦¿) à¦¤à¦¥à§à¦¯ à¦“ à¦¬à¦¾à¦£à§€ à¦•à¦¾à¦°à§à¦¡à¦Ÿà¦¿ à¦¦à§‡à¦–à¦¾à¦¨
                 </label>
               </div>
 
               {/* Quick Presets */}
               <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap', alignItems: 'center', background: '#f1f5f9', padding: '10px 14px', borderRadius: '8px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>দ্রুত প্রিসেট লোড:</span>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>à¦¦à§à¦°à§à¦¤ à¦ªà§à¦°à¦¿à¦¸à§‡à¦Ÿ à¦²à§‹à¦¡:</span>
                 <button
                   type="button"
                   style={{ background: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd', padding: '5px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
@@ -3079,20 +3079,20 @@ const sanitizeForFirestore = (obj) => {
                       ...cmsData,
                       chiefAdviser: {
                         ...cmsData.chiefAdviser,
-                        cardTitle: 'মাননীয় প্রধান উপদেষ্টা',
-                        name: 'ড. মুহাম্মদ ইউনূস',
-                        title: 'মাননীয় প্রধান উপদেষ্টা',
-                        role: 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার',
-                        speech: 'একটি বৈষম্যহীন, প্রযুক্তিভিত্তিক ও সমৃদ্ধ নতুন বাংলাদেশ বিনির্মাণে গুণগত শিক্ষার কোনো বিকল্প নেই। প্রতিটি শিক্ষার্থীকে সুনাগরিক হিসেবে গড়ে তুলতে হবে।',
-                        fullSpeech: 'একটি বৈষম্যহীন, প্রযুক্তিভিত্তিক ও সমৃদ্ধ নতুন বাংলাদেশ বিনির্মাণে গুণগত শিক্ষার কোনো বিকল্প নেই। প্রতিটি শিক্ষার্থীকে সৎ, দেশপ্রেমিক ও দক্ষ নাগরিক হিসেবে গড়ে তোলার লক্ষ্যে সকল শিক্ষক, শিক্ষার্থী ও অভিভাবককে ঐক্যবদ্ধভাবে কাজ করতে হবে।',
+                        cardTitle: 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+                        name: 'à¦¡. à¦®à§à¦¹à¦¾à¦®à§à¦®à¦¦ à¦‡à¦‰à¦¨à§‚à¦¸',
+                        title: 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+                        role: 'à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°',
+                        speech: 'à¦à¦•à¦Ÿà¦¿ à¦¬à§ˆà¦·à¦®à§à¦¯à¦¹à§€à¦¨, à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦“ à¦¸à¦®à§ƒà¦¦à§à¦§ à¦¨à¦¤à§à¦¨ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¬à¦¿à¦¨à¦¿à¦°à§à¦®à¦¾à¦£à§‡ à¦—à§à¦£à¦—à¦¤ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦•à§‹à¦¨à§‹ à¦¬à¦¿à¦•à¦²à§à¦ª à¦¨à§‡à¦‡à¥¤ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦•à§‡ à¦¸à§à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦—à§œà§‡ à¦¤à§à¦²à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
+                        fullSpeech: 'à¦à¦•à¦Ÿà¦¿ à¦¬à§ˆà¦·à¦®à§à¦¯à¦¹à§€à¦¨, à¦ªà§à¦°à¦¯à§à¦•à§à¦¤à¦¿à¦­à¦¿à¦¤à§à¦¤à¦¿à¦• à¦“ à¦¸à¦®à§ƒà¦¦à§à¦§ à¦¨à¦¤à§à¦¨ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¬à¦¿à¦¨à¦¿à¦°à§à¦®à¦¾à¦£à§‡ à¦—à§à¦£à¦—à¦¤ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦•à§‹à¦¨à§‹ à¦¬à¦¿à¦•à¦²à§à¦ª à¦¨à§‡à¦‡à¥¤ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦•à§‡ à¦¸à§Ž, à¦¦à§‡à¦¶à¦ªà§à¦°à§‡à¦®à¦¿à¦• à¦“ à¦¦à¦•à§à¦· à¦¨à¦¾à¦—à¦°à¦¿à¦• à¦¹à¦¿à¦¸à§‡à¦¬à§‡ à¦—à§œà§‡ à¦¤à§‹à¦²à¦¾à¦° à¦²à¦•à§à¦·à§à¦¯à§‡ à¦¸à¦•à¦² à¦¶à¦¿à¦•à§à¦·à¦•, à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à¦•à§‡ à¦à¦•à§à¦¯à¦¬à¦¦à§à¦§à¦­à¦¾à¦¬à§‡ à¦•à¦¾à¦œ à¦•à¦°à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
                         photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Muhammad_Yunus_2024.jpg/440px-Muhammad_Yunus_2024.jpg',
                         visible: true
                       }
                     });
-                    toast.success('প্রধান উপদেষ্টা প্রিসেট লোড করা হয়েছে!');
+                    toast.success('à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ à¦ªà§à¦°à¦¿à¦¸à§‡à¦Ÿ à¦²à§‹à¦¡ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                   }}
                 >
-                  🏛️ প্রধান উপদেষ্টা প্রিসেট
+                  ðŸ›ï¸ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ à¦ªà§à¦°à¦¿à¦¸à§‡à¦Ÿ
                 </button>
                 <button
                   type="button"
@@ -3102,78 +3102,78 @@ const sanitizeForFirestore = (obj) => {
                       ...cmsData,
                       chiefAdviser: {
                         ...cmsData.chiefAdviser,
-                        cardTitle: 'মাননীয় শিক্ষা উপদেষ্টা',
-                        name: 'অধ্যাপক ড. ওয়াহিদউদ্দিন মাহমুদ',
-                        title: 'মাননীয় শিক্ষা উপদেষ্টা',
-                        role: 'শিক্ষা মন্ত্রণালয় ও পরিকল্পনা মন্ত্রণালয়',
-                        speech: 'গুণগত ও যুগোপযোগী শিক্ষার মাধ্যমে আধুনিক ও কর্মমুখী জ্ঞানসম্পন্ন ভবিষ্যৎ প্রজন্ম গড়ে তোলাই আমাদের প্রধান অঙ্গীকার।',
-                        fullSpeech: 'গুণগত ও যুগোপযোগী শিক্ষার মাধ্যমে আধুনিক, নৈতিক ও কর্মমুখী জ্ঞানসম্পন্ন ভবিষ্যৎ প্রজন্ম গড়ে তোলাই আমাদের প্রধান অঙ্গীকার। সকল পর্যায়ের শিক্ষা প্রতিষ্ঠানগুলোতে সুষ্ঠু শিক্ষার পরিবেশ ও স্বচ্ছতা বজায় রাখতে হবে।',
+                        cardTitle: 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+                        name: 'à¦…à¦§à§à¦¯à¦¾à¦ªà¦• à¦¡. à¦“à§Ÿà¦¾à¦¹à¦¿à¦¦à¦‰à¦¦à§à¦¦à¦¿à¦¨ à¦®à¦¾à¦¹à¦®à§à¦¦',
+                        title: 'à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾',
+                        role: 'à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ à¦“ à¦ªà¦°à¦¿à¦•à¦²à§à¦ªà¦¨à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ',
+                        speech: 'à¦—à§à¦£à¦—à¦¤ à¦“ à¦¯à§à¦—à§‹à¦ªà¦¯à§‹à¦—à§€ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦®à¦¾à¦§à§à¦¯à¦®à§‡ à¦†à¦§à§à¦¨à¦¿à¦• à¦“ à¦•à¦°à§à¦®à¦®à§à¦–à§€ à¦œà§à¦žà¦¾à¦¨à¦¸à¦®à§à¦ªà¦¨à§à¦¨ à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦ªà§à¦°à¦œà¦¨à§à¦® à¦—à§œà§‡ à¦¤à§‹à¦²à¦¾à¦‡ à¦†à¦®à¦¾à¦¦à§‡à¦° à¦ªà§à¦°à¦§à¦¾à¦¨ à¦…à¦™à§à¦—à§€à¦•à¦¾à¦°à¥¤',
+                        fullSpeech: 'à¦—à§à¦£à¦—à¦¤ à¦“ à¦¯à§à¦—à§‹à¦ªà¦¯à§‹à¦—à§€ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦®à¦¾à¦§à§à¦¯à¦®à§‡ à¦†à¦§à§à¦¨à¦¿à¦•, à¦¨à§ˆà¦¤à¦¿à¦• à¦“ à¦•à¦°à§à¦®à¦®à§à¦–à§€ à¦œà§à¦žà¦¾à¦¨à¦¸à¦®à§à¦ªà¦¨à§à¦¨ à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦ªà§à¦°à¦œà¦¨à§à¦® à¦—à§œà§‡ à¦¤à§‹à¦²à¦¾à¦‡ à¦†à¦®à¦¾à¦¦à§‡à¦° à¦ªà§à¦°à¦§à¦¾à¦¨ à¦…à¦™à§à¦—à§€à¦•à¦¾à¦°à¥¤ à¦¸à¦•à¦² à¦ªà¦°à§à¦¯à¦¾à§Ÿà§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦¾ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à¦—à§à¦²à§‹à¦¤à§‡ à¦¸à§à¦·à§à¦ à§ à¦¶à¦¿à¦•à§à¦·à¦¾à¦° à¦ªà¦°à¦¿à¦¬à§‡à¦¶ à¦“ à¦¸à§à¦¬à¦šà§à¦›à¦¤à¦¾ à¦¬à¦œà¦¾à§Ÿ à¦°à¦¾à¦–à¦¤à§‡ à¦¹à¦¬à§‡à¥¤',
                         photo: cmsData.chiefAdviser?.photo || 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Muhammad_Yunus_2024.jpg/440px-Muhammad_Yunus_2024.jpg',
                         visible: true
                       }
                     });
-                    toast.success('শিক্ষা উপদেষ্টা / মন্ত্রী প্রিসেট লোড করা হয়েছে!');
+                    toast.success('à¦¶à¦¿à¦•à§à¦·à¦¾ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ / à¦®à¦¨à§à¦¤à§à¦°à§€ à¦ªà§à¦°à¦¿à¦¸à§‡à¦Ÿ à¦²à§‹à¦¡ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                   }}
                 >
-                  🎓 শিক্ষা উপদেষ্টা / মন্ত্রী প্রিসেট
+                  ðŸŽ“ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ / à¦®à¦¨à§à¦¤à§à¦°à§€ à¦ªà§à¦°à¦¿à¦¸à§‡à¦Ÿ
                 </button>
               </div>
 
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>কার্ডের শীর্ষ শিরোনাম (Header Title) *</label>
+                  <label className={styles.label}>à¦•à¦¾à¦°à§à¦¡à§‡à¦° à¦¶à§€à¦°à§à¦· à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Header Title) *</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: মাননীয় শিক্ষা মন্ত্রী অথবা মাননীয় প্রধান উপদেষ্টা"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à§€ à¦…à¦¥à¦¬à¦¾ à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾"
                     value={cmsData.chiefAdviser?.cardTitle || ''}
                     onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, cardTitle: e.target.value } })}
                   />
-                  <div style={{ fontSize: '11px', color: '#64748b' }}>কার্ডের উপরে সবুজ ব্যানারে যা লেখা থাকবে।</div>
+                  <div style={{ fontSize: '11px', color: '#64748b' }}>à¦•à¦¾à¦°à§à¦¡à§‡à¦° à¦‰à¦ªà¦°à§‡ à¦¸à¦¬à§à¦œ à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦°à§‡ à¦¯à¦¾ à¦²à§‡à¦–à¦¾ à¦¥à¦¾à¦•à¦¬à§‡à¥¤</div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>ব্যক্তির নাম *</label>
+                  <label className={styles.label}>à¦¬à§à¦¯à¦•à§à¦¤à¦¿à¦° à¦¨à¦¾à¦® *</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: অধ্যাপক ড. ওয়াহিদউদ্দিন মাহমুদ অথবা ড. মুহাম্মদ ইউনূস"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à¦…à¦§à§à¦¯à¦¾à¦ªà¦• à¦¡. à¦“à§Ÿà¦¾à¦¹à¦¿à¦¦à¦‰à¦¦à§à¦¦à¦¿à¦¨ à¦®à¦¾à¦¹à¦®à§à¦¦ à¦…à¦¥à¦¬à¦¾ à¦¡. à¦®à§à¦¹à¦¾à¦®à§à¦®à¦¦ à¦‡à¦‰à¦¨à§‚à¦¸"
                     value={cmsData.chiefAdviser?.name || ''}
                     onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, name: e.target.value } })}
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>পদবি (Designation) *</label>
+                  <label className={styles.label}>à¦ªà¦¦à¦¬à¦¿ (Designation) *</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: মাননীয় শিক্ষা উপদেষ্টা অথবা মাননীয় প্রধান উপদেষ্টা"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾ à¦…à¦¥à¦¬à¦¾ à¦®à¦¾à¦¨à¦¨à§€à§Ÿ à¦ªà§à¦°à¦§à¦¾à¦¨ à¦‰à¦ªà¦¦à§‡à¦·à§à¦Ÿà¦¾"
                     value={cmsData.chiefAdviser?.title || ''}
                     onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, title: e.target.value } })}
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>মন্ত্রণালয় / সরকার লাইন (Ministry / Role)</label>
+                  <label className={styles.label}>à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ / à¦¸à¦°à¦•à¦¾à¦° à¦²à¦¾à¦‡à¦¨ (Ministry / Role)</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: শিক্ষা মন্ত্রণালয়, গণপ্রজাতন্ত্রী বাংলাদেশ সরকার"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à¦¶à¦¿à¦•à§à¦·à¦¾ à¦®à¦¨à§à¦¤à§à¦°à¦£à¦¾à¦²à§Ÿ, à¦—à¦£à¦ªà§à¦°à¦œà¦¾à¦¤à¦¨à§à¦¤à§à¦°à§€ à¦¬à¦¾à¦‚à¦²à¦¾à¦¦à§‡à¦¶ à¦¸à¦°à¦•à¦¾à¦°"
                     value={cmsData.chiefAdviser?.role || ''}
                     onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, role: e.target.value } })}
                   />
                 </div>
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>প্রতিকৃতি / ছবি</label>
+                  <label className={styles.label}>à¦ªà§à¦°à¦¤à¦¿à¦•à§ƒà¦¤à¦¿ / à¦›à¦¬à¦¿</label>
                   <div className={styles.imageUploadBox}>
                     {cmsData.chiefAdviser?.photo && (
                       <img src={cmsData.chiefAdviser.photo} alt="Leader" className={styles.imagePreview} style={{ width: '80px', height: '95px', objectFit: 'cover' }} />
                     )}
                     <div>
                       <label className={styles.uploadBtn}>
-                        <MdCloudUpload /> {uploadingField === 'chiefAdviserPhoto' ? 'আপলোড হচ্ছে...' : 'ছবি আপলোড করুন'}
+                        <MdCloudUpload /> {uploadingField === 'chiefAdviserPhoto' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡ à¦•à¦°à§à¦¨'}
                         <input 
                           type="file" 
                           accept="image/*" 
@@ -3184,7 +3184,7 @@ const sanitizeForFirestore = (obj) => {
                       <input 
                         type="text" 
                         className={styles.input}
-                        placeholder="অথবা সরাসরি ইমেজ লিংক (URL) পেস্ট করুন"
+                        placeholder="à¦…à¦¥à¦¬à¦¾ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦‡à¦®à§‡à¦œ à¦²à¦¿à¦‚à¦• (URL) à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨"
                         value={cmsData.chiefAdviser?.photo || ''}
                         onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, photo: e.target.value } })}
                         style={{ marginTop: '8px', fontSize: '12px' }}
@@ -3194,31 +3194,31 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>সংক্ষিপ্ত বাণী (হোমপেজে সাইডবারে প্রদর্শিত হবে)</label>
+                  <label className={styles.label}>à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦¾à¦£à§€ (à¦¹à§‹à¦®à¦ªà§‡à¦œà§‡ à¦¸à¦¾à¦‡à¦¡à¦¬à¦¾à¦°à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡)</label>
                   <textarea 
                     rows="3" 
                     className={styles.textarea}
-                    placeholder="সাইডবারে প্রদর্শনের জন্য ১-২ লাইনের সংক্ষিপ্ত বক্তব্য"
+                    placeholder="à¦¸à¦¾à¦‡à¦¡à¦¬à¦¾à¦°à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨à§‡à¦° à¦œà¦¨à§à¦¯ à§§-à§¨ à¦²à¦¾à¦‡à¦¨à§‡à¦° à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦•à§à¦¤à¦¬à§à¦¯"
                     value={cmsData.chiefAdviser?.speech || ''}
                     onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, speech: e.target.value } })}
                   />
                 </div>
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>সম্পূর্ণ বাণী / দিকনির্দেশনা (বিস্তারিত ডায়লগে প্রদর্শিত হবে)</label>
+                  <label className={styles.label}>à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦¬à¦¾à¦£à§€ / à¦¦à¦¿à¦•à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾ (à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¡à¦¾à§Ÿà¦²à¦—à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡)</label>
                   <textarea 
                     rows="5" 
                     className={styles.textarea}
-                    placeholder="সম্পূর্ণ দিকনির্দেশনা পড়ুন বাটনে ক্লিক করলে যে বিস্তারিত বক্তব্য প্রদর্শিত হবে"
+                    placeholder="à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦¦à¦¿à¦•à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾ à¦ªà§œà§à¦¨ à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à¦²à§‡ à¦¯à§‡ à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¬à¦•à§à¦¤à¦¬à§à¦¯ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡"
                     value={cmsData.chiefAdviser?.fullSpeech || ''}
                     onChange={e => setCmsData({ ...cmsData, chiefAdviser: { ...cmsData.chiefAdviser, fullSpeech: e.target.value } })}
                   />
                 </div>
 
-                {/* ── National Anthem Configuration ── */}
+                {/* â”€â”€ National Anthem Configuration â”€â”€ */}
                 <div className={`${styles.formGroup} ${styles.fullWidth}`} style={{ background: '#f0fdf4', padding: '18px', borderRadius: '10px', border: '1px solid #bbf7d0', marginTop: '12px' }}>
                   <label className={styles.label} style={{ fontSize: '15px', color: '#006a4e', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                    🎵 জাতীয় সংগীত অডিও কনফিগারেশন (National Anthem - সরকারি বাতায়ন থিম)
+                    ðŸŽµ à¦œà¦¾à¦¤à§€à§Ÿ à¦¸à¦‚à¦—à§€à¦¤ à¦…à¦¡à¦¿à¦“ à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨ (National Anthem - à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¥à¦¿à¦®)
                   </label>
                   
                   {/* Preset Buttons for Anthem */}
@@ -3227,25 +3227,25 @@ const sanitizeForFirestore = (obj) => {
                       type="button" 
                       onClick={() => {
                         setCmsData({ ...cmsData, nationalAnthemUrl: '/audio/national_anthem.oga' });
-                        toast.success('সমবেত কণ্ঠ (ভোকাল) অডিও সেট করা হয়েছে!');
+                        toast.success('à¦¸à¦®à¦¬à§‡à¦¤ à¦•à¦£à§à¦  (à¦­à§‹à¦•à¦¾à¦²) à¦…à¦¡à¦¿à¦“ à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                       }}
                       className={styles.saveBtnTop}
                       style={{ whiteSpace: 'nowrap', padding: '6px 12px', fontSize: '12px', background: '#006a4e' }}
-                      title="অফিসিয়াল সমবেত কণ্ঠের জাতীয় সংগীত"
+                      title="à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦¸à¦®à¦¬à§‡à¦¤ à¦•à¦£à§à¦ à§‡à¦° à¦œà¦¾à¦¤à§€à§Ÿ à¦¸à¦‚à¦—à§€à¦¤"
                     >
-                      🎵 সমবেত কণ্ঠ (ভোকাল - রিকমেন্ডেড)
+                      ðŸŽµ à¦¸à¦®à¦¬à§‡à¦¤ à¦•à¦£à§à¦  (à¦­à§‹à¦•à¦¾à¦² - à¦°à¦¿à¦•à¦®à§‡à¦¨à§à¦¡à§‡à¦¡)
                     </button>
                     <button 
                       type="button" 
                       onClick={() => {
                         setCmsData({ ...cmsData, nationalAnthemUrl: '/audio/national_anthem_instrumental.oga' });
-                        toast.success('বাদ্যযন্ত্র সংস্করণ (ইন্সট্রুমেন্টাল) অডিও সেট করা হয়েছে!');
+                        toast.success('à¦¬à¦¾à¦¦à§à¦¯à¦¯à¦¨à§à¦¤à§à¦° à¦¸à¦‚à¦¸à§à¦•à¦°à¦£ (à¦‡à¦¨à§à¦¸à¦Ÿà§à¦°à§à¦®à§‡à¦¨à§à¦Ÿà¦¾à¦²) à¦…à¦¡à¦¿à¦“ à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                       }}
                       className={styles.saveBtnTop}
                       style={{ whiteSpace: 'nowrap', padding: '6px 12px', fontSize: '12px', background: '#0284c7' }}
-                      title="বাদ্যযন্ত্র সংস্করণ"
+                      title="à¦¬à¦¾à¦¦à§à¦¯à¦¯à¦¨à§à¦¤à§à¦° à¦¸à¦‚à¦¸à§à¦•à¦°à¦£"
                     >
-                      🎷 বাদ্যযন্ত্র সংস্করণ (ইন্সট্রুমেন্টাল)
+                      ðŸŽ· à¦¬à¦¾à¦¦à§à¦¯à¦¯à¦¨à§à¦¤à§à¦° à¦¸à¦‚à¦¸à§à¦•à¦°à¦£ (à¦‡à¦¨à§à¦¸à¦Ÿà§à¦°à§à¦®à§‡à¦¨à§à¦Ÿà¦¾à¦²)
                     </button>
                   </div>
 
@@ -3253,18 +3253,18 @@ const sanitizeForFirestore = (obj) => {
                     <input 
                       type="text" 
                       className={styles.input}
-                      placeholder="/audio/national_anthem.oga অথবা যেকোনো অডিও URL"
+                      placeholder="/audio/national_anthem.oga à¦…à¦¥à¦¬à¦¾ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦…à¦¡à¦¿à¦“ URL"
                       value={cmsData.nationalAnthemUrl || ''}
                       onChange={e => setCmsData({ ...cmsData, nationalAnthemUrl: e.target.value })}
                     />
                   </div>
 
                   <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '10px' }}>
-                    হোমপেজে জাতীয় সংগীত প্লেয়ার রয়েছে। উপরের বাটন থেকে যেকোনো একটি অফিসিয়াল অডিও বেছে নিতে পারেন অথবা আপনার পছন্দমতো অডিও ফাইল লিংক দিতে পারেন।
+                    à¦¹à§‹à¦®à¦ªà§‡à¦œà§‡ à¦œà¦¾à¦¤à§€à§Ÿ à¦¸à¦‚à¦—à§€à¦¤ à¦ªà§à¦²à§‡à§Ÿà¦¾à¦° à¦°à§Ÿà§‡à¦›à§‡à¥¤ à¦‰à¦ªà¦°à§‡à¦° à¦¬à¦¾à¦Ÿà¦¨ à¦¥à§‡à¦•à§‡ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦à¦•à¦Ÿà¦¿ à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦…à¦¡à¦¿à¦“ à¦¬à§‡à¦›à§‡ à¦¨à¦¿à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨ à¦…à¦¥à¦¬à¦¾ à¦†à¦ªà¦¨à¦¾à¦° à¦ªà¦›à¦¨à§à¦¦à¦®à¦¤à§‹ à¦…à¦¡à¦¿à¦“ à¦«à¦¾à¦‡à¦² à¦²à¦¿à¦‚à¦• à¦¦à¦¿à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤
                   </div>
 
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>লাইভ টেস্ট অডিও প্লেয়ার:</label>
+                    <label style={{ fontSize: '12px', fontWeight: 600, color: '#334155' }}>à¦²à¦¾à¦‡à¦­ à¦Ÿà§‡à¦¸à§à¦Ÿ à¦…à¦¡à¦¿à¦“ à¦ªà§à¦²à§‡à§Ÿà¦¾à¦°:</label>
                     <audio 
                       controls 
                       src={cmsData.nationalAnthemUrl || DEFAULT_NATIONAL_ANTHEM_URL} 
@@ -3278,16 +3278,16 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB: SERVICE CORNERS ── */}
+        {/* â”€â”€ TAB: SERVICE CORNERS â”€â”€ */}
         {activeTab === 'corners' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h2 className={styles.sectionHeading} style={{ marginBottom: '4px' }}>
-                  🏛️ সেবা ও তথ্য কর্নার কনফিগারেশন (Services & Information Grid)
+                  ðŸ›ï¸ à¦¸à§‡à¦¬à¦¾ à¦“ à¦¤à¦¥à§à¦¯ à¦•à¦°à§à¦¨à¦¾à¦° à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨ (Services & Information Grid)
                 </h2>
                 <p className={styles.subCardDesc}>
-                  সরকারি বাতায়ন থিমের ৬টি বক্সের শিরোনাম, আইকন এবং প্রতিটি বক্সের ভেতরের লিংকসমূহ এখান থেকে পরিবর্তন করুন।
+                  à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦¥à¦¿à¦®à§‡à¦° à§¬à¦Ÿà¦¿ à¦¬à¦•à§à¦¸à§‡à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®, à¦†à¦‡à¦•à¦¨ à¦à¦¬à¦‚ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦¬à¦•à§à¦¸à§‡à¦° à¦­à§‡à¦¤à¦°à§‡à¦° à¦²à¦¿à¦‚à¦•à¦¸à¦®à§‚à¦¹ à¦à¦–à¦¾à¦¨ à¦¥à§‡à¦•à§‡ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨à¥¤
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -3296,13 +3296,13 @@ const sanitizeForFirestore = (obj) => {
                   className={styles.addBtn}
                   style={{ marginTop: 0, padding: '8px 16px', background: '#0f766e', color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}
                   onClick={() => {
-                    if (window.confirm("আপনি কি নিশ্চিত ৬টি কর্নারের তথ্য ডিফল্ট অবস্থায় ফিরিয়ে নিতে চান?")) {
+                    if (window.confirm("à¦†à¦ªà¦¨à¦¿ à¦•à¦¿ à¦¨à¦¿à¦¶à§à¦šà¦¿à¦¤ à§¬à¦Ÿà¦¿ à¦•à¦°à§à¦¨à¦¾à¦°à§‡à¦° à¦¤à¦¥à§à¦¯ à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦…à¦¬à¦¸à§à¦¥à¦¾à§Ÿ à¦«à¦¿à¦°à¦¿à§Ÿà§‡ à¦¨à¦¿à¦¤à§‡ à¦šà¦¾à¦¨?")) {
                       setCmsData(prev => ({ ...prev, serviceCorners: DEFAULT_SERVICE_CORNERS }));
-                      toast.success("ডিফল্ট সেবা কর্নার রিস্টোর করা হয়েছে। সংরক্ষণ করতে 'সকল তথ্য সংরক্ষণ করুন' বাটনে ক্লিক করুন।");
+                      toast.success("à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦¸à§‡à¦¬à¦¾ à¦•à¦°à§à¦¨à¦¾à¦° à¦°à¦¿à¦¸à§à¦Ÿà§‹à¦° à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à¦¤à§‡ 'à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨' à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§à¦¨à¥¤");
                     }
                   }}
                 >
-                  <MdRefresh /> ডিফল্ট কর্নার রিস্টোর করুন
+                  <MdRefresh /> à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦•à¦°à§à¦¨à¦¾à¦° à¦°à¦¿à¦¸à§à¦Ÿà§‹à¦° à¦•à¦°à§à¦¨
                 </button>
                 <button 
                   type="button"
@@ -3323,7 +3323,7 @@ const sanitizeForFirestore = (obj) => {
                     opacity: saving ? 0.7 : 1
                   }}
                 >
-                  <MdSave size={18} /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'সকল তথ্য সংরক্ষণ করুন'}
+                  <MdSave size={18} /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
                 </button>
               </div>
             </div>
@@ -3345,11 +3345,11 @@ const sanitizeForFirestore = (obj) => {
                   {/* Header: Box #, Icon, Title */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', borderBottom: '1px solid #e2e8f0', paddingBottom: '10px' }}>
                     <span style={{ fontSize: '11px', background: '#006a4e', color: '#fff', padding: '3px 8px', borderRadius: '4px', fontWeight: 700, flexShrink: 0 }}>
-                      বক্স #{cIdx + 1}
+                      à¦¬à¦•à§à¦¸ #{cIdx + 1}
                     </span>
                     <input 
                       type="text" 
-                      placeholder="আইকন"
+                      placeholder="à¦†à¦‡à¦•à¦¨"
                       value={corner.icon || ''}
                       onChange={e => {
                         const nextCorners = [...(cmsData.serviceCorners || DEFAULT_SERVICE_CORNERS)];
@@ -3357,11 +3357,11 @@ const sanitizeForFirestore = (obj) => {
                         setCmsData(prev => ({ ...prev, serviceCorners: nextCorners }));
                       }}
                       style={{ width: '50px', padding: '6px', textAlign: 'center', fontSize: '16px', border: '1px solid #cbd5e1', borderRadius: '6px', flexShrink: 0 }}
-                      title="ইমোজি বা আইকন"
+                      title="à¦‡à¦®à§‹à¦œà¦¿ à¦¬à¦¾ à¦†à¦‡à¦•à¦¨"
                     />
                     <input 
                       type="text" 
-                      placeholder="বক্স শিরোনাম"
+                      placeholder="à¦¬à¦•à§à¦¸ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®"
                       value={corner.title || ''}
                       onChange={e => {
                         const nextCorners = [...(cmsData.serviceCorners || DEFAULT_SERVICE_CORNERS)];
@@ -3376,9 +3376,9 @@ const sanitizeForFirestore = (obj) => {
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <label style={{ fontSize: '12px', fontWeight: 700, color: '#334155' }}>
-                        লিংক ও সেবাসমূহ ({corner.items?.length || 0}টি):
+                        à¦²à¦¿à¦‚à¦• à¦“ à¦¸à§‡à¦¬à¦¾à¦¸à¦®à§‚à¦¹ ({corner.items?.length || 0}à¦Ÿà¦¿):
                       </label>
-                      <span style={{ fontSize: '11px', color: '#64748b' }}>বক্সের ভেতরের বাটনসমূহ</span>
+                      <span style={{ fontSize: '11px', color: '#64748b' }}>à¦¬à¦•à§à¦¸à§‡à¦° à¦­à§‡à¦¤à¦°à§‡à¦° à¦¬à¦¾à¦Ÿà¦¨à¦¸à¦®à§‚à¦¹</span>
                     </div>
 
                     {(corner.items || []).map((item, iIdx) => (
@@ -3402,7 +3402,7 @@ const sanitizeForFirestore = (obj) => {
                           </span>
                           <input 
                             type="text" 
-                            placeholder="সেবার নাম (যেমন: শিক্ষার্থী লগইন)"
+                            placeholder="à¦¸à§‡à¦¬à¦¾à¦° à¦¨à¦¾à¦® (à¦¯à§‡à¦®à¦¨: à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦²à¦—à¦‡à¦¨)"
                             value={item.title || ''}
                             onChange={e => {
                               const nextCorners = [...(cmsData.serviceCorners || DEFAULT_SERVICE_CORNERS)];
@@ -3434,7 +3434,7 @@ const sanitizeForFirestore = (obj) => {
                               justifyContent: 'center',
                               fontSize: '15px'
                             }}
-                            title="এই লিংকটি মুছে ফেলুন"
+                            title="à¦à¦‡ à¦²à¦¿à¦‚à¦•à¦Ÿà¦¿ à¦®à§à¦›à§‡ à¦«à§‡à¦²à§à¦¨"
                           >
                             <MdDelete />
                           </button>
@@ -3444,7 +3444,7 @@ const sanitizeForFirestore = (obj) => {
                         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                           <input 
                             type="text" 
-                            placeholder="লিংক (যেমন /portalerp বা #notices)"
+                            placeholder="à¦²à¦¿à¦‚à¦• (à¦¯à§‡à¦®à¦¨ /portalerp à¦¬à¦¾ #notices)"
                             value={item.url || ''}
                             onChange={e => {
                               const nextCorners = [...(cmsData.serviceCorners || DEFAULT_SERVICE_CORNERS)];
@@ -3466,21 +3466,21 @@ const sanitizeForFirestore = (obj) => {
                               e.target.value = '';
                             }}
                             style={{ flex: 1, minWidth: 0, padding: '4px 6px', fontSize: '11px', border: '1px solid #cbd5e1', borderRadius: '5px', background: '#eff6ff', color: '#1e40af', cursor: 'pointer' }}
-                            title="রেডিমেড পেজ লিংক নির্বাচন করুন"
+                            title="à¦°à§‡à¦¡à¦¿à¦®à§‡à¦¡ à¦ªà§‡à¦œ à¦²à¦¿à¦‚à¦• à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦•à¦°à§à¦¨"
                           >
-                            <option value="">⚡ কুইক পেজ লিংক...</option>
-                            <option value="/page/results">📊 পাবলিক পরীক্ষার ফলাফল (রেজাল্ট পেজ)</option>
-                            <option value="/page/downloads">📥 একাডেমিক ডাউনলোড ও সিলেবাস পেজ</option>
-                            <option value="/portalerp?tab=student">🎓 শিক্ষার্থী পোর্টাল</option>
-                            <option value="/portalerp?tab=teacher">👨‍🏫 শিক্ষক পোর্টাল</option>
-                            <option value="/schoolerp">🏫 স্কুল ইআরপি লগইন</option>
-                            <option value="#admission">📝 অনলাইন ভর্তি ফরম</option>
-                            <option value="#achievers">🏆 কৃতি শিক্ষার্থী ও মেধা তালিকা</option>
-                            <option value="#notices">📢 নোটিশ বোর্ড</option>
-                            <option value="#about">ℹ️ প্রতিষ্ঠান পরিচিতি</option>
-                            <option value="#gallery">🖼️ ফটো গ্যালারি</option>
-                            <option value="#teachers">👨‍🏫 শিক্ষক ও স্টাফ তালিকা</option>
-                            <option value="#contact">📞 যোগাযোগ ও হেল্পডেস্ক</option>
+                            <option value="">âš¡ à¦•à§à¦‡à¦• à¦ªà§‡à¦œ à¦²à¦¿à¦‚à¦•...</option>
+                            <option value="/page/results">ðŸ“Š à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦«à¦²à¦¾à¦«à¦² (à¦°à§‡à¦œà¦¾à¦²à§à¦Ÿ à¦ªà§‡à¦œ)</option>
+                            <option value="/page/downloads">ðŸ“¥ à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦ªà§‡à¦œ</option>
+                            <option value="/portalerp?tab=student">ðŸŽ“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦²</option>
+                            <option value="/portalerp?tab=teacher">ðŸ‘¨â€ðŸ« à¦¶à¦¿à¦•à§à¦·à¦• à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦²</option>
+                            <option value="/schoolerp">ðŸ« à¦¸à§à¦•à§à¦² à¦‡à¦†à¦°à¦ªà¦¿ à¦²à¦—à¦‡à¦¨</option>
+                            <option value="#admission">ðŸ“ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦«à¦°à¦®</option>
+                            <option value="#achievers">ðŸ† à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾</option>
+                            <option value="#notices">ðŸ“¢ à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡</option>
+                            <option value="#about">â„¹ï¸ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿</option>
+                            <option value="#gallery">ðŸ–¼ï¸ à¦«à¦Ÿà§‹ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿</option>
+                            <option value="#teachers">ðŸ‘¨â€ðŸ« à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦¸à§à¦Ÿà¦¾à¦« à¦¤à¦¾à¦²à¦¿à¦•à¦¾</option>
+                            <option value="#contact">ðŸ“ž à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦“ à¦¹à§‡à¦²à§à¦ªà¦¡à§‡à¦¸à§à¦•</option>
                           </select>
                         </div>
                       </div>
@@ -3490,7 +3490,7 @@ const sanitizeForFirestore = (obj) => {
                       type="button"
                       onClick={() => {
                         const nextCorners = [...(cmsData.serviceCorners || DEFAULT_SERVICE_CORNERS)];
-                        const nextItems = [...(nextCorners[cIdx].items || []), { title: 'নতুন সেবা লিংক', url: '#about' }];
+                        const nextItems = [...(nextCorners[cIdx].items || []), { title: 'à¦¨à¦¤à§à¦¨ à¦¸à§‡à¦¬à¦¾ à¦²à¦¿à¦‚à¦•', url: '#about' }];
                         nextCorners[cIdx] = { ...nextCorners[cIdx], items: nextItems };
                         setCmsData(prev => ({ ...prev, serviceCorners: nextCorners }));
                       }}
@@ -3510,7 +3510,7 @@ const sanitizeForFirestore = (obj) => {
                         fontWeight: 700
                       }}
                     >
-                      <MdAdd /> নতুন লিংক যোগ করুন
+                      <MdAdd /> à¦¨à¦¤à§à¦¨ à¦²à¦¿à¦‚à¦• à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                     </button>
                   </div>
                 </div>
@@ -3520,7 +3520,7 @@ const sanitizeForFirestore = (obj) => {
             {/* Bottom Save Bar */}
             <div style={{ marginTop: '24px', padding: '16px 20px', background: '#f1f5f9', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', border: '1px solid #cbd5e1' }}>
               <span style={{ fontSize: '13px', color: '#475569', fontWeight: 600 }}>
-                💡 টিপ: যেকোনো কর্নারের শিরোনাম বা লিংক পরিবর্তনের পর নিচের বাটনে ক্লিক করে ক্লাউডে সেভ করুন।
+                ðŸ’¡ à¦Ÿà¦¿à¦ª: à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦•à¦°à§à¦¨à¦¾à¦°à§‡à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® à¦¬à¦¾ à¦²à¦¿à¦‚à¦• à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨à§‡à¦° à¦ªà¦° à¦¨à¦¿à¦šà§‡à¦° à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦•à§à¦²à¦¿à¦• à¦•à¦°à§‡ à¦•à§à¦²à¦¾à¦‰à¦¡à§‡ à¦¸à§‡à¦­ à¦•à¦°à§à¦¨à¥¤
               </span>
               <button 
                 type="button"
@@ -3542,19 +3542,19 @@ const sanitizeForFirestore = (obj) => {
                   opacity: saving ? 0.7 : 1
                 }}
               >
-                <MdSave size={18} /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'সকল তথ্য সংরক্ষণ করুন'}
+                <MdSave size={18} /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
               </button>
             </div>
           </div>
         )}
 
-        {/* ── TAB 4: ABOUT US & STATS ── */}
+        {/* â”€â”€ TAB 4: ABOUT US & STATS â”€â”€ */}
         {activeTab === 'about' && (
           <div>
-            <h2 className={styles.sectionHeading}>প্রতিষ্ঠান পরিচিতি ও পরিসংখ্যান</h2>
+            <h2 className={styles.sectionHeading}>à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦“ à¦ªà¦°à¦¿à¦¸à¦‚à¦–à§à¦¯à¦¾à¦¨</h2>
             <div className={styles.formGrid}>
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                <label className={styles.label}>পরিচিতি শিরোনাম</label>
+                <label className={styles.label}>à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®</label>
                 <input 
                   type="text" 
                   className={styles.input}
@@ -3564,7 +3564,7 @@ const sanitizeForFirestore = (obj) => {
               </div>
 
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                <label className={styles.label}>বিদ্যালয়ের মূল পরিচিতি ও ইতিহাস</label>
+                <label className={styles.label}>à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦®à§‚à¦² à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦“ à¦‡à¦¤à¦¿à¦¹à¦¾à¦¸</label>
                 <textarea 
                   rows="4" 
                   className={styles.textarea}
@@ -3574,7 +3574,7 @@ const sanitizeForFirestore = (obj) => {
               </div>
 
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                <label className={styles.label}>লক্ষ্য ও উদ্দেশ্য (Vision / Mission)</label>
+                <label className={styles.label}>à¦²à¦•à§à¦·à§à¦¯ à¦“ à¦‰à¦¦à§à¦¦à§‡à¦¶à§à¦¯ (Vision / Mission)</label>
                 <textarea 
                   rows="3" 
                   className={styles.textarea}
@@ -3585,13 +3585,13 @@ const sanitizeForFirestore = (obj) => {
 
               {/* 4 Stats */}
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                <label className={styles.label}>পরিসংখ্যান কাউন্টারসমূহ</label>
+                <label className={styles.label}>à¦ªà¦°à¦¿à¦¸à¦‚à¦–à§à¦¯à¦¾à¦¨ à¦•à¦¾à¦‰à¦¨à§à¦Ÿà¦¾à¦°à¦¸à¦®à§‚à¦¹</label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '14px' }}>
                   {(cmsData.about.stats || []).map((st, sIdx) => (
                     <div key={sIdx} style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
                       <input 
                         type="text" 
-                        placeholder="মান (যেমন ১২০০+)"
+                        placeholder="à¦®à¦¾à¦¨ (à¦¯à§‡à¦®à¦¨ à§§à§¨à§¦à§¦+)"
                         className={styles.input}
                         style={{ marginBottom: '6px', fontWeight: 700 }}
                         value={st.value}
@@ -3603,7 +3603,7 @@ const sanitizeForFirestore = (obj) => {
                       />
                       <input 
                         type="text" 
-                        placeholder="লেবেল (যেমন শিক্ষার্থী)"
+                        placeholder="à¦²à§‡à¦¬à§‡à¦² (à¦¯à§‡à¦®à¦¨ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€)"
                         className={styles.input}
                         value={st.label}
                         onChange={e => {
@@ -3622,10 +3622,10 @@ const sanitizeForFirestore = (obj) => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <div>
                     <h4 style={{ margin: 0, color: '#166534', fontSize: '15px', fontWeight: 800 }}>
-                      ⚡ হোমপেজ লাইভ অ্যানিমেটেড পরিসংখ্যান কাউন্টার (Milestone Counters)
+                      âš¡ à¦¹à§‹à¦®à¦ªà§‡à¦œ à¦²à¦¾à¦‡à¦­ à¦…à§à¦¯à¦¾à¦¨à¦¿à¦®à§‡à¦Ÿà§‡à¦¡ à¦ªà¦°à¦¿à¦¸à¦‚à¦–à§à¦¯à¦¾à¦¨ à¦•à¦¾à¦‰à¦¨à§à¦Ÿà¦¾à¦° (Milestone Counters)
                     </h4>
                     <span style={{ fontSize: '12px', color: '#15803d' }}>
-                      সরকারি বাতায়ন ও মডার্ন থিমের হোমপেজে বড় করে প্রদর্শিত ৪টি মূল মাইলফলক ও অর্জন
+                      à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦“ à¦®à¦¡à¦¾à¦°à§à¦¨ à¦¥à¦¿à¦®à§‡à¦° à¦¹à§‹à¦®à¦ªà§‡à¦œà§‡ à¦¬à§œ à¦•à¦°à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à§ªà¦Ÿà¦¿ à¦®à§‚à¦² à¦®à¦¾à¦‡à¦²à¦«à¦²à¦• à¦“ à¦…à¦°à§à¦œà¦¨
                     </span>
                   </div>
                   <button
@@ -3633,7 +3633,7 @@ const sanitizeForFirestore = (obj) => {
                     onClick={() => setCmsData(prev => ({ ...prev, milestoneCounters: DEFAULT_STATS_COUNTERS }))}
                     style={{ background: '#ffffff', border: '1px solid #86efac', borderRadius: '6px', padding: '4px 10px', fontSize: '12px', color: '#15803d', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    🔄 ডিফল্ট কাউন্টার রিসেট
+                    ðŸ”„ à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦•à¦¾à¦‰à¦¨à§à¦Ÿà¦¾à¦° à¦°à¦¿à¦¸à§‡à¦Ÿ
                   </button>
                 </div>
 
@@ -3643,11 +3643,11 @@ const sanitizeForFirestore = (obj) => {
                       <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
                         <input
                           type="text"
-                          title="আইকন বা ইমোজি"
-                          placeholder="আইকন"
+                          title="à¦†à¦‡à¦•à¦¨ à¦¬à¦¾ à¦‡à¦®à§‹à¦œà¦¿"
+                          placeholder="à¦†à¦‡à¦•à¦¨"
                           style={{ width: '45px', textAlign: 'center', fontSize: '18px' }}
                           className={styles.input}
-                          value={mc.icon || '🎓'}
+                          value={mc.icon || 'ðŸŽ“'}
                           onChange={e => {
                             const next = [...(cmsData.milestoneCounters || DEFAULT_STATS_COUNTERS)];
                             next[mIdx] = { ...next[mIdx], icon: e.target.value };
@@ -3656,7 +3656,7 @@ const sanitizeForFirestore = (obj) => {
                         />
                         <input
                           type="text"
-                          placeholder="মান (যেমন ১৫০০+)"
+                          placeholder="à¦®à¦¾à¦¨ (à¦¯à§‡à¦®à¦¨ à§§à§«à§¦à§¦+)"
                           className={styles.input}
                           style={{ fontWeight: 800, color: '#006a4e' }}
                           value={mc.value || ''}
@@ -3669,7 +3669,7 @@ const sanitizeForFirestore = (obj) => {
                       </div>
                       <input
                         type="text"
-                        placeholder="লেবেল (যেমন বর্তমান শিক্ষার্থী)"
+                        placeholder="à¦²à§‡à¦¬à§‡à¦² (à¦¯à§‡à¦®à¦¨ à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€)"
                         className={styles.input}
                         style={{ marginBottom: '6px', fontSize: '13px', fontWeight: 700 }}
                         value={mc.label || ''}
@@ -3681,7 +3681,7 @@ const sanitizeForFirestore = (obj) => {
                       />
                       <input
                         type="text"
-                        placeholder="সংক্ষিপ্ত বিবরণ (যেমন প্লে থেকে দশম শ্রেণি)"
+                        placeholder="à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦¿à¦¬à¦°à¦£ (à¦¯à§‡à¦®à¦¨ à¦ªà§à¦²à§‡ à¦¥à§‡à¦•à§‡ à¦¦à¦¶à¦® à¦¶à§à¦°à§‡à¦£à¦¿)"
                         className={styles.input}
                         style={{ fontSize: '11.5px', color: '#64748b' }}
                         value={mc.desc || ''}
@@ -3710,19 +3710,19 @@ const sanitizeForFirestore = (obj) => {
                   opacity: saving ? 0.7 : 1
                 }}
               >
-                <MdSave size={18} /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'পরিচিতি ও পরিসংখ্যান সংরক্ষণ করুন'}
+                <MdSave size={18} /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦“ à¦ªà¦°à¦¿à¦¸à¦‚à¦–à§à¦¯à¦¾à¦¨ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
               </button>
             </div>
           </div>
         )}
 
-        {/* ── TAB 5: GALLERY ── */}
+        {/* â”€â”€ TAB 5: GALLERY â”€â”€ */}
         {activeTab === 'gallery' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h2 className={styles.sectionHeading} style={{ margin: 0 }}>ক্যাম্পাস ফটো গ্যালারি</h2>
+              <h2 className={styles.sectionHeading} style={{ margin: 0 }}>à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸ à¦«à¦Ÿà§‹ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿</h2>
               <label className={styles.uploadBtn}>
-                <MdAdd /> {uploadingField === 'galleryNew' ? 'আপলোড হচ্ছে...' : 'নতুন ছবি যোগ করুন'}
+                <MdAdd /> {uploadingField === 'galleryNew' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦¨à¦¤à§à¦¨ à¦›à¦¬à¦¿ à¦¯à§‹à¦— à¦•à¦°à§à¦¨'}
                 <input 
                   type="file" 
                   accept="image/*" 
@@ -3754,22 +3754,22 @@ const sanitizeForFirestore = (obj) => {
                         gallery: cmsData.gallery.filter((_, i) => i !== gIdx)
                       })}
                     >
-                      <MdDelete /> মুছে ফেলুন
+                      <MdDelete /> à¦®à§à¦›à§‡ à¦«à§‡à¦²à§à¦¨
                     </button>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* ── VIDEO GALLERY SECTION ── */}
+            {/* â”€â”€ VIDEO GALLERY SECTION â”€â”€ */}
             <div style={{ marginTop: '45px', borderTop: '2px dashed #cbd5e1', paddingTop: '30px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
                   <h2 className={styles.sectionHeading} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <MdVideocam style={{ color: '#ef4444' }} /> ক্যাম্পাস ভিডিও গ্যালারি (YouTube Videos)
+                    <MdVideocam style={{ color: '#ef4444' }} /> à¦•à§à¦¯à¦¾à¦®à§à¦ªà¦¾à¦¸ à¦­à¦¿à¦¡à¦¿à¦“ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿ (YouTube Videos)
                   </h2>
                   <p className={styles.subCardDesc}>
-                    ইমেজ গ্যালারির নিচে ইউটিউব ভিডিও প্রদর্শনের সুবিধা। ইউটিউব লিংক বসিয়ে দিলেই ভিডিও প্রদর্শিত হবে।
+                    à¦‡à¦®à§‡à¦œ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿à¦° à¦¨à¦¿à¦šà§‡ à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦­à¦¿à¦¡à¦¿à¦“ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨à§‡à¦° à¦¸à§à¦¬à¦¿à¦§à¦¾à¥¤ à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦²à¦¿à¦‚à¦• à¦¬à¦¸à¦¿à§Ÿà§‡ à¦¦à¦¿à¦²à§‡à¦‡ à¦­à¦¿à¦¡à¦¿à¦“ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤
                   </p>
                 </div>
                 
@@ -3780,12 +3780,12 @@ const sanitizeForFirestore = (obj) => {
                     const currentVideos = Array.isArray(cmsData.videoGallery) ? [...cmsData.videoGallery] : [];
                     setCmsData({
                       ...cmsData,
-                      videoGallery: [...currentVideos, { url: '', title: `নতুন ভিডিও #${currentVideos.length + 1}` }]
+                      videoGallery: [...currentVideos, { url: '', title: `à¦¨à¦¤à§à¦¨ à¦­à¦¿à¦¡à¦¿à¦“ #${currentVideos.length + 1}` }]
                     });
                   }}
                   style={{ marginTop: 0 }}
                 >
-                  <MdAdd /> + নতুন ভিডিও যোগ করুন
+                  <MdAdd /> + à¦¨à¦¤à§à¦¨ à¦­à¦¿à¦¡à¦¿à¦“ à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                 </button>
               </div>
 
@@ -3793,12 +3793,12 @@ const sanitizeForFirestore = (obj) => {
               <div style={{ padding: '16px 20px', background: cmsData.showVideoGallery ? '#f0fdf4' : '#fef2f2', border: `1px solid ${cmsData.showVideoGallery ? '#bbf7d0' : '#fecaca'}`, borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', marginBottom: '20px' }}>
                 <div>
                   <strong style={{ fontSize: '15px', color: cmsData.showVideoGallery ? '#166534' : '#991b1b', display: 'block', marginBottom: '3px' }}>
-                    {cmsData.showVideoGallery ? '✓ ভিডিও গ্যালারি প্রদর্শন চালু রয়েছে' : '✕ ভিডিও গ্যালারি বর্তমানে বন্ধ (হাইড) রয়েছে'}
+                    {cmsData.showVideoGallery ? 'âœ“ à¦­à¦¿à¦¡à¦¿à¦“ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦šà¦¾à¦²à§ à¦°à§Ÿà§‡à¦›à§‡' : 'âœ• à¦­à¦¿à¦¡à¦¿à¦“ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿ à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦¬à¦¨à§à¦§ (à¦¹à¦¾à¦‡à¦¡) à¦°à§Ÿà§‡à¦›à§‡'}
                   </strong>
                   <span style={{ fontSize: '13px', color: '#64748b' }}>
                     {cmsData.showVideoGallery 
-                      ? 'পাবলিক ওয়েবসাইটে ফটো গ্যালারির নিচে ইউটিউব ভিডিও প্রদর্শিত হবে।' 
-                      : 'ওয়েবসাইটে ভিডিও সেকশনটি লুকানো থাকবে। চাইলে যেকোনো সময় চালু করতে পারেন।'}
+                      ? 'à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦«à¦Ÿà§‹ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿à¦° à¦¨à¦¿à¦šà§‡ à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦­à¦¿à¦¡à¦¿à¦“ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤' 
+                      : 'à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦­à¦¿à¦¡à¦¿à¦“ à¦¸à§‡à¦•à¦¶à¦¨à¦Ÿà¦¿ à¦²à§à¦•à¦¾à¦¨à§‹ à¦¥à¦¾à¦•à¦¬à§‡à¥¤ à¦šà¦¾à¦‡à¦²à§‡ à¦¯à§‡à¦•à§‹à¦¨à§‹ à¦¸à¦®à§Ÿ à¦šà¦¾à¦²à§ à¦•à¦°à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤'}
                   </span>
                 </div>
 
@@ -3810,7 +3810,7 @@ const sanitizeForFirestore = (obj) => {
                     style={{ width: '22px', height: '22px', cursor: 'pointer', accentColor: '#006a4e' }}
                   />
                   <span style={{ fontWeight: 600, fontSize: '14px', color: '#334155' }}>
-                    {cmsData.showVideoGallery ? 'প্রদর্শন চালু' : 'হাইড করা'}
+                    {cmsData.showVideoGallery ? 'à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦šà¦¾à¦²à§' : 'à¦¹à¦¾à¦‡à¦¡ à¦•à¦°à¦¾'}
                   </span>
                 </label>
               </div>
@@ -3818,27 +3818,27 @@ const sanitizeForFirestore = (obj) => {
               {/* Title & Subtitle Config */}
               <div className={styles.subCard} style={{ marginBottom: '20px' }}>
                 <div className={styles.subCardHeader}>
-                  <h3 className={styles.subCardTitle}>📝 ভিডিও সেকশন শিরোনাম ও বিবরণ</h3>
+                  <h3 className={styles.subCardTitle}>ðŸ“ à¦­à¦¿à¦¡à¦¿à¦“ à¦¸à§‡à¦•à¦¶à¦¨ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® à¦“ à¦¬à¦¿à¦¬à¦°à¦£</h3>
                 </div>
                 <div className={styles.formGrid}>
                   <div className={styles.formGroup}>
-                    <label className={styles.label}>সেকশন শিরোনাম</label>
+                    <label className={styles.label}>à¦¸à§‡à¦•à¦¶à¦¨ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®</label>
                     <input 
                       type="text" 
                       className={styles.input}
                       value={cmsData.videoGalleryTitle || ''}
                       onChange={e => setCmsData({ ...cmsData, videoGalleryTitle: e.target.value })}
-                      placeholder="যেমন: আমাদের ভিডিও চিত্র"
+                      placeholder="à¦¯à§‡à¦®à¦¨: à¦†à¦®à¦¾à¦¦à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“ à¦šà¦¿à¦¤à§à¦°"
                     />
                   </div>
                   <div className={styles.formGroup}>
-                    <label className={styles.label}>সাব-শিরোনাম / বার্তা</label>
+                    <label className={styles.label}>à¦¸à¦¾à¦¬-à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® / à¦¬à¦¾à¦°à§à¦¤à¦¾</label>
                     <input 
                       type="text" 
                       className={styles.input}
                       value={cmsData.videoGallerySubtitle || ''}
                       onChange={e => setCmsData({ ...cmsData, videoGallerySubtitle: e.target.value })}
-                      placeholder="যেমন: বিদ্যালয়ের বিভিন্ন কার্যক্রম ও অনুষ্ঠানের ভিডিওচিত্র"
+                      placeholder="à¦¯à§‡à¦®à¦¨: à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦¬à¦¿à¦­à¦¿à¦¨à§à¦¨ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦“ à¦…à¦¨à§à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦­à¦¿à¦¡à¦¿à¦“à¦šà¦¿à¦¤à§à¦°"
                     />
                   </div>
                 </div>
@@ -3852,7 +3852,7 @@ const sanitizeForFirestore = (obj) => {
                     <div key={vIdx} style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '12px', padding: '16px', boxShadow: '0 4px 12px rgba(0,0,0,0.03)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <FaYoutube style={{ color: '#ef4444', fontSize: '16px' }} /> ভিডিও #{vIdx + 1}
+                          <FaYoutube style={{ color: '#ef4444', fontSize: '16px' }} /> à¦­à¦¿à¦¡à¦¿à¦“ #{vIdx + 1}
                         </span>
                         <button 
                           type="button"
@@ -3862,9 +3862,9 @@ const sanitizeForFirestore = (obj) => {
                             const nextV = (cmsData.videoGallery || []).filter((_, i) => i !== vIdx);
                             setCmsData({ ...cmsData, videoGallery: nextV });
                           }}
-                          title="এই ভিডিওটি মুছে ফেলুন"
+                          title="à¦à¦‡ à¦­à¦¿à¦¡à¦¿à¦“à¦Ÿà¦¿ à¦®à§à¦›à§‡ à¦«à§‡à¦²à§à¦¨"
                         >
-                          <MdDelete /> মুছুন
+                          <MdDelete /> à¦®à§à¦›à§à¦¨
                         </button>
                       </div>
 
@@ -3873,17 +3873,17 @@ const sanitizeForFirestore = (obj) => {
                         <div style={{ position: 'relative', width: '100%', height: '140px', borderRadius: '8px', overflow: 'hidden', background: '#000' }}>
                           <img src={thumb} alt={vItem.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)' }}>
-                            <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#ef4444', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>▶</div>
+                            <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#ef4444', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>â–¶</div>
                           </div>
                         </div>
                       ) : (
                         <div style={{ width: '100%', height: '100px', borderRadius: '8px', background: '#f8fafc', border: '1px dashed #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '13px' }}>
-                          ইউটিউব লিংক দিলে প্রিভিউ দেখতে পাবেন
+                          à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦²à¦¿à¦‚à¦• à¦¦à¦¿à¦²à§‡ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦¦à§‡à¦–à¦¤à§‡ à¦ªà¦¾à¦¬à§‡à¦¨
                         </div>
                       )}
 
                       <div className={styles.formGroup} style={{ marginBottom: 0 }}>
-                        <label className={styles.label} style={{ fontSize: '12px' }}>ইউটিউব লিংক (YouTube URL)</label>
+                        <label className={styles.label} style={{ fontSize: '12px' }}>à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦²à¦¿à¦‚à¦• (YouTube URL)</label>
                         <input 
                           type="text" 
                           className={styles.input}
@@ -3898,11 +3898,11 @@ const sanitizeForFirestore = (obj) => {
                       </div>
 
                       <div className={styles.formGroup} style={{ marginBottom: 0 }}>
-                        <label className={styles.label} style={{ fontSize: '12px' }}>ভিডিওর শিরোনাম (Title)</label>
+                        <label className={styles.label} style={{ fontSize: '12px' }}>à¦­à¦¿à¦¡à¦¿à¦“à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Title)</label>
                         <input 
                           type="text" 
                           className={styles.input}
-                          placeholder="যেমন: বার্ষিক ক্রীড়া প্রতিযোগিতা"
+                          placeholder="à¦¯à§‡à¦®à¦¨: à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦•à§à¦°à§€à§œà¦¾ à¦ªà§à¦°à¦¤à¦¿à¦¯à§‹à¦—à¦¿à¦¤à¦¾"
                           value={vItem.title || ''}
                           onChange={e => {
                             const nextV = [...(cmsData.videoGallery || [])];
@@ -3919,13 +3919,13 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB: TEACHERS & STAFF ── */}
+        {/* â”€â”€ TAB: TEACHERS & STAFF â”€â”€ */}
         {activeTab === 'teachers' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 className={styles.sectionHeading} style={{ margin: 0 }}>👨‍🏫 শিক্ষক ও কর্মচারী পরিচিতি সেটিং</h2>
-                <p className={styles.subCardDesc}>পাবলিক ওয়েবসাইটের গ্যালারির নিচে প্রতিষ্ঠানের শিক্ষক ও কর্মচারীদের তালিকা প্রদর্শন বা হাইড করুন।</p>
+                <h2 className={styles.sectionHeading} style={{ margin: 0 }}>ðŸ‘¨â€ðŸ« à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦¸à§‡à¦Ÿà¦¿à¦‚</h2>
+                <p className={styles.subCardDesc}>à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿à¦° à¦¨à¦¿à¦šà§‡ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€à¦¦à§‡à¦° à¦¤à¦¾à¦²à¦¿à¦•à¦¾ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦¬à¦¾ à¦¹à¦¾à¦‡à¦¡ à¦•à¦°à§à¦¨à¥¤</p>
               </div>
               <button 
                 type="button" 
@@ -3933,7 +3933,7 @@ const sanitizeForFirestore = (obj) => {
                 className={styles.uploadBtn}
                 style={{ background: '#0284c7', borderColor: '#0284c7', textDecoration: 'none' }}
               >
-                👨‍💼 শিক্ষক ও স্টাফ ম্যানেজ করুন ↗
+                ðŸ‘¨â€ðŸ’¼ à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦¸à§à¦Ÿà¦¾à¦« à¦®à§à¦¯à¦¾à¦¨à§‡à¦œ à¦•à¦°à§à¦¨ â†—
               </button>
             </div>
 
@@ -3941,18 +3941,18 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}>👁️ সেকশন প্রদর্শন নিয়ন্ত্রণ (Visibility)</h3>
-                  <p className={styles.subCardDesc}>ওয়েবসাইটের গ্যালারির নিচ থেকে এই সেকশনটি সম্পূর্ণ চালু বা বন্ধ (হাইড) করে রাখতে পারবেন।</p>
+                  <h3 className={styles.subCardTitle}>ðŸ‘ï¸ à¦¸à§‡à¦•à¦¶à¦¨ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦¨à¦¿à§Ÿà¦¨à§à¦¤à§à¦°à¦£ (Visibility)</h3>
+                  <p className={styles.subCardDesc}>à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿à¦° à¦¨à¦¿à¦š à¦¥à§‡à¦•à§‡ à¦à¦‡ à¦¸à§‡à¦•à¦¶à¦¨à¦Ÿà¦¿ à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦šà¦¾à¦²à§ à¦¬à¦¾ à¦¬à¦¨à§à¦§ (à¦¹à¦¾à¦‡à¦¡) à¦•à¦°à§‡ à¦°à¦¾à¦–à¦¤à§‡ à¦ªà¦¾à¦°à¦¬à§‡à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div style={{ padding: '16px 20px', background: cmsData.showTeachersSection !== false ? '#f0fdf4' : '#fef2f2', border: `1px solid ${cmsData.showTeachersSection !== false ? '#bbf7d0' : '#fecaca'}`, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
                 <div>
                   <strong style={{ fontSize: '15px', color: cmsData.showTeachersSection !== false ? '#166534' : '#991b1b', display: 'block', marginBottom: '4px' }}>
-                    {cmsData.showTeachersSection !== false ? '✅ শিক্ষক ও স্টাফ সেকশন বর্তমানে চালু রয়েছে' : '🚫 শিক্ষক ও স্টাফ সেকশন বর্তমানে হাইড করা রয়েছে'}
+                    {cmsData.showTeachersSection !== false ? 'âœ… à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦¸à§à¦Ÿà¦¾à¦« à¦¸à§‡à¦•à¦¶à¦¨ à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦šà¦¾à¦²à§ à¦°à§Ÿà§‡à¦›à§‡' : 'ðŸš« à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦¸à§à¦Ÿà¦¾à¦« à¦¸à§‡à¦•à¦¶à¦¨ à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦¹à¦¾à¦‡à¦¡ à¦•à¦°à¦¾ à¦°à§Ÿà§‡à¦›à§‡'}
                   </strong>
                   <span style={{ fontSize: '13px', color: '#64748b' }}>
-                    {cmsData.showTeachersSection !== false ? 'ওয়েবসাইটে গ্যালারির ঠিক নিচে ২ সারিতে ৪+৪ = ৮ জন করে শিক্ষক প্রিমিয়াম কার্ডে পেজিনেশন সহ প্রদর্শিত হচ্ছে।' : 'ওয়েবসাইট ভিজিটরদের কাছে এই সেকশনটি প্রদর্শিত হবে না।'}
+                    {cmsData.showTeachersSection !== false ? 'à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦—à§à¦¯à¦¾à¦²à¦¾à¦°à¦¿à¦° à¦ à¦¿à¦• à¦¨à¦¿à¦šà§‡ à§¨ à¦¸à¦¾à¦°à¦¿à¦¤à§‡ à§ª+à§ª = à§® à¦œà¦¨ à¦•à¦°à§‡ à¦¶à¦¿à¦•à§à¦·à¦• à¦ªà§à¦°à¦¿à¦®à¦¿à§Ÿà¦¾à¦® à¦•à¦¾à¦°à§à¦¡à§‡ à¦ªà§‡à¦œà¦¿à¦¨à§‡à¦¶à¦¨ à¦¸à¦¹ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦šà§à¦›à§‡à¥¤' : 'à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦­à¦¿à¦œà¦¿à¦Ÿà¦°à¦¦à§‡à¦° à¦•à¦¾à¦›à§‡ à¦à¦‡ à¦¸à§‡à¦•à¦¶à¦¨à¦Ÿà¦¿ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡ à¦¨à¦¾à¥¤'}
                   </span>
                 </div>
 
@@ -3964,7 +3964,7 @@ const sanitizeForFirestore = (obj) => {
                     style={{ width: '22px', height: '22px', cursor: 'pointer', accentColor: '#006a4e' }}
                   />
                   <span style={{ fontWeight: 600, fontSize: '14px', color: '#334155' }}>
-                    {cmsData.showTeachersSection !== false ? 'প্রদর্শন চালু' : 'হাইড করা'}
+                    {cmsData.showTeachersSection !== false ? 'à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦šà¦¾à¦²à§' : 'à¦¹à¦¾à¦‡à¦¡ à¦•à¦°à¦¾'}
                   </span>
                 </label>
               </div>
@@ -3973,12 +3973,12 @@ const sanitizeForFirestore = (obj) => {
               <div style={{ marginTop: '12px', padding: '14px 20px', background: cmsData.showTeacherPhone ? '#f0fdf4' : '#f8fafc', border: `1px solid ${cmsData.showTeacherPhone ? '#bbf7d0' : '#e2e8f0'}`, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
                 <div>
                   <strong style={{ fontSize: '14.5px', color: cmsData.showTeacherPhone ? '#166534' : '#0f172a', display: 'block', marginBottom: '3px' }}>
-                    📱 শিক্ষকদের মোবাইল নম্বর প্রদর্শন (Show Teacher Phone Numbers)
+                    ðŸ“± à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¨à¦®à§à¦¬à¦° à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ (Show Teacher Phone Numbers)
                   </strong>
                   <span style={{ fontSize: '12.5px', color: '#64748b' }}>
                     {cmsData.showTeacherPhone 
-                      ? 'টিচারদের কার্ডে সরাসরি কল করার বাটন ও ফোন নম্বর দৃশ্যমান থাকবে।' 
-                      : 'গোপনীয়তার স্বার্থে ওয়েবসাইটে শিক্ষকদের মোবাইল নম্বর ও কল বাটন হাইড (লুকানো) থাকবে।'}
+                      ? 'à¦Ÿà¦¿à¦šà¦¾à¦°à¦¦à§‡à¦° à¦•à¦¾à¦°à§à¦¡à§‡ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦•à¦² à¦•à¦°à¦¾à¦° à¦¬à¦¾à¦Ÿà¦¨ à¦“ à¦«à§‹à¦¨ à¦¨à¦®à§à¦¬à¦° à¦¦à§ƒà¦¶à§à¦¯à¦®à¦¾à¦¨ à¦¥à¦¾à¦•à¦¬à§‡à¥¤' 
+                      : 'à¦—à§‹à¦ªà¦¨à§€à§Ÿà¦¤à¦¾à¦° à¦¸à§à¦¬à¦¾à¦°à§à¦¥à§‡ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¨à¦®à§à¦¬à¦° à¦“ à¦•à¦² à¦¬à¦¾à¦Ÿà¦¨ à¦¹à¦¾à¦‡à¦¡ (à¦²à§à¦•à¦¾à¦¨à§‹) à¦¥à¦¾à¦•à¦¬à§‡à¥¤'}
                   </span>
                 </div>
 
@@ -3990,7 +3990,7 @@ const sanitizeForFirestore = (obj) => {
                     style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: '#006a4e' }}
                   />
                   <span style={{ fontWeight: 600, fontSize: '13.5px', color: '#334155' }}>
-                    {cmsData.showTeacherPhone ? 'নম্বর প্রদর্শন চালু' : 'নম্বর হাইড করা'}
+                    {cmsData.showTeacherPhone ? 'à¦¨à¦®à§à¦¬à¦° à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦šà¦¾à¦²à§' : 'à¦¨à¦®à§à¦¬à¦° à¦¹à¦¾à¦‡à¦¡ à¦•à¦°à¦¾'}
                   </span>
                 </label>
               </div>
@@ -4000,42 +4000,42 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}>📝 শিরোনাম ও ফিল্টার কনফিগারেশন</h3>
-                  <p className={styles.subCardDesc}>সেকশনের মূল শিরোনাম, সাব-টাইটেল এবং প্রদর্শনের ধরন নির্ধারণ করুন।</p>
+                  <h3 className={styles.subCardTitle}>ðŸ“ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® à¦“ à¦«à¦¿à¦²à§à¦Ÿà¦¾à¦° à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨</h3>
+                  <p className={styles.subCardDesc}>à¦¸à§‡à¦•à¦¶à¦¨à§‡à¦° à¦®à§‚à¦² à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®, à¦¸à¦¾à¦¬-à¦Ÿà¦¾à¦‡à¦Ÿà§‡à¦² à¦à¦¬à¦‚ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨à§‡à¦° à¦§à¦°à¦¨ à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦£ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>সেকশনের মূল শিরোনাম (Section Title)</label>
+                  <label className={styles.label}>à¦¸à§‡à¦•à¦¶à¦¨à§‡à¦° à¦®à§‚à¦² à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Section Title)</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="আমাদের শিক্ষক ও কর্মচারী পরিচিতি"
+                    placeholder="à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿"
                     value={cmsData.teachersSectionTitle || ''}
                     onChange={e => setCmsData({ ...cmsData, teachersSectionTitle: e.target.value })}
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>প্রদর্শন ফিল্টার (Display Filter)</label>
+                  <label className={styles.label}>à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦«à¦¿à¦²à§à¦Ÿà¦¾à¦° (Display Filter)</label>
                   <select
                     className={styles.input}
                     value={cmsData.teachersDisplayFilter || 'all'}
                     onChange={e => setCmsData({ ...cmsData, teachersDisplayFilter: e.target.value })}
                   >
-                    <option value="all">সকল শিক্ষক ও কর্মচারী (All Faculty & Staff)</option>
-                    <option value="teachers_only">শুধুমাত্র শিক্ষকবৃন্দ (Teachers Only)</option>
+                    <option value="all">à¦¸à¦•à¦² à¦¶à¦¿à¦•à§à¦·à¦• à¦“ à¦•à¦°à§à¦®à¦šà¦¾à¦°à§€ (All Faculty & Staff)</option>
+                    <option value="teachers_only">à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦¶à¦¿à¦•à§à¦·à¦•à¦¬à§ƒà¦¨à§à¦¦ (Teachers Only)</option>
                   </select>
                 </div>
               </div>
 
               <div className={styles.formGroup} style={{ marginTop: '14px' }}>
-                <label className={styles.label}>সাব-টাইটেল বা সংক্ষিপ্ত বিবরণ (Subtitle)</label>
+                <label className={styles.label}>à¦¸à¦¾à¦¬-à¦Ÿà¦¾à¦‡à¦Ÿà§‡à¦² à¦¬à¦¾ à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦¿à¦¬à¦°à¦£ (Subtitle)</label>
                 <input 
                   type="text" 
                   className={styles.input}
-                  placeholder="জ্ঞান, মূল্যবোধ ও দক্ষতার আলোয় শিক্ষার্থীদের ভবিষ্যৎ গড়ার নিবেদিতপ্রাণ কারিগর"
+                  placeholder="à¦œà§à¦žà¦¾à¦¨, à¦®à§‚à¦²à§à¦¯à¦¬à§‹à¦§ à¦“ à¦¦à¦•à§à¦·à¦¤à¦¾à¦° à¦†à¦²à§‹à§Ÿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° à¦­à¦¬à¦¿à¦·à§à¦¯à§Ž à¦—à§œà¦¾à¦° à¦¨à¦¿à¦¬à§‡à¦¦à¦¿à¦¤à¦ªà§à¦°à¦¾à¦£ à¦•à¦¾à¦°à¦¿à¦—à¦°"
                   value={cmsData.teachersSectionSubtitle || ''}
                   onChange={e => setCmsData({ ...cmsData, teachersSectionSubtitle: e.target.value })}
                 />
@@ -4045,13 +4045,13 @@ const sanitizeForFirestore = (obj) => {
             {/* SubCard 3: Data Source Information */}
             <div className={styles.subCard} style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: '28px' }}>💡</span>
+                <span style={{ fontSize: '28px' }}>ðŸ’¡</span>
                 <div>
                   <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a', margin: '0 0 6px 0' }}>
-                    শিক্ষকদের নাম, ছবি ও পদবি কোথা থেকে আসছে?
+                    à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦¨à¦¾à¦®, à¦›à¦¬à¦¿ à¦“ à¦ªà¦¦à¦¬à¦¿ à¦•à§‹à¦¥à¦¾ à¦¥à§‡à¦•à§‡ à¦†à¦¸à¦›à§‡?
                   </h4>
                   <p style={{ fontSize: '13px', color: '#475569', lineHeight: 1.5, margin: '0 0 12px 0' }}>
-                    এই কার্ডগুলোর তথ্য সরাসরি আপনার সফটওয়্যারের <strong>'HR & Payroll'</strong> মডিউল থেকে রিয়েল-টাইমে আসছে। নতুন কোনো শিক্ষক বা স্টাফের ছবি যুক্ত করা, পদবি পরিবর্তন করা কিংবা ফোন নম্বর আপডেট করতে বামপাশের মেনু থেকে <strong>HR & Payroll</strong>-এ গিয়ে পরিবর্তন করুন। ওয়েবসাইটে তা স্বয়ংক্রিয়ভাবে আপডেট হয়ে যাবে।
+                    à¦à¦‡ à¦•à¦¾à¦°à§à¦¡à¦—à§à¦²à§‹à¦° à¦¤à¦¥à§à¦¯ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦†à¦ªà¦¨à¦¾à¦° à¦¸à¦«à¦Ÿà¦“à§Ÿà§à¦¯à¦¾à¦°à§‡à¦° <strong>'HR & Payroll'</strong> à¦®à¦¡à¦¿à¦‰à¦² à¦¥à§‡à¦•à§‡ à¦°à¦¿à§Ÿà§‡à¦²-à¦Ÿà¦¾à¦‡à¦®à§‡ à¦†à¦¸à¦›à§‡à¥¤ à¦¨à¦¤à§à¦¨ à¦•à§‹à¦¨à§‹ à¦¶à¦¿à¦•à§à¦·à¦• à¦¬à¦¾ à¦¸à§à¦Ÿà¦¾à¦«à§‡à¦° à¦›à¦¬à¦¿ à¦¯à§à¦•à§à¦¤ à¦•à¦°à¦¾, à¦ªà¦¦à¦¬à¦¿ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à¦¾ à¦•à¦¿à¦‚à¦¬à¦¾ à¦«à§‹à¦¨ à¦¨à¦®à§à¦¬à¦° à¦†à¦ªà¦¡à§‡à¦Ÿ à¦•à¦°à¦¤à§‡ à¦¬à¦¾à¦®à¦ªà¦¾à¦¶à§‡à¦° à¦®à§‡à¦¨à§ à¦¥à§‡à¦•à§‡ <strong>HR & Payroll</strong>-à¦ à¦—à¦¿à§Ÿà§‡ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨à¥¤ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦¤à¦¾ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦¹à§Ÿà§‡ à¦¯à¦¾à¦¬à§‡à¥¤
                   </p>
                   <button
                     type="button"
@@ -4059,7 +4059,7 @@ const sanitizeForFirestore = (obj) => {
                     className={styles.saveBtn}
                     style={{ padding: '8px 16px', fontSize: '13px', width: 'auto' }}
                   >
-                    👨‍💼 HR & Payroll-এ গিয়ে শিক্ষক তথ্য হালনাগাদ করুন ↗
+                    ðŸ‘¨â€ðŸ’¼ HR & Payroll-à¦ à¦—à¦¿à§Ÿà§‡ à¦¶à¦¿à¦•à§à¦·à¦• à¦¤à¦¥à§à¦¯ à¦¹à¦¾à¦²à¦¨à¦¾à¦—à¦¾à¦¦ à¦•à¦°à§à¦¨ â†—
                   </button>
                 </div>
               </div>
@@ -4067,16 +4067,16 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB: ACHIEVERS (কৃতি শিক্ষার্থী ও মেধা তালিকা) ── */}
+        {/* â”€â”€ TAB: ACHIEVERS (à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾) â”€â”€ */}
         {activeTab === 'achievers' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h2 className={styles.sectionHeading} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <FaTrophy style={{ color: '#eab308' }} /> কৃতি শিক্ষার্থী ও মেধা তালিকা (Hall of Fame)
+                  <FaTrophy style={{ color: '#eab308' }} /> à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ (Hall of Fame)
                 </h2>
                 <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
-                  এসএসসি, দাখিল, বৃত্তি ও পাবলিক পরীক্ষায় শীর্ষ ফলাফল অর্জনকারী কৃতী শিক্ষার্থীদের প্রোফাইল ও অর্জন।
+                  à¦à¦¸à¦à¦¸à¦¸à¦¿, à¦¦à¦¾à¦–à¦¿à¦², à¦¬à§ƒà¦¤à§à¦¤à¦¿ à¦“ à¦ªà¦¾à¦¬à¦²à¦¿à¦• à¦ªà¦°à§€à¦•à§à¦·à¦¾à§Ÿ à¦¶à§€à¦°à§à¦· à¦«à¦²à¦¾à¦«à¦² à¦…à¦°à§à¦œà¦¨à¦•à¦¾à¦°à§€ à¦•à§ƒà¦¤à§€ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦¦à§‡à¦° à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦“ à¦…à¦°à§à¦œà¦¨à¥¤
                 </p>
               </div>
 
@@ -4086,7 +4086,7 @@ const sanitizeForFirestore = (obj) => {
                   onClick={() => setCmsData(prev => ({ ...prev, achievers: DEFAULT_ACHIEVERS }))}
                   style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '8px 14px', fontSize: '12.5px', color: '#475569', cursor: 'pointer', fontWeight: 600 }}
                 >
-                  🔄 ডিফল্ট তালিকা লোড করুন
+                  ðŸ”„ à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ à¦²à§‹à¦¡ à¦•à¦°à§à¦¨
                 </button>
                 <button
                   type="button"
@@ -4095,9 +4095,9 @@ const sanitizeForFirestore = (obj) => {
                       id: `ach_${Date.now()}`,
                       name: '',
                       nameEn: '',
-                      exam: 'এসএসসি পরীক্ষা (SSC)',
-                      year: '২০২৬',
-                      gpa: '৫.০০ (Golden A+)',
+                      exam: 'à¦à¦¸à¦à¦¸à¦¸à¦¿ à¦ªà¦°à§€à¦•à§à¦·à¦¾ (SSC)',
+                      year: 'à§¨à§¦à§¨à§¬',
+                      gpa: 'à§«.à§¦à§¦ (Golden A+)',
                       roll: '',
                       image: '',
                       quote: ''
@@ -4110,7 +4110,7 @@ const sanitizeForFirestore = (obj) => {
                   className={styles.addBtn}
                   style={{ margin: 0 }}
                 >
-                  <MdAdd /> নতুন কৃতি শিক্ষার্থী যোগ করুন
+                  <MdAdd /> à¦¨à¦¤à§à¦¨ à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                 </button>
               </div>
             </div>
@@ -4118,13 +4118,13 @@ const sanitizeForFirestore = (obj) => {
             {/* Section Title Input */}
             <div className={styles.subCard} style={{ marginBottom: '20px' }}>
               <div className={styles.formGroup}>
-                <label className={styles.label}>সেকশনের মূল শিরোনাম (Title)</label>
+                <label className={styles.label}>à¦¸à§‡à¦•à¦¶à¦¨à§‡à¦° à¦®à§‚à¦² à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Title)</label>
                 <input
                   type="text"
                   className={styles.input}
                   value={cmsData.achieversTitle || ''}
                   onChange={e => setCmsData({ ...cmsData, achieversTitle: e.target.value })}
-                  placeholder="যেমন: 🏆 কৃতি শিক্ষার্থী ও মেধা তালিকা (Hall of Fame)"
+                  placeholder="à¦¯à§‡à¦®à¦¨: ðŸ† à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦“ à¦®à§‡à¦§à¦¾ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ (Hall of Fame)"
                 />
               </div>
             </div>
@@ -4136,11 +4136,11 @@ const sanitizeForFirestore = (obj) => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: '1px solid #fef08a', paddingBottom: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <span style={{ background: '#fef9c3', color: '#854d0e', fontWeight: 800, padding: '3px 10px', borderRadius: '20px', fontSize: '12px', border: '1px solid #fde047' }}>
-                        #{idx + 1} {ach.name || 'শিক্ষার্থী'}
+                        #{idx + 1} {ach.name || 'à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€'}
                       </span>
                       {ach.gpa && (
                         <span style={{ fontSize: '12px', fontWeight: 700, color: '#006a4e' }}>
-                          🏆 {ach.gpa}
+                          ðŸ† {ach.gpa}
                         </span>
                       )}
                     </div>
@@ -4148,7 +4148,7 @@ const sanitizeForFirestore = (obj) => {
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm(`আপনি কি "${ach.name || 'এই শিক্ষার্থী'}"-কে তালিকা থেকে মুছে ফেলতে চান?`)) {
+                        if (confirm(`à¦†à¦ªà¦¨à¦¿ à¦•à¦¿ "${ach.name || 'à¦à¦‡ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€'}"-à¦•à§‡ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ à¦¥à§‡à¦•à§‡ à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¤à§‡ à¦šà¦¾à¦¨?`)) {
                           const next = [...(cmsData.achievers || DEFAULT_ACHIEVERS)];
                           next.splice(idx, 1);
                           setCmsData({ ...cmsData, achievers: next });
@@ -4156,7 +4156,7 @@ const sanitizeForFirestore = (obj) => {
                       }}
                       style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '6px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                     >
-                      <MdDelete /> ডিলিট করুন
+                      <MdDelete /> à¦¡à¦¿à¦²à¦¿à¦Ÿ à¦•à¦°à§à¦¨
                     </button>
                   </div>
 
@@ -4168,12 +4168,12 @@ const sanitizeForFirestore = (obj) => {
                           <img src={ach.image} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
                           <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '30px', color: '#ca8a04' }}>
-                            🎓
+                            ðŸŽ“
                           </div>
                         )}
                       </div>
                       <label style={{ display: 'inline-block', background: '#006a4e', color: '#ffffff', padding: '4px 10px', borderRadius: '4px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
-                        {uploadingField === `achieverImg_${idx}` ? 'আপলোড...' : 'ছবি পরিবর্তন'}
+                        {uploadingField === `achieverImg_${idx}` ? 'à¦†à¦ªà¦²à§‹à¦¡...' : 'à¦›à¦¬à¦¿ à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨'}
                         <input
                           type="file"
                           accept="image/*"
@@ -4186,7 +4186,7 @@ const sanitizeForFirestore = (obj) => {
                     {/* Inputs Grid */}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                       <div>
-                        <label className={styles.label}>শিক্ষার্থীর নাম (বাংলা) *</label>
+                        <label className={styles.label}>à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦° à¦¨à¦¾à¦® (à¦¬à¦¾à¦‚à¦²à¦¾) *</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4196,13 +4196,13 @@ const sanitizeForFirestore = (obj) => {
                             next[idx] = { ...next[idx], name: e.target.value };
                             setCmsData({ ...cmsData, achievers: next });
                           }}
-                          placeholder="যেমন: তানভীর আহমেদ"
+                          placeholder="à¦¯à§‡à¦®à¦¨: à¦¤à¦¾à¦¨à¦­à§€à¦° à¦†à¦¹à¦®à§‡à¦¦"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className={styles.label}>পরীক্ষা বা অর্জনের নাম *</label>
+                        <label className={styles.label}>à¦ªà¦°à§€à¦•à§à¦·à¦¾ à¦¬à¦¾ à¦…à¦°à§à¦œà¦¨à§‡à¦° à¦¨à¦¾à¦® *</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4212,13 +4212,13 @@ const sanitizeForFirestore = (obj) => {
                             next[idx] = { ...next[idx], exam: e.target.value };
                             setCmsData({ ...cmsData, achievers: next });
                           }}
-                          placeholder="যেমন: এসএসসি পরীক্ষা / ট্যালেন্টপুল বৃত্তি"
+                          placeholder="à¦¯à§‡à¦®à¦¨: à¦à¦¸à¦à¦¸à¦¸à¦¿ à¦ªà¦°à§€à¦•à§à¦·à¦¾ / à¦Ÿà§à¦¯à¦¾à¦²à§‡à¦¨à§à¦Ÿà¦ªà§à¦² à¦¬à§ƒà¦¤à§à¦¤à¦¿"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className={styles.label}>জিপিএ বা স্বীকৃতি *</label>
+                        <label className={styles.label}>à¦œà¦¿à¦ªà¦¿à¦ à¦¬à¦¾ à¦¸à§à¦¬à§€à¦•à§ƒà¦¤à¦¿ *</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4228,13 +4228,13 @@ const sanitizeForFirestore = (obj) => {
                             next[idx] = { ...next[idx], gpa: e.target.value };
                             setCmsData({ ...cmsData, achievers: next });
                           }}
-                          placeholder="যেমন: ৫.০০ (Golden A+)"
+                          placeholder="à¦¯à§‡à¦®à¦¨: à§«.à§¦à§¦ (Golden A+)"
                           required
                         />
                       </div>
 
                       <div>
-                        <label className={styles.label}>শিক্ষাবর্ষ</label>
+                        <label className={styles.label}>à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4244,12 +4244,12 @@ const sanitizeForFirestore = (obj) => {
                             next[idx] = { ...next[idx], year: e.target.value };
                             setCmsData({ ...cmsData, achievers: next });
                           }}
-                          placeholder="যেমন: ২০২৫"
+                          placeholder="à¦¯à§‡à¦®à¦¨: à§¨à§¦à§¨à§«"
                         />
                       </div>
 
                       <div>
-                        <label className={styles.label}>রোল বা রেজি নম্বর (ঐচ্ছিক)</label>
+                        <label className={styles.label}>à¦°à§‹à¦² à¦¬à¦¾ à¦°à§‡à¦œà¦¿ à¦¨à¦®à§à¦¬à¦° (à¦à¦šà§à¦›à¦¿à¦•)</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4259,12 +4259,12 @@ const sanitizeForFirestore = (obj) => {
                             next[idx] = { ...next[idx], roll: e.target.value };
                             setCmsData({ ...cmsData, achievers: next });
                           }}
-                          placeholder="যেমন: ১০২১৪৫"
+                          placeholder="à¦¯à§‡à¦®à¦¨: à§§à§¦à§¨à§§à§ªà§«"
                         />
                       </div>
 
                       <div>
-                        <label className={styles.label}>ছবির সরাসরি URL</label>
+                        <label className={styles.label}>à¦›à¦¬à¦¿à¦° à¦¸à¦°à¦¾à¦¸à¦°à¦¿ URL</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4279,7 +4279,7 @@ const sanitizeForFirestore = (obj) => {
                       </div>
 
                       <div style={{ gridColumn: '1 / -1' }}>
-                        <label className={styles.label}>অনুপ্রেরণাদায়ক উক্তি / শিক্ষার্থীর অনুভূতি</label>
+                        <label className={styles.label}>à¦…à¦¨à§à¦ªà§à¦°à§‡à¦°à¦£à¦¾à¦¦à¦¾à§Ÿà¦• à¦‰à¦•à§à¦¤à¦¿ / à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦° à¦…à¦¨à§à¦­à§‚à¦¤à¦¿</label>
                         <input
                           type="text"
                           className={styles.input}
@@ -4289,7 +4289,7 @@ const sanitizeForFirestore = (obj) => {
                             next[idx] = { ...next[idx], quote: e.target.value };
                             setCmsData({ ...cmsData, achievers: next });
                           }}
-                          placeholder="যেমন: শিক্ষকদের আন্তরিক দিকনির্দেশনা ও কঠোর পরিশ্রমই আমার সেরা ভিত্তি..."
+                          placeholder="à¦¯à§‡à¦®à¦¨: à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦†à¦¨à§à¦¤à¦°à¦¿à¦• à¦¦à¦¿à¦•à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾ à¦“ à¦•à¦ à§‹à¦° à¦ªà¦°à¦¿à¦¶à§à¦°à¦®à¦‡ à¦†à¦®à¦¾à¦° à¦¸à§‡à¦°à¦¾ à¦­à¦¿à¦¤à§à¦¤à¦¿..."
                         />
                       </div>
                     </div>
@@ -4311,22 +4311,22 @@ const sanitizeForFirestore = (obj) => {
                   opacity: saving ? 0.7 : 1
                 }}
               >
-                <MdSave size={18} /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'কৃতি শিক্ষার্থী তালিকা সংরক্ষণ করুন'}
+                <MdSave size={18} /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦•à§ƒà¦¤à¦¿ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
               </button>
             </div>
           </div>
         )}
 
-        {/* ── TAB: DOWNLOADS (ডাউনলোড ও সিলেবাস সেন্টার) ── */}
+        {/* â”€â”€ TAB: DOWNLOADS (à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦°) â”€â”€ */}
         {activeTab === 'downloads' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h2 className={styles.sectionHeading} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <MdFileDownload style={{ color: '#006a4e', fontSize: '26px' }} /> একাডেমিক ডাউনলোড ও সিলেবাস সেন্টার
+                  <MdFileDownload style={{ color: '#006a4e', fontSize: '26px' }} /> à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦°
                 </h2>
                 <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
-                  ক্লাস রুটিন, সিলেবাস, ছুটির তালিকা, প্রসপেক্টাস ও প্রয়োজনীয় ফরমের ওয়ান-ক্লিক পিডিএফ ডাউনলোড লিংক।
+                  à¦•à§à¦²à¦¾à¦¸ à¦°à§à¦Ÿà¦¿à¦¨, à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸, à¦›à§à¦Ÿà¦¿à¦° à¦¤à¦¾à¦²à¦¿à¦•à¦¾, à¦ªà§à¦°à¦¸à¦ªà§‡à¦•à§à¦Ÿà¦¾à¦¸ à¦“ à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦«à¦°à¦®à§‡à¦° à¦“à§Ÿà¦¾à¦¨-à¦•à§à¦²à¦¿à¦• à¦ªà¦¿à¦¡à¦¿à¦à¦« à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦²à¦¿à¦‚à¦•à¥¤
                 </p>
               </div>
 
@@ -4336,7 +4336,7 @@ const sanitizeForFirestore = (obj) => {
                   onClick={() => setCmsData(prev => ({ ...prev, academicDownloads: DEFAULT_DOWNLOADS }))}
                   style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '8px 14px', fontSize: '12.5px', color: '#475569', cursor: 'pointer', fontWeight: 600 }}
                 >
-                  🔄 ডিফল্ট তালিকা লোড করুন
+                  ðŸ”„ à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦¤à¦¾à¦²à¦¿à¦•à¦¾ à¦²à§‹à¦¡ à¦•à¦°à§à¦¨
                 </button>
                 <button
                   type="button"
@@ -4347,7 +4347,7 @@ const sanitizeForFirestore = (obj) => {
                       category: 'Syllabus',
                       fileUrl: '',
                       date: new Date().toISOString().split('T')[0],
-                      fileSize: '১.০ MB'
+                      fileSize: 'à§§.à§¦ MB'
                     };
                     setCmsData(prev => ({
                       ...prev,
@@ -4357,7 +4357,7 @@ const sanitizeForFirestore = (obj) => {
                   className={styles.addBtn}
                   style={{ margin: 0 }}
                 >
-                  <MdAdd /> নতুন ডাউনলোড ফাইল যোগ করুন
+                  <MdAdd /> à¦¨à¦¤à§à¦¨ à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦«à¦¾à¦‡à¦² à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                 </button>
               </div>
             </div>
@@ -4365,13 +4365,13 @@ const sanitizeForFirestore = (obj) => {
             {/* Section Title Input */}
             <div className={styles.subCard} style={{ marginBottom: '20px' }}>
               <div className={styles.formGroup}>
-                <label className={styles.label}>সেকশনের মূল শিরোনাম (Title)</label>
+                <label className={styles.label}>à¦¸à§‡à¦•à¦¶à¦¨à§‡à¦° à¦®à§‚à¦² à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Title)</label>
                 <input
                   type="text"
                   className={styles.input}
                   value={cmsData.downloadsTitle || ''}
                   onChange={e => setCmsData({ ...cmsData, downloadsTitle: e.target.value })}
-                  placeholder="যেমন: 📥 একাডেমিক ডাউনলোড ও সিলেবাস সেন্টার"
+                  placeholder="à¦¯à§‡à¦®à¦¨: ðŸ“¥ à¦à¦•à¦¾à¦¡à§‡à¦®à¦¿à¦• à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦°"
                 />
               </div>
             </div>
@@ -4382,13 +4382,13 @@ const sanitizeForFirestore = (obj) => {
                 <div key={dl.id || idx} style={{ background: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '10px', padding: '16px', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px dashed #e2e8f0', paddingBottom: '8px' }}>
                     <span style={{ background: '#e0f2fe', color: '#0369a1', fontWeight: 800, padding: '3px 10px', borderRadius: '16px', fontSize: '12px' }}>
-                      #{idx + 1} • {dl.category || 'Syllabus'}
+                      #{idx + 1} â€¢ {dl.category || 'Syllabus'}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => {
-                        if (confirm(`আপনি কি "${dl.title || 'এই ফাইল'}"-টি মুছে ফেলতে চান?`)) {
+                        if (confirm(`à¦†à¦ªà¦¨à¦¿ à¦•à¦¿ "${dl.title || 'à¦à¦‡ à¦«à¦¾à¦‡à¦²'}"-à¦Ÿà¦¿ à¦®à§à¦›à§‡ à¦«à§‡à¦²à¦¤à§‡ à¦šà¦¾à¦¨?`)) {
                           const next = [...(cmsData.academicDownloads || DEFAULT_DOWNLOADS)];
                           next.splice(idx, 1);
                           setCmsData({ ...cmsData, academicDownloads: next });
@@ -4396,13 +4396,13 @@ const sanitizeForFirestore = (obj) => {
                       }}
                       style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '5px 12px', borderRadius: '6px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
                     >
-                      <MdDelete /> ডিলিট করুন
+                      <MdDelete /> à¦¡à¦¿à¦²à¦¿à¦Ÿ à¦•à¦°à§à¦¨
                     </button>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                     <div style={{ gridColumn: 'span 2' }}>
-                      <label className={styles.label}>ফাইলের নাম বা শিরোনাম *</label>
+                      <label className={styles.label}>à¦«à¦¾à¦‡à¦²à§‡à¦° à¦¨à¦¾à¦® à¦¬à¦¾ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® *</label>
                       <input
                         type="text"
                         className={styles.input}
@@ -4412,13 +4412,13 @@ const sanitizeForFirestore = (obj) => {
                           next[idx] = { ...next[idx], title: e.target.value };
                           setCmsData({ ...cmsData, academicDownloads: next });
                         }}
-                        placeholder="যেমন: বার্ষিক পরীক্ষার সিলেবাস ও মানবন্টন (২০২৬)"
+                        placeholder="à¦¯à§‡à¦®à¦¨: à¦¬à¦¾à¦°à§à¦·à¦¿à¦• à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ à¦“ à¦®à¦¾à¦¨à¦¬à¦¨à§à¦Ÿà¦¨ (à§¨à§¦à§¨à§¬)"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className={styles.label}>ক্যাটাগরি</label>
+                      <label className={styles.label}>à¦•à§à¦¯à¦¾à¦Ÿà¦¾à¦—à¦°à¦¿</label>
                       <select
                         className={styles.select}
                         value={dl.category || 'Syllabus'}
@@ -4428,16 +4428,16 @@ const sanitizeForFirestore = (obj) => {
                           setCmsData({ ...cmsData, academicDownloads: next });
                         }}
                       >
-                        <option value="Syllabus">সিলেবাস (Syllabus)</option>
-                        <option value="Routine">ক্লাস রুটিন (Routine)</option>
-                        <option value="Calendar">ছুটির ক্যালেন্ডার (Calendar)</option>
-                        <option value="Prospectus">প্রসপেক্টাস (Prospectus)</option>
-                        <option value="Form">ফরম ও প্রত্যয়ন (Form)</option>
+                        <option value="Syllabus">à¦¸à¦¿à¦²à§‡à¦¬à¦¾à¦¸ (Syllabus)</option>
+                        <option value="Routine">à¦•à§à¦²à¦¾à¦¸ à¦°à§à¦Ÿà¦¿à¦¨ (Routine)</option>
+                        <option value="Calendar">à¦›à§à¦Ÿà¦¿à¦° à¦•à§à¦¯à¦¾à¦²à§‡à¦¨à§à¦¡à¦¾à¦° (Calendar)</option>
+                        <option value="Prospectus">à¦ªà§à¦°à¦¸à¦ªà§‡à¦•à§à¦Ÿà¦¾à¦¸ (Prospectus)</option>
+                        <option value="Form">à¦«à¦°à¦® à¦“ à¦ªà§à¦°à¦¤à§à¦¯à§Ÿà¦¨ (Form)</option>
                       </select>
                     </div>
 
                     <div>
-                      <label className={styles.label}>ফাইলের সাইজ</label>
+                      <label className={styles.label}>à¦«à¦¾à¦‡à¦²à§‡à¦° à¦¸à¦¾à¦‡à¦œ</label>
                       <input
                         type="text"
                         className={styles.input}
@@ -4447,12 +4447,12 @@ const sanitizeForFirestore = (obj) => {
                           next[idx] = { ...next[idx], fileSize: e.target.value };
                           setCmsData({ ...cmsData, academicDownloads: next });
                         }}
-                        placeholder="যেমন: ১.৮ MB বা ৮৫০ KB"
+                        placeholder="à¦¯à§‡à¦®à¦¨: à§§.à§® MB à¦¬à¦¾ à§®à§«à§¦ KB"
                       />
                     </div>
 
                     <div>
-                      <label className={styles.label}>প্রকাশের তারিখ</label>
+                      <label className={styles.label}>à¦ªà§à¦°à¦•à¦¾à¦¶à§‡à¦° à¦¤à¦¾à¦°à¦¿à¦–</label>
                       <input
                         type="text"
                         className={styles.input}
@@ -4462,12 +4462,12 @@ const sanitizeForFirestore = (obj) => {
                           next[idx] = { ...next[idx], date: e.target.value };
                           setCmsData({ ...cmsData, academicDownloads: next });
                         }}
-                        placeholder="যেমন: ২০২৬-০১-১৫"
+                        placeholder="à¦¯à§‡à¦®à¦¨: à§¨à§¦à§¨à§¬-à§¦à§§-à§§à§«"
                       />
                     </div>
 
                     <div style={{ gridColumn: 'span 2' }}>
-                      <label className={styles.label}>ডাউনলোড লিংক (PDF / Google Drive / Cloudinary URL)</label>
+                      <label className={styles.label}>à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦²à¦¿à¦‚à¦• (PDF / Google Drive / Cloudinary URL)</label>
                       <input
                         type="text"
                         className={styles.input}
@@ -4477,7 +4477,7 @@ const sanitizeForFirestore = (obj) => {
                           next[idx] = { ...next[idx], fileUrl: e.target.value };
                           setCmsData({ ...cmsData, academicDownloads: next });
                         }}
-                        placeholder="https://drive.google.com/... বা https://..."
+                        placeholder="https://drive.google.com/... à¦¬à¦¾ https://..."
                       />
                     </div>
                   </div>
@@ -4498,29 +4498,29 @@ const sanitizeForFirestore = (obj) => {
                   opacity: saving ? 0.7 : 1
                 }}
               >
-                <MdSave size={18} /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'ডাউনলোড সেন্টার ফাইল সংরক্ষণ করুন'}
+                <MdSave size={18} /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦¸à§‡à¦¨à§à¦Ÿà¦¾à¦° à¦«à¦¾à¦‡à¦² à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
               </button>
             </div>
           </div>
         )}
 
-        {/* ── TAB 6: FOOTER SETTINGS ── */}
+        {/* â”€â”€ TAB 6: FOOTER SETTINGS â”€â”€ */}
         {activeTab === 'footer' && (
           <div>
-            <h2 className={styles.sectionHeading}>ফুটার সেটিং ও লিংক কনফিগারেশন</h2>
+            <h2 className={styles.sectionHeading}>à¦«à§à¦Ÿà¦¾à¦° à¦¸à§‡à¦Ÿà¦¿à¦‚ à¦“ à¦²à¦¿à¦‚à¦• à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦°à§‡à¦¶à¦¨</h2>
 
             {/* SubCard 1: Footer Colors */}
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdPalette /> ফুটার কালার সেটিংস</h3>
-                  <p className={styles.subCardDesc}>ফুটারের ব্যাকগ্রাউন্ড কালার, টেক্সট কালার এবং কলাম শিরোনামের কালার পরিবর্তন করুন।</p>
+                  <h3 className={styles.subCardTitle}><MdPalette /> à¦«à§à¦Ÿà¦¾à¦° à¦•à¦¾à¦²à¦¾à¦° à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸</h3>
+                  <p className={styles.subCardDesc}>à¦«à§à¦Ÿà¦¾à¦°à§‡à¦° à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦•à¦¾à¦²à¦¾à¦°, à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦•à¦¾à¦²à¦¾à¦° à¦à¦¬à¦‚ à¦•à¦²à¦¾à¦® à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®à§‡à¦° à¦•à¦¾à¦²à¦¾à¦° à¦ªà¦°à¦¿à¦¬à¦°à§à¦¤à¦¨ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div className={styles.colorGrid}>
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>ফুটার ব্যাকগ্রাউন্ড কালার</label>
+                  <label className={styles.label}>à¦«à§à¦Ÿà¦¾à¦° à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -4545,7 +4545,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>ফুটার টেক্সট কালার</label>
+                  <label className={styles.label}>à¦«à§à¦Ÿà¦¾à¦° à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -4570,7 +4570,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.colorItem}>
-                  <label className={styles.label}>ফুটার শিরোনাম কালার</label>
+                  <label className={styles.label}>à¦«à§à¦Ÿà¦¾à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® à¦•à¦¾à¦²à¦¾à¦°</label>
                   <div className={styles.colorInputRow}>
                     <input 
                       type="color" 
@@ -4600,15 +4600,15 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdSchool /> ফুটার পরিচিতি বক্তব্য (Footer Bio)</h3>
-                  <p className={styles.subCardDesc}>ফুটারের প্রথম কলামে লোগোর নিচে প্রদর্শিত সংক্ষিপ্ত পরিচিতি বার্তা।</p>
+                  <h3 className={styles.subCardTitle}><MdSchool /> à¦«à§à¦Ÿà¦¾à¦° à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦¬à¦•à§à¦¤à¦¬à§à¦¯ (Footer Bio)</h3>
+                  <p className={styles.subCardDesc}>à¦«à§à¦Ÿà¦¾à¦°à§‡à¦° à¦ªà§à¦°à¦¥à¦® à¦•à¦²à¦¾à¦®à§‡ à¦²à§‹à¦—à§‹à¦° à¦¨à¦¿à¦šà§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿ à¦¬à¦¾à¦°à§à¦¤à¦¾à¥¤</p>
                 </div>
               </div>
               <div className={styles.formGroup}>
                 <textarea 
                   rows="3" 
                   className={styles.textarea}
-                  placeholder="বিদ্যালয় সম্পর্কিত সংক্ষিপ্ত বিবরণ..."
+                  placeholder="à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦¸à¦®à§à¦ªà¦°à§à¦•à¦¿à¦¤ à¦¸à¦‚à¦•à§à¦·à¦¿à¦ªà§à¦¤ à¦¬à¦¿à¦¬à¦°à¦£..."
                   value={cmsData.footer.aboutText}
                   onChange={e => setCmsData({ ...cmsData, footer: { ...cmsData.footer, aboutText: e.target.value } })}
                 />
@@ -4619,8 +4619,8 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdLink /> ফুটার মেনু / দ্রুত লিংকসমূহ (Quick Links - Column 3)</h3>
-                  <p className={styles.subCardDesc}>ফুটারের তৃতীয় কলামে প্রদর্শিত দ্রুত লিংকসমূহ (#about, #notices, #admission, /students ইত্যাদি)।</p>
+                  <h3 className={styles.subCardTitle}><MdLink /> à¦«à§à¦Ÿà¦¾à¦° à¦®à§‡à¦¨à§ / à¦¦à§à¦°à§à¦¤ à¦²à¦¿à¦‚à¦•à¦¸à¦®à§‚à¦¹ (Quick Links - Column 3)</h3>
+                  <p className={styles.subCardDesc}>à¦«à§à¦Ÿà¦¾à¦°à§‡à¦° à¦¤à§ƒà¦¤à§€à§Ÿ à¦•à¦²à¦¾à¦®à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¦à§à¦°à§à¦¤ à¦²à¦¿à¦‚à¦•à¦¸à¦®à§‚à¦¹ (#about, #notices, #admission, /students à¦‡à¦¤à§à¦¯à¦¾à¦¦à¦¿)à¥¤</p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button 
@@ -4634,13 +4634,13 @@ const sanitizeForFirestore = (obj) => {
                           ...cmsData.footer,
                           quickLinks: [
                             ...(cmsData.footer.quickLinks || []),
-                            { title: 'নতুন লিংক', url: '#home' }
+                            { title: 'à¦¨à¦¤à§à¦¨ à¦²à¦¿à¦‚à¦•', url: '#home' }
                           ]
                         }
                       });
                     }}
                   >
-                    <MdAdd /> লিংক যোগ করুন
+                    <MdAdd /> à¦²à¦¿à¦‚à¦• à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                   </button>
                   <button 
                     type="button" 
@@ -4654,10 +4654,10 @@ const sanitizeForFirestore = (obj) => {
                           quickLinks: DEFAULT_QUICK_LINKS
                         }
                       });
-                      toast.success('ডিফল্ট দ্রুত লিংক সেট করা হয়েছে!');
+                      toast.success('à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦¦à§à¦°à§à¦¤ à¦²à¦¿à¦‚à¦• à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                     }}
                   >
-                    ডিফল্ট দ্রুত লিংক রিসেট
+                    à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦¦à§à¦°à§à¦¤ à¦²à¦¿à¦‚à¦• à¦°à¦¿à¦¸à§‡à¦Ÿ
                   </button>
                 </div>
               </div>
@@ -4667,7 +4667,7 @@ const sanitizeForFirestore = (obj) => {
                   <div key={qIdx} className={styles.menuItemRow}>
                     <input 
                       type="text" 
-                      placeholder="লিংকের নাম" 
+                      placeholder="à¦²à¦¿à¦‚à¦•à§‡à¦° à¦¨à¦¾à¦®" 
                       className={styles.input}
                       value={qLink.title}
                       onChange={e => {
@@ -4681,7 +4681,7 @@ const sanitizeForFirestore = (obj) => {
                     />
                     <input 
                       type="text" 
-                      placeholder="URL বা সেকশন (যেমন: #admission, /students)" 
+                      placeholder="URL à¦¬à¦¾ à¦¸à§‡à¦•à¦¶à¦¨ (à¦¯à§‡à¦®à¦¨: #admission, /students)" 
                       className={styles.input}
                       value={qLink.url}
                       onChange={e => {
@@ -4717,8 +4717,8 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdLink /> প্রয়োজনীয় লিংকসমূহ (Useful Links - Column 2)</h3>
-                  <p className={styles.subCardDesc}>ফুটারের দ্বিতীয় কলামে প্রয়োজনীয় সরকারি ও শিক্ষাবোর্ড সম্পর্কিত বহিঃসংযোগ লিংকসমূহ।</p>
+                  <h3 className={styles.subCardTitle}><MdLink /> à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦²à¦¿à¦‚à¦•à¦¸à¦®à§‚à¦¹ (Useful Links - Column 2)</h3>
+                  <p className={styles.subCardDesc}>à¦«à§à¦Ÿà¦¾à¦°à§‡à¦° à¦¦à§à¦¬à¦¿à¦¤à§€à§Ÿ à¦•à¦²à¦¾à¦®à§‡ à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦¸à¦°à¦•à¦¾à¦°à¦¿ à¦“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à§‹à¦°à§à¦¡ à¦¸à¦®à§à¦ªà¦°à§à¦•à¦¿à¦¤ à¦¬à¦¹à¦¿à¦ƒà¦¸à¦‚à¦¯à§‹à¦— à¦²à¦¿à¦‚à¦•à¦¸à¦®à§‚à¦¹à¥¤</p>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button 
@@ -4732,13 +4732,13 @@ const sanitizeForFirestore = (obj) => {
                           ...cmsData.footer,
                           usefulLinks: [
                             ...(cmsData.footer.usefulLinks || []),
-                            { title: 'নতুন দরকারি লিংক', url: 'https://' }
+                            { title: 'à¦¨à¦¤à§à¦¨ à¦¦à¦°à¦•à¦¾à¦°à¦¿ à¦²à¦¿à¦‚à¦•', url: 'https://' }
                           ]
                         }
                       });
                     }}
                   >
-                    <MdAdd /> লিংক যোগ করুন
+                    <MdAdd /> à¦²à¦¿à¦‚à¦• à¦¯à§‹à¦— à¦•à¦°à§à¦¨
                   </button>
                   <button 
                     type="button" 
@@ -4752,10 +4752,10 @@ const sanitizeForFirestore = (obj) => {
                           usefulLinks: DEFAULT_USEFUL_LINKS
                         }
                       });
-                      toast.success('ডিফল্ট প্রয়োজনীয় লিংক সেট করা হয়েছে!');
+                      toast.success('à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦²à¦¿à¦‚à¦• à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾ à¦¹à§Ÿà§‡à¦›à§‡!');
                     }}
                   >
-                    ডিফল্ট প্রয়োজনীয় লিংক রিসেট
+                    à¦¡à¦¿à¦«à¦²à§à¦Ÿ à¦ªà§à¦°à§Ÿà§‹à¦œà¦¨à§€à§Ÿ à¦²à¦¿à¦‚à¦• à¦°à¦¿à¦¸à§‡à¦Ÿ
                   </button>
                 </div>
               </div>
@@ -4765,7 +4765,7 @@ const sanitizeForFirestore = (obj) => {
                   <div key={uIdx} className={styles.menuItemRow}>
                     <input 
                       type="text" 
-                      placeholder="লিংকের নাম" 
+                      placeholder="à¦²à¦¿à¦‚à¦•à§‡à¦° à¦¨à¦¾à¦®" 
                       className={styles.input}
                       value={uLink.title}
                       onChange={e => {
@@ -4815,14 +4815,14 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdLanguage /> সোশ্যাল মিডিয়া ও কপিরাইট সেটিংস</h3>
-                  <p className={styles.subCardDesc}>ফেসবুক, ইউটিউব, টুইটার লিংক ও ফুটার কপিরাইট টেক্সট নির্ধারণ করুন।</p>
+                  <h3 className={styles.subCardTitle}><MdLanguage /> à¦¸à§‹à¦¶à§à¦¯à¦¾à¦² à¦®à¦¿à¦¡à¦¿à§Ÿà¦¾ à¦“ à¦•à¦ªà¦¿à¦°à¦¾à¦‡à¦Ÿ à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸</h3>
+                  <p className={styles.subCardDesc}>à¦«à§‡à¦¸à¦¬à§à¦•, à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬, à¦Ÿà§à¦‡à¦Ÿà¦¾à¦° à¦²à¦¿à¦‚à¦• à¦“ à¦«à§à¦Ÿà¦¾à¦° à¦•à¦ªà¦¿à¦°à¦¾à¦‡à¦Ÿ à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦¨à¦¿à¦°à§à¦§à¦¾à¦°à¦£ à¦•à¦°à§à¦¨à¥¤</p>
                 </div>
               </div>
 
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>ফেসবুক পেজ লিংক (Facebook URL)</label>
+                  <label className={styles.label}>à¦«à§‡à¦¸à¦¬à§à¦• à¦ªà§‡à¦œ à¦²à¦¿à¦‚à¦• (Facebook URL)</label>
                   <input 
                     type="url" 
                     placeholder="https://facebook.com/your-school"
@@ -4839,7 +4839,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>ইউটিউব চ্যানেল লিংক (YouTube URL)</label>
+                  <label className={styles.label}>à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦šà§à¦¯à¦¾à¦¨à§‡à¦² à¦²à¦¿à¦‚à¦• (YouTube URL)</label>
                   <input 
                     type="url" 
                     placeholder="https://youtube.com/@your-school"
@@ -4856,7 +4856,7 @@ const sanitizeForFirestore = (obj) => {
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>টুইটার লিংক (Twitter / X URL)</label>
+                  <label className={styles.label}>à¦Ÿà§à¦‡à¦Ÿà¦¾à¦° à¦²à¦¿à¦‚à¦• (Twitter / X URL)</label>
                   <input 
                     type="url" 
                     placeholder="https://twitter.com/your-school"
@@ -4874,11 +4874,11 @@ const sanitizeForFirestore = (obj) => {
 
                 <div className={styles.formGroup}>
                   <label className={styles.label} style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#16a34a', fontWeight: 600 }}>
-                    <FaWhatsapp style={{ fontSize: '18px' }} /> ফুটার WhatsApp নম্বর
+                    <FaWhatsapp style={{ fontSize: '18px' }} /> à¦«à§à¦Ÿà¦¾à¦° WhatsApp à¦¨à¦®à§à¦¬à¦°
                   </label>
                   <input 
                     type="text" 
-                    placeholder="যেমন: 01700123456"
+                    placeholder="à¦¯à§‡à¦®à¦¨: 01700123456"
                     className={styles.input}
                     value={cmsData.footer?.social?.whatsapp || cmsData.whatsappNumber || ''}
                     onChange={e => {
@@ -4894,12 +4894,12 @@ const sanitizeForFirestore = (obj) => {
                     }}
                   />
                   <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '4px' }}>
-                    ফুটার সামাজিক যোগাযোগ আইকনে WhatsApp লিংক প্রদর্শিত হবে।
+                    à¦«à§à¦Ÿà¦¾à¦° à¦¸à¦¾à¦®à¦¾à¦œà¦¿à¦• à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦†à¦‡à¦•à¦¨à§‡ WhatsApp à¦²à¦¿à¦‚à¦• à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à¦¬à§‡à¥¤
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>কপিরাইট টেক্সট</label>
+                  <label className={styles.label}>à¦•à¦ªà¦¿à¦°à¦¾à¦‡à¦Ÿ à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ</label>
                   <input 
                     type="text" 
                     className={styles.input}
@@ -4910,17 +4910,17 @@ const sanitizeForFirestore = (obj) => {
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`} style={{ background: '#f0fdf4', padding: '16px', borderRadius: '8px', border: '1px solid #bbf7d0', marginTop: '12px' }}>
                   <label className={styles.label} style={{ color: '#16a34a', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px' }}>
-                    📱 অ্যান্ড্রয়েড মোবাইল অ্যাপ ইনস্টল লিংক (Android Mobile App)
+                    ðŸ“± à¦…à§à¦¯à¦¾à¦¨à§à¦¡à§à¦°à¦¯à¦¼à§‡à¦¡ à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦…à§à¦¯à¦¾à¦ª à¦‡à¦¨à¦¸à§à¦Ÿà¦² à¦²à¦¿à¦‚à¦• (Android Mobile App)
                   </label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="খালি রাখলে ব্রাউজারের অটো অ্যান্ড্রয়েড অ্যাপ ইনস্টল পপআপ কাজ করবে (ঐচ্ছিক Google Play বা APK লিংক)"
+                    placeholder="à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¬à§à¦°à¦¾à¦‰à¦œà¦¾à¦°à§‡à¦° à¦…à¦Ÿà§‹ à¦…à§à¦¯à¦¾à¦¨à§à¦¡à§à¦°à¦¯à¦¼à§‡à¦¡ à¦…à§à¦¯à¦¾à¦ª à¦‡à¦¨à¦¸à§à¦Ÿà¦² à¦ªà¦ªà¦†à¦ª à¦•à¦¾à¦œ à¦•à¦°à¦¬à§‡ (à¦à¦šà§à¦›à¦¿à¦• Google Play à¦¬à¦¾ APK à¦²à¦¿à¦‚à¦•)"
                     value={cmsData.androidAppUrl || ''}
                     onChange={e => setCmsData({ ...cmsData, androidAppUrl: e.target.value })}
                   />
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '6px', lineHeight: '1.5' }}>
-                    ওয়েবসাইটের ফুটারে "অ্যান্ড্রয়েড মোবাইল অ্যাপ ইনস্টল করুন" বাটন রয়েছে। সাধারণ অ্যান্ড্রয়েড মোবাইল ব্যবহারকারীরা এই বাটনে এক ক্লিক করলেই সরাসরি তাদের ফোনে অ্যাপটি ডাউনলোড ও ইনস্টল হয়ে যাবে। আপনি চাইলে কোনো নির্দিষ্ট গুগল প্লে-স্টোর বা APK লিংকও এখানে দিতে পারেন।
+                    à¦“à¦¯à¦¼à§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦«à§à¦Ÿà¦¾à¦°à§‡ "à¦…à§à¦¯à¦¾à¦¨à§à¦¡à§à¦°à¦¯à¦¼à§‡à¦¡ à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦…à§à¦¯à¦¾à¦ª à¦‡à¦¨à¦¸à§à¦Ÿà¦² à¦•à¦°à§à¦¨" à¦¬à¦¾à¦Ÿà¦¨ à¦°à§Ÿà§‡à¦›à§‡à¥¤ à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦…à§à¦¯à¦¾à¦¨à§à¦¡à§à¦°à¦¯à¦¼à§‡à¦¡ à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦°à¦•à¦¾à¦°à§€à¦°à¦¾ à¦à¦‡ à¦¬à¦¾à¦Ÿà¦¨à§‡ à¦à¦• à¦•à§à¦²à¦¿à¦• à¦•à¦°à¦²à§‡à¦‡ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦¤à¦¾à¦¦à§‡à¦° à¦«à§‹à¦¨à§‡ à¦…à§à¦¯à¦¾à¦ªà¦Ÿà¦¿ à¦¡à¦¾à¦‰à¦¨à¦²à§‹à¦¡ à¦“ à¦‡à¦¨à¦¸à§à¦Ÿà¦² à¦¹à§Ÿà§‡ à¦¯à¦¾à¦¬à§‡à¥¤ à¦†à¦ªà¦¨à¦¿ à¦šà¦¾à¦‡à¦²à§‡ à¦•à§‹à¦¨à§‹ à¦¨à¦¿à¦°à§à¦¦à¦¿à¦·à§à¦Ÿ à¦—à§à¦—à¦² à¦ªà§à¦²à§‡-à¦¸à§à¦Ÿà§‹à¦° à¦¬à¦¾ APK à¦²à¦¿à¦‚à¦•à¦“ à¦à¦–à¦¾à¦¨à§‡ à¦¦à¦¿à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤
                   </div>
                 </div>
               </div>
@@ -4928,18 +4928,18 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB 7: ONLINE ADMISSION MANAGEMENT ── */}
+        {/* â”€â”€ TAB 7: ONLINE ADMISSION MANAGEMENT â”€â”€ */}
         {activeTab === 'admission' && (
           <div>
-            <h2 className={styles.sectionHeading}>অনলাইন ভর্তি আবেদন ও শিক্ষার্থী তথ্য ব্যবস্থাপনা</h2>
+            <h2 className={styles.sectionHeading}>à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€ à¦¤à¦¥à§à¦¯ à¦¬à§à¦¯à¦¬à¦¸à§à¦¥à¦¾à¦ªà¦¨à¦¾</h2>
 
             {/* SubCard 1: Admission Status & Off-season Control */}
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdAssignmentTurnedIn /> ভর্তি ফরম চালু / বন্ধ ও দিক-নির্দেশনা</h3>
+                  <h3 className={styles.subCardTitle}><MdAssignmentTurnedIn /> à¦­à¦°à§à¦¤à¦¿ à¦«à¦°à¦® à¦šà¦¾à¦²à§ / à¦¬à¦¨à§à¦§ à¦“ à¦¦à¦¿à¦•-à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾</h3>
                   <p className={styles.subCardDesc}>
-                    ভর্তি মৌসুম শেষ হলে আবেদন ফর্ম বন্ধ রাখুন। বন্ধ থাকলে অভিভাবকগণ সুন্দর ইনফরমেশন কার্ড ও যোগাযোগের তথ্য দেখতে পাবেন।
+                    à¦­à¦°à§à¦¤à¦¿ à¦®à§Œà¦¸à§à¦® à¦¶à§‡à¦· à¦¹à¦²à§‡ à¦†à¦¬à§‡à¦¦à¦¨ à¦«à¦°à§à¦® à¦¬à¦¨à§à¦§ à¦°à¦¾à¦–à§à¦¨à¥¤ à¦¬à¦¨à§à¦§ à¦¥à¦¾à¦•à¦²à§‡ à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à¦—à¦£ à¦¸à§à¦¨à§à¦¦à¦° à¦‡à¦¨à¦«à¦°à¦®à§‡à¦¶à¦¨ à¦•à¦¾à¦°à§à¦¡ à¦“ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦—à§‡à¦° à¦¤à¦¥à§à¦¯ à¦¦à§‡à¦–à¦¤à§‡ à¦ªà¦¾à¦¬à§‡à¦¨à¥¤
                   </p>
                 </div>
               </div>
@@ -4948,9 +4948,9 @@ const sanitizeForFirestore = (obj) => {
               <div className={`${styles.statusBanner} ${cmsData.isAdmissionOpen !== false ? styles.statusActive : styles.statusDisabled}`}>
                 <div className={styles.statusPill}>
                   {cmsData.isAdmissionOpen !== false ? (
-                    <span style={{ color: '#15803d' }}>🟢 বর্তমানে অনলাইনে ভর্তি আবেদন ফরম সক্রিয় (চালু) আছে</span>
+                    <span style={{ color: '#15803d' }}>ðŸŸ¢ à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨à§‡ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦«à¦°à¦® à¦¸à¦•à§à¦°à¦¿à§Ÿ (à¦šà¦¾à¦²à§) à¦†à¦›à§‡</span>
                   ) : (
-                    <span style={{ color: '#b91c1c' }}>🔴 বর্তমানে অনলাইনে ভর্তি আবেদন ফরম সাময়িকভাবে বন্ধ (Disable) রয়েছে</span>
+                    <span style={{ color: '#b91c1c' }}>ðŸ”´ à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨à§‡ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦«à¦°à¦® à¦¸à¦¾à¦®à§Ÿà¦¿à¦•à¦­à¦¾à¦¬à§‡ à¦¬à¦¨à§à¦§ (Disable) à¦°à§Ÿà§‡à¦›à§‡</span>
                   )}
                 </div>
                 <div>
@@ -4960,7 +4960,7 @@ const sanitizeForFirestore = (obj) => {
                       onClick={() => setCmsData({ ...cmsData, isAdmissionOpen: false })} 
                       style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', padding: '8px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <MdClose /> ভর্তি আবেদন বন্ধ করুন
+                      <MdClose /> à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦¬à¦¨à§à¦§ à¦•à¦°à§à¦¨
                     </button>
                   ) : (
                     <button 
@@ -4968,7 +4968,7 @@ const sanitizeForFirestore = (obj) => {
                       onClick={() => setCmsData({ ...cmsData, isAdmissionOpen: true })} 
                       style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #bbf7d0', padding: '8px 16px', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                     >
-                      <MdCheck /> ভর্তি আবেদন পুনরায় চালু করুন
+                      <MdCheck /> à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦ªà§à¦¨à¦°à¦¾à§Ÿ à¦šà¦¾à¦²à§ à¦•à¦°à§à¦¨
                     </button>
                   )}
                 </div>
@@ -4976,33 +4976,33 @@ const sanitizeForFirestore = (obj) => {
 
               <div className={styles.formGrid}>
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>শিক্ষাবর্ষ (Session Tag)</label>
+                  <label className={styles.label}>à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦· (Session Tag)</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: ২০২৬ শিক্ষাবর্ষ"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à§¨à§¦à§¨à§¬ à¦¶à¦¿à¦•à§à¦·à¦¾à¦¬à¦°à§à¦·"
                     value={cmsData.admissionSession || ''}
                     onChange={e => setCmsData({ ...cmsData, admissionSession: e.target.value })}
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.label}>ভর্তি বন্ধ থাকার নোটিশ শিরোনাম</label>
+                  <label className={styles.label}>à¦­à¦°à§à¦¤à¦¿ à¦¬à¦¨à§à¦§ à¦¥à¦¾à¦•à¦¾à¦° à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®</label>
                   <input 
                     type="text" 
                     className={styles.input}
-                    placeholder="যেমন: বর্তমানে অনলাইন ভর্তি আবেদন কার্যক্রম স্থগিত রয়েছে"
+                    placeholder="à¦¯à§‡à¦®à¦¨: à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦¸à§à¦¥à¦—à¦¿à¦¤ à¦°à§Ÿà§‡à¦›à§‡"
                     value={cmsData.admissionClosedTitle || ''}
                     onChange={e => setCmsData({ ...cmsData, admissionClosedTitle: e.target.value })}
                   />
                 </div>
 
                 <div className={`${styles.formGroup} ${styles.fullWidth}`}>
-                  <label className={styles.label}>ভর্তি বন্ধ থাকার বিস্তারিত বার্তা ও নির্দেশনা</label>
+                  <label className={styles.label}>à¦­à¦°à§à¦¤à¦¿ à¦¬à¦¨à§à¦§ à¦¥à¦¾à¦•à¦¾à¦° à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¬à¦¾à¦°à§à¦¤à¦¾ à¦“ à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾</label>
                   <textarea 
                     rows="3" 
                     className={styles.textarea}
-                    placeholder="ভর্তি কার্যক্রম কখন শুরু হবে অথবা যোগাযোগের বিষয়ে নির্দেশনা..."
+                    placeholder="à¦­à¦°à§à¦¤à¦¿ à¦•à¦¾à¦°à§à¦¯à¦•à§à¦°à¦® à¦•à¦–à¦¨ à¦¶à§à¦°à§ à¦¹à¦¬à§‡ à¦…à¦¥à¦¬à¦¾ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦—à§‡à¦° à¦¬à¦¿à¦·à§Ÿà§‡ à¦¨à¦¿à¦°à§à¦¦à§‡à¦¶à¦¨à¦¾..."
                     value={cmsData.admissionClosedMessage || ''}
                     onChange={e => setCmsData({ ...cmsData, admissionClosedMessage: e.target.value })}
                   />
@@ -5016,7 +5016,7 @@ const sanitizeForFirestore = (obj) => {
                   className={styles.saveBtn}
                   disabled={saving}
                 >
-                  <MdSave /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'ভর্তি নিয়ন্ত্রণ সেটিংস সংরক্ষণ করুন'}
+                  <MdSave /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦­à¦°à§à¦¤à¦¿ à¦¨à¦¿à§Ÿà¦¨à§à¦¤à§à¦°à¦£ à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
                 </button>
               </div>
             </div>
@@ -5025,9 +5025,9 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.subCard}>
               <div className={styles.subCardHeader}>
                 <div>
-                  <h3 className={styles.subCardTitle}><MdSchool /> জমা পড়া অনলাইন ভর্তি আবেদনসমূহ</h3>
+                  <h3 className={styles.subCardTitle}><MdSchool /> à¦œà¦®à¦¾ à¦ªà§œà¦¾ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨à¦¸à¦®à§‚à¦¹</h3>
                   <p className={styles.subCardDesc}>
-                    অভিভাবক ও শিক্ষার্থীরা ওয়েবসাইট থেকে যে ফরম পূরণ করেছেন তা নিচে জমা হয়েছে। এখান থেকে অনুমোদন, বাতিল বা স্লিপ প্রিন্ট করুন।
+                    à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦• à¦“ à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦°à¦¾ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦¥à§‡à¦•à§‡ à¦¯à§‡ à¦«à¦°à¦® à¦ªà§‚à¦°à¦£ à¦•à¦°à§‡à¦›à§‡à¦¨ à¦¤à¦¾ à¦¨à¦¿à¦šà§‡ à¦œà¦®à¦¾ à¦¹à§Ÿà§‡à¦›à§‡à¥¤ à¦à¦–à¦¾à¦¨ à¦¥à§‡à¦•à§‡ à¦…à¦¨à§à¦®à§‹à¦¦à¦¨, à¦¬à¦¾à¦¤à¦¿à¦² à¦¬à¦¾ à¦¸à§à¦²à¦¿à¦ª à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ à¦•à¦°à§à¦¨à¥¤
                   </p>
                 </div>
                 <button 
@@ -5035,7 +5035,7 @@ const sanitizeForFirestore = (obj) => {
                   onClick={fetchAdmissions} 
                   style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '6px 14px', borderRadius: '8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600, color: '#475569' }}
                 >
-                  <MdRefresh /> রিফ্রেশ তালিকা
+                  <MdRefresh /> à¦°à¦¿à¦«à§à¦°à§‡à¦¶ à¦¤à¦¾à¦²à¦¿à¦•à¦¾
                 </button>
               </div>
 
@@ -5043,25 +5043,25 @@ const sanitizeForFirestore = (obj) => {
               <div className={styles.statsBar}>
                 <div className={styles.statCard}>
                   <div className={styles.statCardNum}>{admissionsList.length}</div>
-                  <div className={styles.statCardLbl}>সর্বমোট আবেদন</div>
+                  <div className={styles.statCardLbl}>à¦¸à¦°à§à¦¬à¦®à§‹à¦Ÿ à¦†à¦¬à§‡à¦¦à¦¨</div>
                 </div>
                 <div className={styles.statCard}>
                   <div className={styles.statCardNum} style={{ color: '#d97706' }}>
                     {admissionsList.filter(a => !a.status || a.status === 'pending').length}
                   </div>
-                  <div className={styles.statCardLbl}>অপেক্ষমান (Pending)</div>
+                  <div className={styles.statCardLbl}>à¦…à¦ªà§‡à¦•à§à¦·à¦®à¦¾à¦¨ (Pending)</div>
                 </div>
                 <div className={styles.statCard}>
                   <div className={styles.statCardNum} style={{ color: '#16a34a' }}>
                     {admissionsList.filter(a => a.status === 'approved').length}
                   </div>
-                  <div className={styles.statCardLbl}>অনুমোদিত (Approved)</div>
+                  <div className={styles.statCardLbl}>à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤ (Approved)</div>
                 </div>
                 <div className={styles.statCard}>
                   <div className={styles.statCardNum} style={{ color: '#dc2626' }}>
                     {admissionsList.filter(a => a.status === 'rejected').length}
                   </div>
-                  <div className={styles.statCardLbl}>বাতিলকৃত (Rejected)</div>
+                  <div className={styles.statCardLbl}>à¦¬à¦¾à¦¤à¦¿à¦²à¦•à§ƒà¦¤ (Rejected)</div>
                 </div>
               </div>
 
@@ -5069,10 +5069,10 @@ const sanitizeForFirestore = (obj) => {
               <div className={styles.filtersRow}>
                 <div className={styles.filterChips}>
                   {[
-                    { id: 'all', label: `সকল (${admissionsList.length})` },
-                    { id: 'pending', label: `অপেক্ষমান (${admissionsList.filter(a => !a.status || a.status === 'pending').length})` },
-                    { id: 'approved', label: `অনুমোদিত (${admissionsList.filter(a => a.status === 'approved').length})` },
-                    { id: 'rejected', label: `বাতিল (${admissionsList.filter(a => a.status === 'rejected').length})` }
+                    { id: 'all', label: `à¦¸à¦•à¦² (${admissionsList.length})` },
+                    { id: 'pending', label: `à¦…à¦ªà§‡à¦•à§à¦·à¦®à¦¾à¦¨ (${admissionsList.filter(a => !a.status || a.status === 'pending').length})` },
+                    { id: 'approved', label: `à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤ (${admissionsList.filter(a => a.status === 'approved').length})` },
+                    { id: 'rejected', label: `à¦¬à¦¾à¦¤à¦¿à¦² (${admissionsList.filter(a => a.status === 'rejected').length})` }
                   ].map(f => (
                     <button
                       key={f.id}
@@ -5088,7 +5088,7 @@ const sanitizeForFirestore = (obj) => {
                 <div style={{ position: 'relative', minWidth: '260px' }}>
                   <input 
                     type="text" 
-                    placeholder="নাম, মোবাইল বা ট্র্যাকিং আইডি..." 
+                    placeholder="à¦¨à¦¾à¦®, à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¬à¦¾ à¦Ÿà§à¦°à§à¦¯à¦¾à¦•à¦¿à¦‚ à¦†à¦‡à¦¡à¦¿..." 
                     value={admissionSearch}
                     onChange={e => setAdmissionSearch(e.target.value)}
                     className={styles.input}
@@ -5101,7 +5101,7 @@ const sanitizeForFirestore = (obj) => {
               {/* Table */}
               {fetchingAdmissions ? (
                 <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
-                  আবেদনের তথ্য লোড হচ্ছে...
+                  à¦†à¦¬à§‡à¦¦à¦¨à§‡à¦° à¦¤à¦¥à§à¦¯ à¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...
                 </div>
               ) : admissionsList.filter(app => {
                   if (admissionFilter === 'pending') {
@@ -5124,21 +5124,21 @@ const sanitizeForFirestore = (obj) => {
                   return true;
                 }).length === 0 ? (
                 <div className={styles.emptyNotice}>
-                  কোনো অনলাইন ভর্তি আবেদন পাওয়া যায়নি।
+                  à¦•à§‹à¦¨à§‹ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à¦†à¦¬à§‡à¦¦à¦¨ à¦ªà¦¾à¦“à§Ÿà¦¾ à¦¯à¦¾à§Ÿà¦¨à¦¿à¥¤
                 </div>
               ) : (
                 <div className={styles.tableContainer}>
                   <table className={styles.admissionsTable}>
                     <thead>
                       <tr>
-                        <th>ক্রমিক</th>
-                        <th>ট্র্যাকিং নম্বর</th>
-                        <th>শিক্ষার্থীর নাম</th>
-                        <th>শ্রেণি ও লিঙ্গ</th>
-                        <th>অভিভাবক ও মোবাইল</th>
-                        <th>তারিখ</th>
-                        <th>স্ট্যাটাস</th>
-                        <th style={{ textAlign: 'center' }}>অ্যাকশন</th>
+                        <th>à¦•à§à¦°à¦®à¦¿à¦•</th>
+                        <th>à¦Ÿà§à¦°à§à¦¯à¦¾à¦•à¦¿à¦‚ à¦¨à¦®à§à¦¬à¦°</th>
+                        <th>à¦¶à¦¿à¦•à§à¦·à¦¾à¦°à§à¦¥à§€à¦° à¦¨à¦¾à¦®</th>
+                        <th>à¦¶à§à¦°à§‡à¦£à¦¿ à¦“ à¦²à¦¿à¦™à§à¦—</th>
+                        <th>à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦• à¦“ à¦®à§‹à¦¬à¦¾à¦‡à¦²</th>
+                        <th>à¦¤à¦¾à¦°à¦¿à¦–</th>
+                        <th>à¦¸à§à¦Ÿà§à¦¯à¦¾à¦Ÿà¦¾à¦¸</th>
+                        <th style={{ textAlign: 'center' }}>à¦…à§à¦¯à¦¾à¦•à¦¶à¦¨</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -5164,7 +5164,7 @@ const sanitizeForFirestore = (obj) => {
                       }).map((app, idx) => {
                         const dateStr = app.appliedAt
                           ? (app.appliedAt.toDate ? app.appliedAt.toDate() : new Date(app.appliedAt)).toLocaleDateString('bn-BD')
-                          : (app.createdAt ? new Date(app.createdAt).toLocaleDateString('bn-BD') : 'আজ');
+                          : (app.createdAt ? new Date(app.createdAt).toLocaleDateString('bn-BD') : 'à¦†à¦œ');
 
                         return (
                           <tr key={app.id || idx}>
@@ -5182,20 +5182,20 @@ const sanitizeForFirestore = (obj) => {
                             </td>
                             <td>
                               <div style={{ fontWeight: 600 }}>{app.desiredClass}</div>
-                              <div style={{ fontSize: '11px', color: '#64748b' }}>{app.gender || '—'}</div>
+                              <div style={{ fontSize: '11px', color: '#64748b' }}>{app.gender || 'â€”'}</div>
                             </td>
                             <td>
-                              <div>{app.fatherName || '—'}</div>
+                              <div>{app.fatherName || 'â€”'}</div>
                               <div style={{ fontSize: '12px', color: '#0284c7', fontWeight: 600 }}>{app.mobile}</div>
                             </td>
                             <td style={{ fontSize: '12px', color: '#64748b' }}>{dateStr}</td>
                             <td>
                               {app.status === 'approved' ? (
-                                <span className={styles.badgeApproved}>অনুমোদিত</span>
+                                <span className={styles.badgeApproved}>à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤</span>
                               ) : app.status === 'rejected' ? (
-                                <span className={styles.badgeRejected}>বাতিল</span>
+                                <span className={styles.badgeRejected}>à¦¬à¦¾à¦¤à¦¿à¦²</span>
                               ) : (
-                                <span className={styles.badgePending}>অপেক্ষমান</span>
+                                <span className={styles.badgePending}>à¦…à¦ªà§‡à¦•à§à¦·à¦®à¦¾à¦¨</span>
                               )}
                             </td>
                             <td>
@@ -5204,7 +5204,7 @@ const sanitizeForFirestore = (obj) => {
                                   type="button"
                                   onClick={() => setSelectedAdmission(app)}
                                   className={`${styles.actionIconBtn} ${styles.btnView}`}
-                                  title="সম্পূর্ণ বিস্তারিত দেখুন"
+                                  title="à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¦à§‡à¦–à§à¦¨"
                                 >
                                   <MdVisibility />
                                 </button>
@@ -5212,7 +5212,7 @@ const sanitizeForFirestore = (obj) => {
                                   type="button"
                                   onClick={() => handlePrintAdmissionSlip(app)}
                                   className={`${styles.actionIconBtn} ${styles.btnPrintSlip}`}
-                                  title="ভর্তি স্বীকৃতিপত্র / স্লিপ প্রিন্ট করুন"
+                                  title="à¦­à¦°à§à¦¤à¦¿ à¦¸à§à¦¬à§€à¦•à§ƒà¦¤à¦¿à¦ªà¦¤à§à¦° / à¦¸à§à¦²à¦¿à¦ª à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ à¦•à¦°à§à¦¨"
                                 >
                                   <MdPrint />
                                 </button>
@@ -5221,7 +5221,7 @@ const sanitizeForFirestore = (obj) => {
                                     type="button"
                                     onClick={() => handleUpdateAdmissionStatus(app.id, 'approved')}
                                     className={`${styles.actionIconBtn} ${styles.btnApprove}`}
-                                    title="আবেদন অনুমোদন করুন"
+                                    title="à¦†à¦¬à§‡à¦¦à¦¨ à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ à¦•à¦°à§à¦¨"
                                   >
                                     <MdCheck />
                                   </button>
@@ -5231,7 +5231,7 @@ const sanitizeForFirestore = (obj) => {
                                     type="button"
                                     onClick={() => handleUpdateAdmissionStatus(app.id, 'rejected')}
                                     className={`${styles.actionIconBtn} ${styles.btnReject}`}
-                                    title="আবেদন বাতিল করুন"
+                                    title="à¦†à¦¬à§‡à¦¦à¦¨ à¦¬à¦¾à¦¤à¦¿à¦² à¦•à¦°à§à¦¨"
                                   >
                                     <MdClose />
                                   </button>
@@ -5240,7 +5240,7 @@ const sanitizeForFirestore = (obj) => {
                                   type="button"
                                   onClick={() => handleDeleteAdmission(app.id)}
                                   className={`${styles.actionIconBtn} ${styles.btnReject}`}
-                                  title="আবেদন মুছে ফেলুন"
+                                  title="à¦†à¦¬à§‡à¦¦à¦¨ à¦®à§à¦›à§‡ à¦«à§‡à¦²à§à¦¨"
                                   style={{ background: '#fef2f2', color: '#991b1b' }}
                                 >
                                   <MdDelete />
@@ -5258,16 +5258,16 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ── TAB 10: SEO & GOOGLE SEARCH ENGINE OPTIMIZATION ── */}
+        {/* â”€â”€ TAB 10: SEO & GOOGLE SEARCH ENGINE OPTIMIZATION â”€â”€ */}
         {activeTab === 'seo' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
               <div>
                 <h2 className={styles.sectionHeading} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <FaGoogle style={{ color: '#4285F4' }} /> সার্চ ইঞ্জিন অপটিমাইজেশন ও গুগল সেটিংস (SEO Settings)
+                  <FaGoogle style={{ color: '#4285F4' }} /> à¦¸à¦¾à¦°à§à¦š à¦‡à¦žà§à¦œà¦¿à¦¨ à¦…à¦ªà¦Ÿà¦¿à¦®à¦¾à¦‡à¦œà§‡à¦¶à¦¨ à¦“ à¦—à§à¦—à¦² à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ (SEO Settings)
                 </h2>
                 <p className={styles.subCardDesc}>
-                  গুগল, বিং সহ সকল সার্চ ইঞ্জিনে আপনার বিদ্যালয়ের ওয়েবসাইট শীর্ষ ফলাফলে দেখাতে এবং ফেসবুক বা হোয়াটসঅ্যাপে শেয়ার করার সময় আকর্ষণীয় কার্ড শো করার জন্য নিচের সেটিংস কনফিগার করুন।
+                  à¦—à§à¦—à¦², à¦¬à¦¿à¦‚ à¦¸à¦¹ à¦¸à¦•à¦² à¦¸à¦¾à¦°à§à¦š à¦‡à¦žà§à¦œà¦¿à¦¨à§‡ à¦†à¦ªà¦¨à¦¾à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦¶à§€à¦°à§à¦· à¦«à¦²à¦¾à¦«à¦²à§‡ à¦¦à§‡à¦–à¦¾à¦¤à§‡ à¦à¦¬à¦‚ à¦«à§‡à¦¸à¦¬à§à¦• à¦¬à¦¾ à¦¹à§‹à§Ÿà¦¾à¦Ÿà¦¸à¦…à§à¦¯à¦¾à¦ªà§‡ à¦¶à§‡à§Ÿà¦¾à¦° à¦•à¦°à¦¾à¦° à¦¸à¦®à§Ÿ à¦†à¦•à¦°à§à¦·à¦£à§€à§Ÿ à¦•à¦¾à¦°à§à¦¡ à¦¶à§‹ à¦•à¦°à¦¾à¦° à¦œà¦¨à§à¦¯ à¦¨à¦¿à¦šà§‡à¦° à¦¸à§‡à¦Ÿà¦¿à¦‚à¦¸ à¦•à¦¨à¦«à¦¿à¦—à¦¾à¦° à¦•à¦°à§à¦¨à¥¤
                 </p>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -5277,19 +5277,19 @@ const sanitizeForFirestore = (obj) => {
                   onClick={handleSaveAll}
                   disabled={saving}
                 >
-                  <MdSave /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'এসইও তথ্য সেভ করুন'}
+                  <MdSave /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦à¦¸à¦‡à¦“ à¦¤à¦¥à§à¦¯ à¦¸à§‡à¦­ à¦•à¦°à§à¦¨'}
                 </button>
               </div>
             </div>
 
-            {/* ═══ LIVE PREVIEW SECTION (SERP & SOCIAL CARD) ═══ */}
+            {/* â•â•â• LIVE PREVIEW SECTION (SERP & SOCIAL CARD) â•â•â• */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px', marginBottom: '28px' }}>
               
               {/* Card 1: Google SERP Snippet Preview */}
               <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', borderBottom: '1px solid #f1f5f9', paddingBottom: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '14px', color: '#1e293b' }}>
-                    <FaGoogle style={{ color: '#ea4335' }} /> গুগল সার্চ রেজাল্ট প্রিভিউ (Google SERP)
+                    <FaGoogle style={{ color: '#ea4335' }} /> à¦—à§à¦—à¦² à¦¸à¦¾à¦°à§à¦š à¦°à§‡à¦œà¦¾à¦²à§à¦Ÿ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ (Google SERP)
                   </div>
                   <span style={{ 
                     fontSize: '11px', 
@@ -5300,7 +5300,7 @@ const sanitizeForFirestore = (obj) => {
                     color: (cmsData.seo?.indexingMode === 'noindex') ? '#991b1b' : '#065f46',
                     border: (cmsData.seo?.indexingMode === 'noindex') ? '1px solid #fecaca' : '1px solid #a7f3d0'
                   }}>
-                    {(cmsData.seo?.indexingMode === 'noindex') ? '⚠️ নো-ইন্ডেক্স (লুকানো)' : '✓ ইন্ডেক্সযোগ্য (সক্রিয়)'}
+                    {(cmsData.seo?.indexingMode === 'noindex') ? 'âš ï¸ à¦¨à§‹-à¦‡à¦¨à§à¦¡à§‡à¦•à§à¦¸ (à¦²à§à¦•à¦¾à¦¨à§‹)' : 'âœ“ à¦‡à¦¨à§à¦¡à§‡à¦•à§à¦¸à¦¯à§‹à¦—à§à¦¯ (à¦¸à¦•à§à¦°à¦¿à§Ÿ)'}
                   </span>
                 </div>
 
@@ -5311,13 +5311,13 @@ const sanitizeForFirestore = (obj) => {
                       {cmsData.logoUrl ? (
                         <img src={cmsData.logoUrl} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                       ) : (
-                        <span style={{ fontSize: '12px' }}>🏫</span>
+                        <span style={{ fontSize: '12px' }}>ðŸ«</span>
                       )}
                     </div>
                     <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.2 }}>
-                      <div style={{ fontWeight: 600, color: '#1e293b' }}>{cmsData.schoolNameBn || cmsData.schoolNameEn || 'বিদ্যালয় নাম'}</div>
+                      <div style={{ fontWeight: 600, color: '#1e293b' }}>{cmsData.schoolNameBn || cmsData.schoolNameEn || 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ à¦¨à¦¾à¦®'}</div>
                       <div style={{ color: '#475569', fontSize: '11px', wordBreak: 'break-all' }}>
-                        {cmsData.customDomain ? `https://${cmsData.customDomain}` : (publicWebsiteUrl || 'https://mahinerp-school.pages.dev')} › home
+                        {cmsData.customDomain ? `https://${cmsData.customDomain}` : (publicWebsiteUrl || 'https://mahinerp-school.pages.dev')} â€º home
                       </div>
                     </div>
                   </div>
@@ -5337,15 +5337,15 @@ const sanitizeForFirestore = (obj) => {
                     onMouseEnter={e => e.target.style.textDecoration = 'underline'}
                     onMouseLeave={e => e.target.style.textDecoration = 'none'}
                   >
-                    {cmsData.seo?.title || `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'বিদ্যালয় বাতায়ন'} | ${cmsData.sloganBn || cmsData.sloganEn || 'ডিজিটাল শিক্ষা বাতায়ন'}`}
+                    {cmsData.seo?.title || `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨'} | ${cmsData.sloganBn || cmsData.sloganEn || 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨'}`}
                   </a>
 
                   <p style={{ margin: 0, fontSize: '13.5px', color: '#4d5156', lineHeight: '1.5', wordBreak: 'break-word' }}>
-                    {cmsData.seo?.description || (cmsData.about?.description ? cmsData.about.description.slice(0, 155) : `${cmsData.schoolNameBn || 'আমাদের বিদ্যালয়'} এর অফিসিয়াল ডিজিটাল শিক্ষা বাতায়ন। অনলাইন ভর্তি, নোটিশ বোর্ড, ফলাফল ও শিক্ষকদের তথ্য। EIIN: ${cmsData.eiin || 'N/A'}`)}
+                    {cmsData.seo?.description || (cmsData.about?.description ? cmsData.about.description.slice(0, 155) : `${cmsData.schoolNameBn || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ'} à¦à¦° à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨à¥¤ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿, à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡, à¦«à¦²à¦¾à¦«à¦² à¦“ à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦¤à¦¥à§à¦¯à¥¤ EIIN: ${cmsData.eiin || 'N/A'}`)}
                   </p>
                 </div>
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '10px' }}>
-                  💡 গুগলে যেকেউ আপনার স্কুল অনুসন্ধান করলে ঠিক এই প্রিভিউটি দেখতে পাবেন।
+                  ðŸ’¡ à¦—à§à¦—à¦²à§‡ à¦¯à§‡à¦•à§‡à¦‰ à¦†à¦ªà¦¨à¦¾à¦° à¦¸à§à¦•à§à¦² à¦…à¦¨à§à¦¸à¦¨à§à¦§à¦¾à¦¨ à¦•à¦°à¦²à§‡ à¦ à¦¿à¦• à¦à¦‡ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰à¦Ÿà¦¿ à¦¦à§‡à¦–à¦¤à§‡ à¦ªà¦¾à¦¬à§‡à¦¨à¥¤
                 </div>
               </div>
 
@@ -5353,7 +5353,7 @@ const sanitizeForFirestore = (obj) => {
               <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', borderBottom: '1px solid #f1f5f9', paddingBottom: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '14px', color: '#1e293b' }}>
-                    <FaFacebookSquare style={{ color: '#1877f2' }} /> সোশ্যাল কার্ড প্রিভিউ (Facebook / WhatsApp)
+                    <FaFacebookSquare style={{ color: '#1877f2' }} /> à¦¸à§‹à¦¶à§à¦¯à¦¾à¦² à¦•à¦¾à¦°à§à¦¡ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ (Facebook / WhatsApp)
                   </div>
                   <span style={{ fontSize: '11px', color: '#0284c7', background: '#e0f2fe', padding: '3px 8px', borderRadius: '20px', fontWeight: 600 }}>
                     OpenGraph
@@ -5368,7 +5368,7 @@ const sanitizeForFirestore = (obj) => {
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                     <div style={{ position: 'absolute', bottom: 6, right: 8, background: 'rgba(0,0,0,0.6)', color: '#fff', fontSize: '10px', padding: '2px 6px', borderRadius: '4px' }}>
-                      1200 × 630
+                      1200 Ã— 630
                     </div>
                   </div>
                   <div style={{ padding: '12px', background: '#ffffff' }}>
@@ -5376,44 +5376,44 @@ const sanitizeForFirestore = (obj) => {
                       {cmsData.customDomain || (typeof window !== 'undefined' ? window.location.hostname : 'mahinerp-school.pages.dev')}
                     </div>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', lineHeight: 1.3, marginBottom: '4px' }}>
-                      {cmsData.seo?.title || `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'বিদ্যালয় বাতায়ন'} | ${cmsData.sloganBn || 'ডিজিটাল বাতায়ন'}`}
+                      {cmsData.seo?.title || `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨'} | ${cmsData.sloganBn || 'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨'}`}
                     </div>
                     <div style={{ fontSize: '12px', color: '#64748b', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                      {cmsData.seo?.description || (cmsData.about?.description ? cmsData.about.description.slice(0, 120) : `${cmsData.schoolNameBn || 'আমাদের বিদ্যালয়'} এর অফিসিয়াল ডিজিটাল শিক্ষা বাতায়ন।`)}
+                      {cmsData.seo?.description || (cmsData.about?.description ? cmsData.about.description.slice(0, 120) : `${cmsData.schoolNameBn || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ'} à¦à¦° à¦…à¦«à¦¿à¦¸à¦¿à§Ÿà¦¾à¦² à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨à¥¤`)}
                     </div>
                   </div>
                 </div>
                 <div style={{ fontSize: '11px', color: '#64748b', marginTop: '10px' }}>
-                  💬 ফেসবুক বা মেসেঞ্জার বা হোয়াটসঅ্যাপে ওয়েবসাইটের লিঙ্ক শেয়ার করলে এই ছবিটি ও তথ্য ভেসে উঠবে।
+                  ðŸ’¬ à¦«à§‡à¦¸à¦¬à§à¦• à¦¬à¦¾ à¦®à§‡à¦¸à§‡à¦žà§à¦œà¦¾à¦° à¦¬à¦¾ à¦¹à§‹à§Ÿà¦¾à¦Ÿà¦¸à¦…à§à¦¯à¦¾à¦ªà§‡ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡à¦° à¦²à¦¿à¦™à§à¦• à¦¶à§‡à§Ÿà¦¾à¦° à¦•à¦°à¦²à§‡ à¦à¦‡ à¦›à¦¬à¦¿à¦Ÿà¦¿ à¦“ à¦¤à¦¥à§à¦¯ à¦­à§‡à¦¸à§‡ à¦‰à¦ à¦¬à§‡à¥¤
                 </div>
               </div>
 
             </div>
 
-            {/* ═══ FORM INPUTS SECTION ═══ */}
+            {/* â•â•â• FORM INPUTS SECTION â•â•â• */}
             <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px', marginBottom: '24px' }}>
               <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0f172a', margin: '0 0 16px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                📝 মৌলিক মেটা ট্যাগ ও বিবরণ (Meta Tags)
+                ðŸ“ à¦®à§Œà¦²à¦¿à¦• à¦®à§‡à¦Ÿà¦¾ à¦Ÿà§à¦¯à¦¾à¦— à¦“ à¦¬à¦¿à¦¬à¦°à¦£ (Meta Tags)
               </h3>
 
               {/* Meta Title */}
               <div className={styles.formGroup} style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <label className={styles.label} style={{ margin: 0, fontWeight: 700 }}>
-                    মেটা টাইটেল (SEO Title)
+                    à¦®à§‡à¦Ÿà¦¾ à¦Ÿà¦¾à¦‡à¦Ÿà§‡à¦² (SEO Title)
                   </label>
                   <span style={{ 
                     fontSize: '12px', 
                     fontWeight: 600,
                     color: (cmsData.seo?.title?.length || 0) > 60 ? '#dc2626' : (cmsData.seo?.title?.length || 0) >= 30 ? '#059669' : '#64748b' 
                   }}>
-                    {cmsData.seo?.title?.length || 0} / ৬০ অক্ষর (সুপারিশকৃত: ৩০-৬০ অক্ষর)
+                    {cmsData.seo?.title?.length || 0} / à§¬à§¦ à¦…à¦•à§à¦·à¦° (à¦¸à§à¦ªà¦¾à¦°à¦¿à¦¶à¦•à§ƒà¦¤: à§©à§¦-à§¬à§¦ à¦…à¦•à§à¦·à¦°)
                   </span>
                 </div>
                 <input
                   type="text"
                   className={styles.input}
-                  placeholder={`যেমন: ${cmsData.schoolNameBn || 'ফারুক নগর ইসমাইল বেপারি উচ্চ বিদ্যালয়'} | ডিজিটাল শিক্ষা বাতায়ন ও অনলাইন ভর্তি`}
+                  placeholder={`à¦¯à§‡à¦®à¦¨: ${cmsData.schoolNameBn || 'à¦«à¦¾à¦°à§à¦• à¦¨à¦—à¦° à¦‡à¦¸à¦®à¦¾à¦‡à¦² à¦¬à§‡à¦ªà¦¾à¦°à¦¿ à¦‰à¦šà§à¦š à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ'} | à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ à¦“ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿`}
                   value={cmsData.seo?.title || ''}
                   onChange={e => setCmsData({
                     ...cmsData,
@@ -5422,20 +5422,20 @@ const sanitizeForFirestore = (obj) => {
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
                   <span style={{ fontSize: '12px', color: '#64748b' }}>
-                    খালি রাখলে স্বয়ংক্রিয়ভাবে প্রতিষ্ঠানের নাম ও স্লোগান ব্যবহার হবে।
+                    à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨à§‡à¦° à¦¨à¦¾à¦® à¦“ à¦¸à§à¦²à§‹à¦—à¦¾à¦¨ à¦¬à§à¦¯à¦¬à¦¹à¦¾à¦° à¦¹à¦¬à§‡à¥¤
                   </span>
                   <button
                     type="button"
                     style={{ background: 'none', border: 'none', color: '#0f766e', fontSize: '12px', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
                     onClick={() => {
-                      const autoTitle = `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'বিদ্যালয়'} | ডিজিটাল শিক্ষা বাতায়ন (EIIN: ${cmsData.eiin || 'N/A'})`;
+                      const autoTitle = `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à¦¯à¦¼'} | à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨ (EIIN: ${cmsData.eiin || 'N/A'})`;
                       setCmsData({
                         ...cmsData,
                         seo: { ...cmsData.seo, title: autoTitle }
                       });
                     }}
                   >
-                    স্বয়ংক্রিয় টাইটেল বসান
+                    à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿ à¦Ÿà¦¾à¦‡à¦Ÿà§‡à¦² à¦¬à¦¸à¦¾à¦¨
                   </button>
                 </div>
               </div>
@@ -5444,20 +5444,20 @@ const sanitizeForFirestore = (obj) => {
               <div className={styles.formGroup} style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                   <label className={styles.label} style={{ margin: 0, fontWeight: 700 }}>
-                    মেটা বিবরণ (Meta Description - Google Snippet)
+                    à¦®à§‡à¦Ÿà¦¾ à¦¬à¦¿à¦¬à¦°à¦£ (Meta Description - Google Snippet)
                   </label>
                   <span style={{ 
                     fontSize: '12px', 
                     fontWeight: 600,
                     color: (cmsData.seo?.description?.length || 0) > 160 ? '#dc2626' : (cmsData.seo?.description?.length || 0) >= 110 ? '#059669' : '#d97706' 
                   }}>
-                    {cmsData.seo?.description?.length || 0} / ১৬০ অক্ষর (আদর্শ: ১১০-১৫৫ অক্ষর)
+                    {cmsData.seo?.description?.length || 0} / à§§à§¬à§¦ à¦…à¦•à§à¦·à¦° (à¦†à¦¦à¦°à§à¦¶: à§§à§§à§¦-à§§à§«à§« à¦…à¦•à§à¦·à¦°)
                   </span>
                 </div>
                 <textarea
                   rows="3"
                   className={styles.textarea}
-                  placeholder="আপনার বিদ্যালয় সম্পর্কে ১৫০-১৬০ অক্ষরের একটি আকর্ষণীয় বিবরণ লিখুন..."
+                  placeholder="à¦†à¦ªà¦¨à¦¾à¦° à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ à¦¸à¦®à§à¦ªà¦°à§à¦•à§‡ à§§à§«à§¦-à§§à§¬à§¦ à¦…à¦•à§à¦·à¦°à§‡à¦° à¦à¦•à¦Ÿà¦¿ à¦†à¦•à¦°à§à¦·à¦£à§€à§Ÿ à¦¬à¦¿à¦¬à¦°à¦£ à¦²à¦¿à¦–à§à¦¨..."
                   value={cmsData.seo?.description || ''}
                   onChange={e => setCmsData({
                     ...cmsData,
@@ -5466,7 +5466,7 @@ const sanitizeForFirestore = (obj) => {
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
                   <span style={{ fontSize: '12px', color: '#64748b' }}>
-                    গুগল সার্চ ফলাফলে শিরোনামের নিচে এই ২ লাইন কথা প্রদর্শিত হয়।
+                    à¦—à§à¦—à¦² à¦¸à¦¾à¦°à§à¦š à¦«à¦²à¦¾à¦«à¦²à§‡ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®à§‡à¦° à¦¨à¦¿à¦šà§‡ à¦à¦‡ à§¨ à¦²à¦¾à¦‡à¦¨ à¦•à¦¥à¦¾ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦¹à§Ÿà¥¤
                   </span>
                   <button
                     type="button"
@@ -5481,14 +5481,14 @@ const sanitizeForFirestore = (obj) => {
                       cursor: 'pointer' 
                     }}
                     onClick={() => {
-                      const autoDesc = `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'আমাদের প্রতিষ্ঠান'} এর অফিশিয়াল শিক্ষা বাতায়ন। অনলাইন ভর্তি, নোটিশ বোর্ড, ফলাফল, রুটিন ও শিক্ষকদের পরিচিতি। EIIN: ${cmsData.eiin || 'N/A'}`;
+                      const autoDesc = `${cmsData.schoolNameBn || cmsData.schoolNameEn || 'à¦†à¦®à¦¾à¦¦à§‡à¦° à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨'} à¦à¦° à¦…à¦«à¦¿à¦¶à¦¿à§Ÿà¦¾à¦² à¦¶à¦¿à¦•à§à¦·à¦¾ à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨à¥¤ à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿, à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡, à¦«à¦²à¦¾à¦«à¦², à¦°à§à¦Ÿà¦¿à¦¨ à¦“ à¦¶à¦¿à¦•à§à¦·à¦•à¦¦à§‡à¦° à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿à¥¤ EIIN: ${cmsData.eiin || 'N/A'}`;
                       setCmsData({
                         ...cmsData,
                         seo: { ...cmsData.seo, description: autoDesc.slice(0, 155) }
                       });
                     }}
                   >
-                    ✨ স্বয়ংক্রিয় এসইও বিবরণ তৈরি করুন
+                    âœ¨ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿ à¦à¦¸à¦‡à¦“ à¦¬à¦¿à¦¬à¦°à¦£ à¦¤à§ˆà¦°à¦¿ à¦•à¦°à§à¦¨
                   </button>
                 </div>
               </div>
@@ -5496,12 +5496,12 @@ const sanitizeForFirestore = (obj) => {
               {/* SEO Keywords */}
               <div className={styles.formGroup} style={{ marginBottom: '20px' }}>
                 <label className={styles.label} style={{ fontWeight: 700 }}>
-                  এসইও কী-ওয়ার্ডসমূহ (SEO Keywords)
+                  à¦à¦¸à¦‡à¦“ à¦•à§€-à¦“à§Ÿà¦¾à¦°à§à¦¡à¦¸à¦®à§‚à¦¹ (SEO Keywords)
                 </label>
                 <input
                   type="text"
                   className={styles.input}
-                  placeholder="কমা দিয়ে কী-ওয়ার্ড লিখুন, যেমন: ফারুক নগর স্কুল, অনলাইন ভর্তি ২০২৬, পরীক্ষার ফলাফল, EIIN 134040"
+                  placeholder="à¦•à¦®à¦¾ à¦¦à¦¿à§Ÿà§‡ à¦•à§€-à¦“à§Ÿà¦¾à¦°à§à¦¡ à¦²à¦¿à¦–à§à¦¨, à¦¯à§‡à¦®à¦¨: à¦«à¦¾à¦°à§à¦• à¦¨à¦—à¦° à¦¸à§à¦•à§à¦², à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿ à§¨à§¦à§¨à§¬, à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦«à¦²à¦¾à¦«à¦², EIIN 134040"
                   value={cmsData.seo?.keywords || ''}
                   onChange={e => setCmsData({
                     ...cmsData,
@@ -5510,17 +5510,17 @@ const sanitizeForFirestore = (obj) => {
                 />
                 <div style={{ marginTop: '8px' }}>
                   <span style={{ fontSize: '12px', color: '#475569', fontWeight: 600, marginRight: '8px' }}>
-                    এক ক্লিকে যোগ করুন:
+                    à¦à¦• à¦•à§à¦²à¦¿à¦•à§‡ à¦¯à§‹à¦— à¦•à¦°à§à¦¨:
                   </span>
                   {[
                     cmsData.schoolNameBn,
                     cmsData.schoolNameEn,
                     cmsData.eiin ? `EIIN ${cmsData.eiin}` : '',
-                    'অনলাইন ভর্তি',
-                    'নোটিশ বোর্ড',
-                    'শিক্ষক পরিচিতি',
-                    'পরীক্ষার ফলাফল',
-                    'ডিজিটাল বাতায়ন',
+                    'à¦…à¦¨à¦²à¦¾à¦‡à¦¨ à¦­à¦°à§à¦¤à¦¿',
+                    'à¦¨à§‹à¦Ÿà¦¿à¦¶ à¦¬à§‹à¦°à§à¦¡',
+                    'à¦¶à¦¿à¦•à§à¦·à¦• à¦ªà¦°à¦¿à¦šà¦¿à¦¤à¦¿',
+                    'à¦ªà¦°à§€à¦•à§à¦·à¦¾à¦° à¦«à¦²à¦¾à¦«à¦²',
+                    'à¦¡à¦¿à¦œà¦¿à¦Ÿà¦¾à¦² à¦¬à¦¾à¦¤à¦¾à§Ÿà¦¨',
                     cmsData.topAddress ? cmsData.topAddress.split(',')[0].trim() : ''
                   ].filter(Boolean).map((chip, cIdx) => (
                     <button
@@ -5556,7 +5556,7 @@ const sanitizeForFirestore = (obj) => {
               {/* Social Share Image (OG Image) */}
               <div className={styles.formGroup} style={{ marginBottom: '20px' }}>
                 <label className={styles.label} style={{ fontWeight: 700 }}>
-                  সোশ্যাল শেয়ার প্রিভিউ ব্যানার (Open Graph Image)
+                  à¦¸à§‹à¦¶à§à¦¯à¦¾à¦² à¦¶à§‡à§Ÿà¦¾à¦° à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° (Open Graph Image)
                 </label>
                 <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
                   <div style={{ width: '120px', height: '68px', borderRadius: '8px', border: '1px solid #cbd5e1', overflow: 'hidden', background: '#0f172a' }}>
@@ -5569,7 +5569,7 @@ const sanitizeForFirestore = (obj) => {
                   <div style={{ flex: 1, minWidth: '220px' }}>
                     <label className={styles.uploadBtn} style={{ padding: '8px 16px', display: 'inline-flex', cursor: 'pointer' }}>
                       <MdCloudUpload />
-                      {uploadingField === 'seoOgImage' ? 'আপলোড হচ্ছে...' : 'নতুন ব্যানার আপলোড'}
+                      {uploadingField === 'seoOgImage' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦¨à¦¤à§à¦¨ à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦†à¦ªà¦²à§‹à¦¡'}
                       <input
                         type="file"
                         accept="image/*"
@@ -5581,7 +5581,7 @@ const sanitizeForFirestore = (obj) => {
                       type="text"
                       className={styles.input}
                       style={{ marginTop: '8px', fontSize: '12px' }}
-                      placeholder="অথবা সরাসরি ছবির URL পেস্ট করুন"
+                      placeholder="à¦…à¦¥à¦¬à¦¾ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦›à¦¬à¦¿à¦° URL à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨"
                       value={cmsData.seo?.ogImage || ''}
                       onChange={e => setCmsData({
                         ...cmsData,
@@ -5589,7 +5589,7 @@ const sanitizeForFirestore = (obj) => {
                       })}
                     />
                     <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
-                      সুপারিশকৃত সাইজ: ১২০০ × ৬৩০ পিক্সেল (JPG বা PNG)। খালি রাখলে প্রথম স্লাইডার ইমেজটি স্বয়ংক্রিয়ভাবে ব্যবহৃত হবে।
+                      à¦¸à§à¦ªà¦¾à¦°à¦¿à¦¶à¦•à§ƒà¦¤ à¦¸à¦¾à¦‡à¦œ: à§§à§¨à§¦à§¦ Ã— à§¬à§©à§¦ à¦ªà¦¿à¦•à§à¦¸à§‡à¦² (JPG à¦¬à¦¾ PNG)à¥¤ à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦ªà§à¦°à¦¥à¦® à¦¸à§à¦²à¦¾à¦‡à¦¡à¦¾à¦° à¦‡à¦®à§‡à¦œà¦Ÿà¦¿ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦¬à§à¦¯à¦¬à¦¹à§ƒà¦¤ à¦¹à¦¬à§‡à¥¤
                     </div>
                   </div>
                 </div>
@@ -5597,10 +5597,10 @@ const sanitizeForFirestore = (obj) => {
 
             </div>
 
-            {/* ═══ ADVANCED SEARCH ENGINE & VERIFICATION SECTION ═══ */}
+            {/* â•â•â• ADVANCED SEARCH ENGINE & VERIFICATION SECTION â•â•â• */}
             <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '24px', marginBottom: '24px' }}>
               <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#0f172a', margin: '0 0 16px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                ⚙️ ইনডেক্সিং পলিসি ও গুগল ওয়েবমাস্টার ভেরিফিকেশন (Google Webmaster)
+                âš™ï¸ à¦‡à¦¨à¦¡à§‡à¦•à§à¦¸à¦¿à¦‚ à¦ªà¦²à¦¿à¦¸à¦¿ à¦“ à¦—à§à¦—à¦² à¦“à§Ÿà§‡à¦¬à¦®à¦¾à¦¸à§à¦Ÿà¦¾à¦° à¦­à§‡à¦°à¦¿à¦«à¦¿à¦•à§‡à¦¶à¦¨ (Google Webmaster)
               </h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
@@ -5608,7 +5608,7 @@ const sanitizeForFirestore = (obj) => {
                 {/* Search Engine Robots Indexing Policy */}
                 <div className={styles.formGroup}>
                   <label className={styles.label} style={{ fontWeight: 700 }}>
-                    রোবট ইনডেক্সিং পলিসি (Search Robots Directive)
+                    à¦°à§‹à¦¬à¦Ÿ à¦‡à¦¨à¦¡à§‡à¦•à§à¦¸à¦¿à¦‚ à¦ªà¦²à¦¿à¦¸à¦¿ (Search Robots Directive)
                   </label>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '14px', background: cmsData.seo?.indexingMode !== 'noindex' ? '#f0fdf4' : '#fff', border: '1px solid #cbd5e1', padding: '10px 14px', borderRadius: '8px' }}>
@@ -5623,8 +5623,8 @@ const sanitizeForFirestore = (obj) => {
                         })}
                       />
                       <div>
-                        <strong>গুগল সার্চে দেখাবে (Index, Follow) - সুপারিশকৃত</strong>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}>গুগল, বিং সহ সব সার্চ ইঞ্জিন ওয়েবসাইট ক্রল ও প্রদর্শন করবে।</div>
+                        <strong>à¦—à§à¦—à¦² à¦¸à¦¾à¦°à§à¦šà§‡ à¦¦à§‡à¦–à¦¾à¦¬à§‡ (Index, Follow) - à¦¸à§à¦ªà¦¾à¦°à¦¿à¦¶à¦•à§ƒà¦¤</strong>
+                        <div style={{ fontSize: '12px', color: '#64748b' }}>à¦—à§à¦—à¦², à¦¬à¦¿à¦‚ à¦¸à¦¹ à¦¸à¦¬ à¦¸à¦¾à¦°à§à¦š à¦‡à¦žà§à¦œà¦¿à¦¨ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦•à§à¦°à¦² à¦“ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨ à¦•à¦°à¦¬à§‡à¥¤</div>
                       </div>
                     </label>
 
@@ -5640,8 +5640,8 @@ const sanitizeForFirestore = (obj) => {
                         })}
                       />
                       <div>
-                        <strong style={{ color: '#b91c1c' }}>সার্চ ইঞ্জিন থেকে লুকিয়ে রাখুন (Noindex, Nofollow)</strong>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}>যদি ওয়েবসাইট এখনো নির্মাণাধীন থাকে এবং গুগলে দেখাতে না চান।</div>
+                        <strong style={{ color: '#b91c1c' }}>à¦¸à¦¾à¦°à§à¦š à¦‡à¦žà§à¦œà¦¿à¦¨ à¦¥à§‡à¦•à§‡ à¦²à§à¦•à¦¿à§Ÿà§‡ à¦°à¦¾à¦–à§à¦¨ (Noindex, Nofollow)</strong>
+                        <div style={{ fontSize: '12px', color: '#64748b' }}>à¦¯à¦¦à¦¿ à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿ à¦à¦–à¦¨à§‹ à¦¨à¦¿à¦°à§à¦®à¦¾à¦£à¦¾à¦§à§€à¦¨ à¦¥à¦¾à¦•à§‡ à¦à¦¬à¦‚ à¦—à§à¦—à¦²à§‡ à¦¦à§‡à¦–à¦¾à¦¤à§‡ à¦¨à¦¾ à¦šà¦¾à¦¨à¥¤</div>
                       </div>
                     </label>
                   </div>
@@ -5650,12 +5650,12 @@ const sanitizeForFirestore = (obj) => {
                 {/* Canonical URL */}
                 <div className={styles.formGroup}>
                   <label className={styles.label} style={{ fontWeight: 700 }}>
-                    ক্যানোনিকাল ডোমেইন URL (Canonical URL)
+                    à¦•à§à¦¯à¦¾à¦¨à§‹à¦¨à¦¿à¦•à¦¾à¦² à¦¡à§‹à¦®à§‡à¦‡à¦¨ URL (Canonical URL)
                   </label>
                   <input
                     type="url"
                     className={styles.input}
-                    placeholder="যেমন: https://fnibhs.thakurgaonshop.com"
+                    placeholder="à¦¯à§‡à¦®à¦¨: https://fnibhs.thakurgaonshop.com"
                     value={cmsData.seo?.canonicalUrl || ''}
                     onChange={e => setCmsData({
                       ...cmsData,
@@ -5663,19 +5663,19 @@ const sanitizeForFirestore = (obj) => {
                     })}
                   />
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '6px' }}>
-                    কাস্টম ডোমেইন ও সাবডোমেইন ডুপ্লিকেট কন্টেন্ট সমস্যা প্রতিরোধে মূল ডোমেইন URL এখানে দিন। খালি রাখলে স্বয়ংক্রিয় মূল লিঙ্ক ধরে নিবে।
+                    à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦¡à§‹à¦®à§‡à¦‡à¦¨ à¦“ à¦¸à¦¾à¦¬à¦¡à§‹à¦®à§‡à¦‡à¦¨ à¦¡à§à¦ªà§à¦²à¦¿à¦•à§‡à¦Ÿ à¦•à¦¨à§à¦Ÿà§‡à¦¨à§à¦Ÿ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦ªà§à¦°à¦¤à¦¿à¦°à§‹à¦§à§‡ à¦®à§‚à¦² à¦¡à§‹à¦®à§‡à¦‡à¦¨ URL à¦à¦–à¦¾à¦¨à§‡ à¦¦à¦¿à¦¨à¥¤ à¦–à¦¾à¦²à¦¿ à¦°à¦¾à¦–à¦²à§‡ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿ à¦®à§‚à¦² à¦²à¦¿à¦™à§à¦• à¦§à¦°à§‡ à¦¨à¦¿à¦¬à§‡à¥¤
                   </div>
                 </div>
 
                 {/* Google Search Console Verification */}
                 <div className={styles.formGroup}>
                   <label className={styles.label} style={{ fontWeight: 700 }}>
-                    গুগল সার্চ কনসোল ভেরিফিকেশন কোড (Google Site Verification)
+                    à¦—à§à¦—à¦² à¦¸à¦¾à¦°à§à¦š à¦•à¦¨à¦¸à§‹à¦² à¦­à§‡à¦°à¦¿à¦«à¦¿à¦•à§‡à¦¶à¦¨ à¦•à§‹à¦¡ (Google Site Verification)
                   </label>
                   <input
                     type="text"
                     className={styles.input}
-                    placeholder="HTML tag content কোড, যেমন: aBc123XyZ-9876543210"
+                    placeholder="HTML tag content à¦•à§‹à¦¡, à¦¯à§‡à¦®à¦¨: aBc123XyZ-9876543210"
                     value={cmsData.seo?.googleSiteVerification || ''}
                     onChange={e => setCmsData({
                       ...cmsData,
@@ -5683,19 +5683,19 @@ const sanitizeForFirestore = (obj) => {
                     })}
                   />
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '6px' }}>
-                    Google Search Console &gt; HTML Tag ভেরিফিকেশন অপশনের <code>content="..."</code> এর ভেতরের কোডটি পেস্ট করুন।
+                    Google Search Console &gt; HTML Tag à¦­à§‡à¦°à¦¿à¦«à¦¿à¦•à§‡à¦¶à¦¨ à¦…à¦ªà¦¶à¦¨à§‡à¦° <code>content="..."</code> à¦à¦° à¦­à§‡à¦¤à¦°à§‡à¦° à¦•à§‹à¦¡à¦Ÿà¦¿ à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨à¥¤
                   </div>
                 </div>
 
                 {/* Google Analytics 4 (GA4) */}
                 <div className={styles.formGroup}>
                   <label className={styles.label} style={{ fontWeight: 700 }}>
-                    গুগল এনালিটিক্স মেজারমেন্ট আইডি (Google Analytics GA4 ID)
+                    à¦—à§à¦—à¦² à¦à¦¨à¦¾à¦²à¦¿à¦Ÿà¦¿à¦•à§à¦¸ à¦®à§‡à¦œà¦¾à¦°à¦®à§‡à¦¨à§à¦Ÿ à¦†à¦‡à¦¡à¦¿ (Google Analytics GA4 ID)
                   </label>
                   <input
                     type="text"
                     className={styles.input}
-                    placeholder="যেমন: G-XXXXXXXXXX"
+                    placeholder="à¦¯à§‡à¦®à¦¨: G-XXXXXXXXXX"
                     value={cmsData.seo?.googleAnalyticsId || ''}
                     onChange={e => setCmsData({
                       ...cmsData,
@@ -5703,24 +5703,24 @@ const sanitizeForFirestore = (obj) => {
                     })}
                   />
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '6px' }}>
-                    ওয়েবসাইটে কতজন ভিজিটর এসেছে ও কোন পেজ পড়ছে তা ট্র্যাক করতে GA4 মেজারমেন্ট আইডি দিন।
+                    à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦•à¦¤à¦œà¦¨ à¦­à¦¿à¦œà¦¿à¦Ÿà¦° à¦à¦¸à§‡à¦›à§‡ à¦“ à¦•à§‹à¦¨ à¦ªà§‡à¦œ à¦ªà§œà¦›à§‡ à¦¤à¦¾ à¦Ÿà§à¦°à§à¦¯à¦¾à¦• à¦•à¦°à¦¤à§‡ GA4 à¦®à§‡à¦œà¦¾à¦°à¦®à§‡à¦¨à§à¦Ÿ à¦†à¦‡à¦¡à¦¿ à¦¦à¦¿à¦¨à¥¤
                   </div>
                 </div>
 
               </div>
             </div>
 
-            {/* ═══ GOOGLE SCHEMA.ORG STRUCTURED DATA STATUS ═══ */}
+            {/* â•â•â• GOOGLE SCHEMA.ORG STRUCTURED DATA STATUS â•â•â• */}
             <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '12px', padding: '20px', display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
               <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#16a34a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', flexShrink: 0 }}>
-                ✓
+                âœ“
               </div>
               <div>
                 <h4 style={{ margin: '0 0 6px 0', color: '#166534', fontSize: '15px', fontWeight: 700 }}>
-                  Schema.org Structured Data (EducationalOrganization) স্বয়ংক্রিয়ভাবে সক্রিয় রয়েছে
+                  Schema.org Structured Data (EducationalOrganization) à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦¸à¦•à§à¦°à¦¿à§Ÿ à¦°à§Ÿà§‡à¦›à§‡
                 </h4>
                 <p style={{ margin: 0, fontSize: '13px', color: '#15803d', lineHeight: '1.6' }}>
-                  গুগল সার্চ ইঞ্জিনকে আপনার প্রতিষ্ঠান সম্পর্কে স্পষ্ট ধারণা দিতে ও গুগল নলেজ প্যানেলে প্রদর্শিত করতে Schema.org JSON-LD ডেটা স্বয়ংক্রিয়ভাবে প্রতিটি পেজে ইনজেক্ট করা রয়েছে। এতে বিদ্যালয়ের EIIN নম্বর, যোগাযোগ, লোগো ও সোশ্যাল প্রোফাইল নির্ভুলভাবে শনাক্ত হবে।
+                  à¦—à§à¦—à¦² à¦¸à¦¾à¦°à§à¦š à¦‡à¦žà§à¦œà¦¿à¦¨à¦•à§‡ à¦†à¦ªà¦¨à¦¾à¦° à¦ªà§à¦°à¦¤à¦¿à¦·à§à¦ à¦¾à¦¨ à¦¸à¦®à§à¦ªà¦°à§à¦•à§‡ à¦¸à§à¦ªà¦·à§à¦Ÿ à¦§à¦¾à¦°à¦£à¦¾ à¦¦à¦¿à¦¤à§‡ à¦“ à¦—à§à¦—à¦² à¦¨à¦²à§‡à¦œ à¦ªà§à¦¯à¦¾à¦¨à§‡à¦²à§‡ à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¿à¦¤ à¦•à¦°à¦¤à§‡ Schema.org JSON-LD à¦¡à§‡à¦Ÿà¦¾ à¦¸à§à¦¬à§Ÿà¦‚à¦•à§à¦°à¦¿à§Ÿà¦­à¦¾à¦¬à§‡ à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦ªà§‡à¦œà§‡ à¦‡à¦¨à¦œà§‡à¦•à§à¦Ÿ à¦•à¦°à¦¾ à¦°à§Ÿà§‡à¦›à§‡à¥¤ à¦à¦¤à§‡ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿà§‡à¦° EIIN à¦¨à¦®à§à¦¬à¦°, à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦—, à¦²à§‹à¦—à§‹ à¦“ à¦¸à§‹à¦¶à§à¦¯à¦¾à¦² à¦ªà§à¦°à§‹à¦«à¦¾à¦‡à¦² à¦¨à¦¿à¦°à§à¦­à§à¦²à¦­à¦¾à¦¬à§‡ à¦¶à¦¨à¦¾à¦•à§à¦¤ à¦¹à¦¬à§‡à¥¤
                 </p>
               </div>
             </div>
@@ -5728,7 +5728,7 @@ const sanitizeForFirestore = (obj) => {
           </div>
         )}
 
-        {/* ════════ BOTTOM ACTION BAR ════════ */}
+        {/* â•â•â•â•â•â•â•â• BOTTOM ACTION BAR â•â•â•â•â•â•â•â• */}
         <div className={styles.bottomActionBar}>
           <a 
             href={publicWebsiteUrl} 
@@ -5736,27 +5736,27 @@ const sanitizeForFirestore = (obj) => {
             rel="noopener noreferrer" 
             className={styles.previewBtn}
           >
-            <MdOpenInNew /> প্রিভিউ দেখুন
+            <MdOpenInNew /> à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦¦à§‡à¦–à§à¦¨
           </a>
           <button 
             className={styles.saveBtnTop}
             onClick={handleSaveAll}
             disabled={saving}
           >
-            <MdSave /> {saving ? 'সংরক্ষণ হচ্ছে...' : 'সকল তথ্য সংরক্ষণ করুন'}
+            <MdSave /> {saving ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : 'à¦¸à¦•à¦² à¦¤à¦¥à§à¦¯ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨'}
           </button>
         </div>
       </div>
 
-      {/* ════════ MODAL: ADMISSION APPLICANT DETAILS ════════ */}
+      {/* â•â•â•â•â•â•â•â• MODAL: ADMISSION APPLICANT DETAILS â•â•â•â•â•â•â•â• */}
       {selectedAdmission && (
         <div className={styles.modalBackdrop} onClick={() => setSelectedAdmission(null)}>
           <div className={styles.modalBox} onClick={e => e.stopPropagation()}>
-            <button className={styles.modalCloseBtn} onClick={() => setSelectedAdmission(null)}>✕</button>
+            <button className={styles.modalCloseBtn} onClick={() => setSelectedAdmission(null)}>âœ•</button>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
               <div>
                 <span className={styles.sectionBadge} style={{ background: '#f0fdfa', color: '#0f766e' }}>
-                  ট্র্যাকিং: {selectedAdmission.trackingId || 'N/A'}
+                  à¦Ÿà§à¦°à§à¦¯à¦¾à¦•à¦¿à¦‚: {selectedAdmission.trackingId || 'N/A'}
                 </span>
                 <h3 style={{ fontSize: '20px', fontWeight: 800, margin: '6px 0 0', color: '#0f172a' }}>
                   {selectedAdmission.studentNameBn}
@@ -5767,47 +5767,47 @@ const sanitizeForFirestore = (obj) => {
               </div>
               <div>
                 {selectedAdmission.status === 'approved' ? (
-                  <span className={styles.badgeApproved}>অনুমোদিত</span>
+                  <span className={styles.badgeApproved}>à¦…à¦¨à§à¦®à§‹à¦¦à¦¿à¦¤</span>
                 ) : selectedAdmission.status === 'rejected' ? (
-                  <span className={styles.badgeRejected}>বাতিল</span>
+                  <span className={styles.badgeRejected}>à¦¬à¦¾à¦¤à¦¿à¦²</span>
                 ) : (
-                  <span className={styles.badgePending}>অপেক্ষমান</span>
+                  <span className={styles.badgePending}>à¦…à¦ªà§‡à¦•à§à¦·à¦®à¦¾à¦¨</span>
                 )}
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '18px', fontSize: '13.5px' }}>
               <div>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>ভর্তি ইচ্ছুক শ্রেণি:</span>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦­à¦°à§à¦¤à¦¿ à¦‡à¦šà§à¦›à§à¦• à¦¶à§à¦°à§‡à¦£à¦¿:</span>
                 <strong style={{ color: '#0f766e', fontSize: '15px' }}>{selectedAdmission.desiredClass}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>লিঙ্গ:</span>
-                <strong>{selectedAdmission.gender || '—'}</strong>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦²à¦¿à¦™à§à¦—:</span>
+                <strong>{selectedAdmission.gender || 'â€”'}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>পিতার নাম:</span>
-                <strong>{selectedAdmission.fatherName || '—'}</strong>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦ªà¦¿à¦¤à¦¾à¦° à¦¨à¦¾à¦®:</span>
+                <strong>{selectedAdmission.fatherName || 'â€”'}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>মাতার নাম:</span>
-                <strong>{selectedAdmission.motherName || '—'}</strong>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦®à¦¾à¦¤à¦¾à¦° à¦¨à¦¾à¦®:</span>
+                <strong>{selectedAdmission.motherName || 'â€”'}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>মোবাইল নম্বর:</span>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦¨à¦®à§à¦¬à¦°:</span>
                 <strong style={{ color: '#0284c7' }}>{selectedAdmission.mobile}</strong>
               </div>
               <div>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>অভিভাবকের বিকল্প ফোন:</span>
-                <strong>{selectedAdmission.guardianMobile || '—'}</strong>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦…à¦­à¦¿à¦­à¦¾à¦¬à¦•à§‡à¦° à¦¬à¦¿à¦•à¦²à§à¦ª à¦«à§‹à¦¨:</span>
+                <strong>{selectedAdmission.guardianMobile || 'â€”'}</strong>
               </div>
               <div style={{ gridColumn: 'span 2' }}>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>ঠিকানা:</span>
-                <strong>{selectedAdmission.address || '—'}</strong>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦ à¦¿à¦•à¦¾à¦¨à¦¾:</span>
+                <strong>{selectedAdmission.address || 'â€”'}</strong>
               </div>
               <div style={{ gridColumn: 'span 2' }}>
-                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>পূর্ববর্তী বিদ্যালয়:</span>
-                <strong>{selectedAdmission.previousSchool || '—'}</strong>
+                <span style={{ color: '#64748b', display: 'block', fontSize: '12px' }}>à¦ªà§‚à¦°à§à¦¬à¦¬à¦°à§à¦¤à§€ à¦¬à¦¿à¦¦à§à¦¯à¦¾à¦²à§Ÿ:</span>
+                <strong>{selectedAdmission.previousSchool || 'â€”'}</strong>
               </div>
             </div>
 
@@ -5818,14 +5818,14 @@ const sanitizeForFirestore = (obj) => {
                   onClick={() => handleUpdateAdmissionStatus(selectedAdmission.id, 'approved')}
                   style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #bbf7d0', padding: '6px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                 >
-                  <MdCheck /> অনুমোদন
+                  <MdCheck /> à¦…à¦¨à§à¦®à§‹à¦¦à¦¨
                 </button>
                 <button
                   type="button"
                   onClick={() => handleUpdateAdmissionStatus(selectedAdmission.id, 'rejected')}
                   style={{ background: '#fee2e2', color: '#b91c1c', border: '1px solid #fecaca', padding: '6px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                 >
-                  <MdClose /> বাতিল
+                  <MdClose /> à¦¬à¦¾à¦¤à¦¿à¦²
                 </button>
               </div>
 
@@ -5835,14 +5835,14 @@ const sanitizeForFirestore = (obj) => {
                   onClick={() => handlePrintAdmissionSlip(selectedAdmission)}
                   style={{ background: '#0284c7', color: '#ffffff', border: 'none', padding: '7px 16px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <MdPrint /> ভর্তি স্লিপ প্রিন্ট
+                  <MdPrint /> à¦­à¦°à§à¦¤à¦¿ à¦¸à§à¦²à¦¿à¦ª à¦ªà§à¦°à¦¿à¦¨à§à¦Ÿ
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedAdmission(null)}
                   style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', padding: '7px 14px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}
                 >
-                  বন্ধ করুন
+                  à¦¬à¦¨à§à¦§ à¦•à¦°à§à¦¨
                 </button>
               </div>
             </div>
@@ -5850,30 +5850,30 @@ const sanitizeForFirestore = (obj) => {
         </div>
       )}
 
-      {/* ════════ CUSTOM PAGE CREATE / EDIT MODAL ════════ */}
+      {/* â•â•â•â•â•â•â•â• CUSTOM PAGE CREATE / EDIT MODAL â•â•â•â•â•â•â•â• */}
       {customPageModalOpen && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backdropFilter: 'blur(3px)' }}>
           <div style={{ background: '#ffffff', width: '100%', maxWidth: '840px', maxHeight: '92vh', borderRadius: '16px', overflowY: 'auto', padding: '24px', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px' }}>
               <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#0f766e', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <MdArticle /> {editingCustomPage ? 'কাস্টম পেজ সম্পাদনা' : 'নতুন কাস্টম পেজ তৈরি (সর্বোচ্চ ১৫টি)'}
+                <MdArticle /> {editingCustomPage ? 'à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ à¦¸à¦®à§à¦ªà¦¾à¦¦à¦¨à¦¾' : 'à¦¨à¦¤à§à¦¨ à¦•à¦¾à¦¸à§à¦Ÿà¦® à¦ªà§‡à¦œ à¦¤à§ˆà¦°à¦¿ (à¦¸à¦°à§à¦¬à§‹à¦šà§à¦š à§§à§«à¦Ÿà¦¿)'}
               </h3>
               <button 
                 type="button" 
                 onClick={() => setCustomPageModalOpen(false)}
                 style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: '#64748b' }}
               >
-                ✕
+                âœ•
               </button>
             </div>
 
             <div className={styles.formGrid} style={{ marginBottom: '14px' }}>
               <div className={styles.formGroup}>
-                <label className={styles.label}>পেজের শিরোনাম (Title) *</label>
+                <label className={styles.label}>à¦ªà§‡à¦œà§‡à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦® (Title) *</label>
                 <input 
                   type="text" 
                   className={styles.input}
-                  placeholder="যেমন: কম্পিউটার ল্যাব ও বিজ্ঞানাগার"
+                  placeholder="à¦¯à§‡à¦®à¦¨: à¦•à¦®à§à¦ªà¦¿à¦‰à¦Ÿà¦¾à¦° à¦²à§à¦¯à¦¾à¦¬ à¦“ à¦¬à¦¿à¦œà§à¦žà¦¾à¦¨à¦¾à¦—à¦¾à¦°"
                   value={customPageForm.title}
                   onChange={e => {
                     const newTitle = e.target.value;
@@ -5892,35 +5892,35 @@ const sanitizeForFirestore = (obj) => {
               </div>
 
               <div className={styles.formGroup}>
-                <label className={styles.label}>URL স্লাগ (Slug) *</label>
+                <label className={styles.label}>URL à¦¸à§à¦²à¦¾à¦— (Slug) *</label>
                 <input 
                   type="text" 
                   className={styles.input}
                   style={{ fontFamily: 'monospace' }}
-                  placeholder="যেমন: computer-lab"
+                  placeholder="à¦¯à§‡à¦®à¦¨: computer-lab"
                   value={customPageForm.slug}
                   onChange={e => setCustomPageForm({ ...customPageForm, slug: e.target.value })}
                 />
                 <div style={{ fontSize: '11.5px', color: '#64748b' }}>
-                  লিংক হবে: /{schoolId}/page/<strong>{customPageForm.slug || 'slug'}</strong>
+                  à¦²à¦¿à¦‚à¦• à¦¹à¦¬à§‡: /{schoolId}/page/<strong>{customPageForm.slug || 'slug'}</strong>
                 </div>
               </div>
             </div>
 
             {/* Banner Cover Image */}
             <div className={styles.formGroup} style={{ marginBottom: '14px' }}>
-              <label className={styles.label}>কভার / ব্যানার ছবি (ঐচ্ছিক)</label>
+              <label className={styles.label}>à¦•à¦­à¦¾à¦° / à¦¬à§à¦¯à¦¾à¦¨à¦¾à¦° à¦›à¦¬à¦¿ (à¦à¦šà§à¦›à¦¿à¦•)</label>
               <div className={styles.imageUploadBox}>
                 {customPageForm.bannerImage ? (
                   <img src={customPageForm.bannerImage} alt="Banner Preview" style={{ width: '120px', height: '65px', objectFit: 'cover', borderRadius: '6px' }} />
                 ) : (
                   <div style={{ width: '120px', height: '65px', background: '#f1f5f9', border: '1px dashed #cbd5e1', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: '#64748b' }}>
-                    ছবি নেই
+                    à¦›à¦¬à¦¿ à¦¨à§‡à¦‡
                   </div>
                 )}
                 <div>
                   <label className={styles.uploadBtn}>
-                    <MdCloudUpload /> {uploadingField === 'customPageBanner' ? 'আপলোড হচ্ছে...' : 'কভার ছবি আপলোড'}
+                    <MdCloudUpload /> {uploadingField === 'customPageBanner' ? 'à¦†à¦ªà¦²à§‹à¦¡ à¦¹à¦šà§à¦›à§‡...' : 'à¦•à¦­à¦¾à¦° à¦›à¦¬à¦¿ à¦†à¦ªà¦²à§‹à¦¡'}
                     <input 
                       type="file" 
                       accept="image/*" 
@@ -5932,7 +5932,7 @@ const sanitizeForFirestore = (obj) => {
                     type="text" 
                     className={styles.input}
                     style={{ marginTop: '8px', fontSize: '12px' }}
-                    placeholder="অথবা সরাসরি ইমেজ URL পেস্ট করুন"
+                    placeholder="à¦…à¦¥à¦¬à¦¾ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦‡à¦®à§‡à¦œ URL à¦ªà§‡à¦¸à§à¦Ÿ à¦•à¦°à§à¦¨"
                     value={customPageForm.bannerImage}
                     onChange={e => setCustomPageForm({ ...customPageForm, bannerImage: e.target.value })}
                   />
@@ -5944,7 +5944,7 @@ const sanitizeForFirestore = (obj) => {
             <div className={styles.formGroup} style={{ marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                 <label className={styles.label} style={{ margin: 0, fontWeight: 700, color: '#1e293b' }}>
-                  পেজের কনটেন্ট ও ডিজাইন (Content & Design) *
+                  à¦ªà§‡à¦œà§‡à¦° à¦•à¦¨à¦Ÿà§‡à¦¨à§à¦Ÿ à¦“ à¦¡à¦¿à¦œà¦¾à¦‡à¦¨ (Content & Design) *
                 </label>
                 {/* Editor Mode Tabs */}
                 <div style={{ display: 'flex', background: '#f1f5f9', padding: '3px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
@@ -5967,7 +5967,7 @@ const sanitizeForFirestore = (obj) => {
                       transition: 'all 0.2s'
                     }}
                   >
-                    <MdTextFields /> সাধারণ টেক্সট
+                    <MdTextFields /> à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ
                   </button>
                   <button
                     type="button"
@@ -5988,7 +5988,7 @@ const sanitizeForFirestore = (obj) => {
                       transition: 'all 0.2s'
                     }}
                   >
-                    <MdCode /> HTML ও CSS কোড
+                    <MdCode /> HTML à¦“ CSS à¦•à§‹à¦¡
                   </button>
                   <button
                     type="button"
@@ -6009,7 +6009,7 @@ const sanitizeForFirestore = (obj) => {
                       transition: 'all 0.2s'
                     }}
                   >
-                    <MdVisibility /> লাইভ প্রিভিউ
+                    <MdVisibility /> à¦²à¦¾à¦‡à¦­ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰
                   </button>
                 </div>
               </div>
@@ -6017,41 +6017,41 @@ const sanitizeForFirestore = (obj) => {
               {/* Quick Snippets Bar (Visible in HTML mode) */}
               {customPageEditorMode === 'html' && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '8px', padding: '8px 10px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>রেডি কোড স্নপেট:</span>
+                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>à¦°à§‡à¦¡à¦¿ à¦•à§‹à¦¡ à¦¸à§à¦¨à¦ªà§‡à¦Ÿ:</span>
                   <button
                     type="button"
                     onClick={() => insertCodeSnippet(SNIPPET_CARD)}
                     style={{ padding: '4px 9px', fontSize: '11px', background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', borderRadius: '5px', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    + স্টাইলিশ কার্ড
+                    + à¦¸à§à¦Ÿà¦¾à¦‡à¦²à¦¿à¦¶ à¦•à¦¾à¦°à§à¦¡
                   </button>
                   <button
                     type="button"
                     onClick={() => insertCodeSnippet(SNIPPET_GRID)}
                     style={{ padding: '4px 9px', fontSize: '11px', background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: '5px', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    + ২-কলাম গ্রিড
+                    + à§¨-à¦•à¦²à¦¾à¦® à¦—à§à¦°à¦¿à¦¡
                   </button>
                   <button
                     type="button"
                     onClick={() => insertCodeSnippet(SNIPPET_TABLE)}
                     style={{ padding: '4px 9px', fontSize: '11px', background: '#f5f3ff', color: '#6d28d9', border: '1px solid #ddd6fe', borderRadius: '5px', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    + টেবিল
+                    + à¦Ÿà§‡à¦¬à¦¿à¦²
                   </button>
                   <button
                     type="button"
                     onClick={() => insertCodeSnippet(SNIPPET_ALERT)}
                     style={{ padding: '4px 9px', fontSize: '11px', background: '#fffbeb', color: '#b45309', border: '1px solid #fde68a', borderRadius: '5px', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    + অ্যালার্ট বক্স
+                    + à¦…à§à¦¯à¦¾à¦²à¦¾à¦°à§à¦Ÿ à¦¬à¦•à§à¦¸
                   </button>
                   <button
                     type="button"
                     onClick={() => insertCodeSnippet(SNIPPET_VIDEO)}
                     style={{ padding: '4px 9px', fontSize: '11px', background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '5px', cursor: 'pointer', fontWeight: 600 }}
                   >
-                    + ইউটিউব ভিডিও
+                    + à¦‡à¦‰à¦Ÿà¦¿à¦‰à¦¬ à¦­à¦¿à¦¡à¦¿à¦“
                   </button>
                 </div>
               )}
@@ -6060,13 +6060,13 @@ const sanitizeForFirestore = (obj) => {
               {customPageEditorMode === 'preview' ? (
                 <div style={{ border: '2px dashed #0284c7', borderRadius: '10px', padding: '18px', background: '#ffffff', minHeight: '260px', maxHeight: '420px', overflowY: 'auto' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '8px', borderBottom: '1px solid #e2e8f0' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#0284c7' }}>👁️ প্রিভিউ মোড (ওয়েবসাইটে যেমন দেখাবে)</span>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#0284c7' }}>ðŸ‘ï¸ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦®à§‹à¦¡ (à¦“à§Ÿà§‡à¦¬à¦¸à¦¾à¦‡à¦Ÿà§‡ à¦¯à§‡à¦®à¦¨ à¦¦à§‡à¦–à¦¾à¦¬à§‡)</span>
                     <button
                       type="button"
                       onClick={() => setCustomPageEditorMode('html')}
                       style={{ padding: '3px 10px', fontSize: '11px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '4px', cursor: 'pointer', fontWeight: 600 }}
                     >
-                      কোড এডিটরে ফিরুন
+                      à¦•à§‹à¦¡ à¦à¦¡à¦¿à¦Ÿà¦°à§‡ à¦«à¦¿à¦°à§à¦¨
                     </button>
                   </div>
                   {customPageForm.bannerImage && (
@@ -6077,7 +6077,7 @@ const sanitizeForFirestore = (obj) => {
                     />
                   )}
                   <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0f766e', margin: '0 0 14px' }}>
-                    {customPageForm.title || 'পেজের শিরোনাম'}
+                    {customPageForm.title || 'à¦ªà§‡à¦œà§‡à¦° à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®'}
                   </h2>
                   {customPageForm.content ? (
                     /<[a-z][\s\S]*>/i.test(customPageForm.content) ? (
@@ -6092,7 +6092,7 @@ const sanitizeForFirestore = (obj) => {
                     )
                   ) : (
                     <div style={{ textAlign: 'center', padding: '40px 10px', color: '#94a3b8', fontStyle: 'italic', fontSize: '13px' }}>
-                      (কোনো কনটেন্ট লেখা হয়নি। টেক্সট বা HTML কোড লিখুন এবং প্রিভিউ দেখুন)
+                      (à¦•à§‹à¦¨à§‹ à¦•à¦¨à¦Ÿà§‡à¦¨à§à¦Ÿ à¦²à§‡à¦–à¦¾ à¦¹à§Ÿà¦¨à¦¿à¥¤ à¦Ÿà§‡à¦•à§à¦¸à¦Ÿ à¦¬à¦¾ HTML à¦•à§‹à¦¡ à¦²à¦¿à¦–à§à¦¨ à¦à¦¬à¦‚ à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦¦à§‡à¦–à§à¦¨)
                     </div>
                   )}
                 </div>
@@ -6100,7 +6100,7 @@ const sanitizeForFirestore = (obj) => {
                 <div>
                   <textarea 
                     rows={12}
-                    placeholder="<!-- এখানে সম্পূর্ণ HTML এবং CSS কোড লিখুন -->&#10;<style>&#10;  .my-title { color: #0f766e; font-weight: bold; }&#10;</style>&#10;&#10;<div class='my-title'>&#10;  স্বাগতম আমাদের নতুন পেজে&#10;</div>"
+                    placeholder="<!-- à¦à¦–à¦¾à¦¨à§‡ à¦¸à¦®à§à¦ªà§‚à¦°à§à¦£ HTML à¦à¦¬à¦‚ CSS à¦•à§‹à¦¡ à¦²à¦¿à¦–à§à¦¨ -->&#10;<style>&#10;  .my-title { color: #0f766e; font-weight: bold; }&#10;</style>&#10;&#10;<div class='my-title'>&#10;  à¦¸à§à¦¬à¦¾à¦—à¦¤à¦® à¦†à¦®à¦¾à¦¦à§‡à¦° à¦¨à¦¤à§à¦¨ à¦ªà§‡à¦œà§‡&#10;</div>"
                     value={customPageForm.content}
                     onChange={e => setCustomPageForm({ ...customPageForm, content: e.target.value })}
                     style={{
@@ -6119,13 +6119,13 @@ const sanitizeForFirestore = (obj) => {
                     spellCheck="false"
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '11.5px', color: '#64748b' }}>
-                    <span>💡 <strong>টিপস:</strong> আপনি সরাসরি <code>&lt;style&gt;...&lt;/style&gt;</code> ট্যাগ সহ <code>&lt;div&gt;</code>, <code>&lt;table&gt;</code>, <code>&lt;iframe&gt;</code> কোড লিখতে পারেন।</span>
+                    <span>ðŸ’¡ <strong>à¦Ÿà¦¿à¦ªà¦¸:</strong> à¦†à¦ªà¦¨à¦¿ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ <code>&lt;style&gt;...&lt;/style&gt;</code> à¦Ÿà§à¦¯à¦¾à¦— à¦¸à¦¹ <code>&lt;div&gt;</code>, <code>&lt;table&gt;</code>, <code>&lt;iframe&gt;</code> à¦•à§‹à¦¡ à¦²à¦¿à¦–à¦¤à§‡ à¦ªà¦¾à¦°à§‡à¦¨à¥¤</span>
                     <button 
                       type="button" 
                       onClick={() => setCustomPageEditorMode('preview')} 
                       style={{ background: 'none', border: 'none', color: '#0284c7', cursor: 'pointer', fontWeight: 600, textDecoration: 'underline' }}
                     >
-                      প্রিভিউ দেখুন ↗
+                      à¦ªà§à¦°à¦¿à¦­à¦¿à¦‰ à¦¦à§‡à¦–à§à¦¨ â†—
                     </button>
                   </div>
                 </div>
@@ -6134,18 +6134,18 @@ const sanitizeForFirestore = (obj) => {
                   <textarea 
                     className={styles.textarea}
                     rows={8}
-                    placeholder="এখানে পেজের বিস্তারিত বিবরণ লিখুন। নতুন প্যারাগ্রাফ লিখতে এন্টার চাপুন।&#10;টিপস:&#10;# প্রধান শিরোনাম&#10;## উপ-শিরোনাম&#10;* বুলেট পয়েন্ট"
+                    placeholder="à¦à¦–à¦¾à¦¨à§‡ à¦ªà§‡à¦œà§‡à¦° à¦¬à¦¿à¦¸à§à¦¤à¦¾à¦°à¦¿à¦¤ à¦¬à¦¿à¦¬à¦°à¦£ à¦²à¦¿à¦–à§à¦¨à¥¤ à¦¨à¦¤à§à¦¨ à¦ªà§à¦¯à¦¾à¦°à¦¾à¦—à§à¦°à¦¾à¦« à¦²à¦¿à¦–à¦¤à§‡ à¦à¦¨à§à¦Ÿà¦¾à¦° à¦šà¦¾à¦ªà§à¦¨à¥¤&#10;à¦Ÿà¦¿à¦ªà¦¸:&#10;# à¦ªà§à¦°à¦§à¦¾à¦¨ à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®&#10;## à¦‰à¦ª-à¦¶à¦¿à¦°à§‹à¦¨à¦¾à¦®&#10;* à¦¬à§à¦²à§‡à¦Ÿ à¦ªà§Ÿà§‡à¦¨à§à¦Ÿ"
                     value={customPageForm.content}
                     onChange={e => setCustomPageForm({ ...customPageForm, content: e.target.value })}
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '11.5px', color: '#64748b' }}>
-                    <span>পেজের সাধারণ প্যারাগ্রাফ বা বুলেট পয়েন্ট আকারে লিখুন।</span>
+                    <span>à¦ªà§‡à¦œà§‡à¦° à¦¸à¦¾à¦§à¦¾à¦°à¦£ à¦ªà§à¦¯à¦¾à¦°à¦¾à¦—à§à¦°à¦¾à¦« à¦¬à¦¾ à¦¬à§à¦²à§‡à¦Ÿ à¦ªà§Ÿà§‡à¦¨à§à¦Ÿ à¦†à¦•à¦¾à¦°à§‡ à¦²à¦¿à¦–à§à¦¨à¥¤</span>
                     <button 
                       type="button" 
                       onClick={() => setCustomPageEditorMode('html')} 
                       style={{ background: 'none', border: 'none', color: '#0f766e', cursor: 'pointer', fontWeight: 600, textDecoration: 'underline' }}
                     >
-                      HTML/CSS কোড মোডে রূপান্তর করুন ↗
+                      HTML/CSS à¦•à§‹à¦¡ à¦®à§‹à¦¡à§‡ à¦°à§‚à¦ªà¦¾à¦¨à§à¦¤à¦° à¦•à¦°à§à¦¨ â†—
                     </button>
                   </div>
                 </div>
@@ -6162,7 +6162,7 @@ const sanitizeForFirestore = (obj) => {
                 style={{ width: '18px', height: '18px', cursor: 'pointer' }}
               />
               <label htmlFor="pagePublishedCheck" style={{ fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
-                পেজটি পাবলিকলি প্রকাশ করুন (Published)
+                à¦ªà§‡à¦œà¦Ÿà¦¿ à¦ªà¦¾à¦¬à¦²à¦¿à¦•à¦²à¦¿ à¦ªà§à¦°à¦•à¦¾à¦¶ à¦•à¦°à§à¦¨ (Published)
               </label>
             </div>
 
@@ -6174,7 +6174,7 @@ const sanitizeForFirestore = (obj) => {
                 style={{ background: '#64748b' }}
                 onClick={() => setCustomPageModalOpen(false)}
               >
-                বাতিল
+                à¦¬à¦¾à¦¤à¦¿à¦²
               </button>
               <button 
                 type="button" 
@@ -6183,7 +6183,7 @@ const sanitizeForFirestore = (obj) => {
                 onClick={handleSaveCustomPage}
                 disabled={savingCustomPage}
               >
-                <MdCheckCircle /> {savingCustomPage ? 'সংরক্ষণ হচ্ছে...' : (editingCustomPage ? 'পেজ আপডেট করুন' : 'পেজ সংরক্ষণ করুন')}
+                <MdCheckCircle /> {savingCustomPage ? 'à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦¹à¦šà§à¦›à§‡...' : (editingCustomPage ? 'à¦ªà§‡à¦œ à¦†à¦ªà¦¡à§‡à¦Ÿ à¦•à¦°à§à¦¨' : 'à¦ªà§‡à¦œ à¦¸à¦‚à¦°à¦•à§à¦·à¦£ à¦•à¦°à§à¦¨')}
               </button>
             </div>
           </div>

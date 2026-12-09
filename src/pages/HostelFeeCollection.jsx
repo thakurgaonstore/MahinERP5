@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, addDoc, getDocs, doc, getDoc, query, where, orderBy } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, getDoc, query, where, orderBy, limit } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import styles from './InvoiceFeeCollection.module.css';
 import { QRCodeSVG } from 'qrcode.react';

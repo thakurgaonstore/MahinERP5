@@ -31,7 +31,7 @@ import QRCode from 'qrcode';
 const dashboardMemoryCache = new Map();
 
 const DashboardHome = () => {
-  const { userProfile } = useAuth();
+  const { currentUser, userProfile } = useAuth();
   const schoolId = userProfile?.schoolId;
 
   const [stats, setStats] = useState({

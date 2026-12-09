@@ -9,7 +9,8 @@ import {
   query, 
   where, 
   getDocs, 
-  deleteDoc 
+  deleteDoc,
+  limit
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { useAuth } from '../context/AuthContext';

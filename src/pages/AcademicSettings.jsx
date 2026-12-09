@@ -781,21 +781,6 @@ const AcademicSettings = () => {
     saveData(newList, null, null);
   };
 
-  // Subject Handlers
-  const handleAddSubject = () => {
-    if (!subjectForm.className || !subjectForm.nameEn) return alert("Class and Subject Name are required!");
-    const newItem = { id: Date.now().toString(), ...subjectForm };
-    const newList = [...subjects, newItem];
-    setSubjects(newList);
-    setSubjectForm({ className: '', code: '', nameEn: '', nameBn: '' });
-    saveData(null, newList, null);
-  };
-  const handleDeleteSubject = (id) => {
-    const newList = subjects.filter(s => s.id !== id);
-    setSubjects(newList);
-    saveData(null, newList, null);
-  };
-
   // Grading Handlers
   const handleAddGrade = () => {
     if (!gradingForm.grade || gradingForm.point === '') {

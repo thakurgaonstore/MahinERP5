@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { doc, getDoc, collection, query, limit, getDocs } from 'firebase/firestore';
-import { defaultDb, getDedicatedTenantFirebase, switchActiveTenantDb } from '../firebase/config';
+import { db, defaultDb, getDedicatedTenantFirebase, switchActiveTenantDb } from '../firebase/config';
 import { updateSchoolBranding } from '../utils/domainResolver';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { useTeacherAuth } from '../context/TeacherAuthContext';
