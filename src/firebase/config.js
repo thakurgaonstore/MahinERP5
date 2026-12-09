@@ -1,6 +1,18 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, setPersistence, browserLocalPersistence } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+
+const createFastFirestore = (app) => {
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager()
+      })
+    });
+  } catch {
+    return getFirestore(app);
+  }
+};
 
 // Primary Shared Firebase configuration loaded from environment variables (.env.local)
 export const primaryFirebaseConfig = {
@@ -19,7 +31,7 @@ export const defaultAuth = getAuth(defaultApp);
 setPersistence(defaultAuth, browserLocalPersistence).catch(err => {
   console.warn("Failed to set browserLocalPersistence:", err);
 });
-export const defaultDb = getFirestore(defaultApp);
+export const defaultDb = createFastFirestore(defaultApp);
 
 // Active pointer for Multi-Tenant Hybrid architecture
 let activeDb = defaultDb;

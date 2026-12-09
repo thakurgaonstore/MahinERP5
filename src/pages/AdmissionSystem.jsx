@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { collection, addDoc, getDocs, doc, getDoc, updateDoc, deleteDoc, query, where, limit } from 'firebase/firestore';
 import { db } from '../firebase/config';
@@ -8,6 +8,29 @@ import { toast } from 'react-hot-toast';
 import * as XLSX from 'xlsx';
 import { uploadImageSmart } from '../utils/imageUploadHelper';
 import { sendSMS } from '../utils/smsHelper';
+
+// In-memory cache for sub-second tab switches & repeat visits within a session
+const studentsSessionCache = new Map();
+const classesSessionCache = new Map();
+const configSessionCache = new Map();
+
+const isReAdmissionStudent = (std) => {
+  if (!std) return false;
+  const type = String(std.admissionType || '').trim().toLowerCase();
+  return (
+    type === 'readmission' ||
+    type === 're-admission' ||
+    type === 'old' ||
+    type === 'promoted' ||
+    std.isPromoted === true ||
+    (Array.isArray(std.academicHistory) && std.academicHistory.length > 0)
+  );
+};
+
+const isPromotedStudent = (std) => {
+  if (!std) return false;
+  return std.isPromoted === true || (Array.isArray(std.academicHistory) && std.academicHistory.length > 0);
+};
 
 const AdmissionSystem = () => {
   const { userProfile } = useAuth();
@@ -23,6 +46,9 @@ const AdmissionSystem = () => {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [searchRegId, setSearchRegId] = useState('');
   const [filterClass, setFilterClass] = useState('');
+  const [filterAdmissionType, setFilterAdmissionType] = useState('all'); // 'all' | 'new' | 'readmission'
+  const [listSearch, setListSearch] = useState('');
+  const [listDisplayLimit, setListDisplayLimit] = useState(100);
   const [printStudent, setPrintStudent] = useState(null);
   const [schoolConfig, setSchoolConfig] = useState(null);
   const fileInputRef = useRef(null);
@@ -46,6 +72,7 @@ const AdmissionSystem = () => {
   function getInitialForm() {
     return {
       id: '', // Firestore doc ID if editing
+      admissionType: 'new', // 'new' | 'readmission'
       aYear: new Date().getFullYear().toString(),
       aClass: '',
       aSection: '',
@@ -74,10 +101,32 @@ const AdmissionSystem = () => {
 
   const location = useLocation();
 
+  // Parallel initial fetch with instant session/memory cache hydration
   useEffect(() => {
-    fetchClasses();
-    fetchSchoolConfig();
-  }, []);
+    if (!schoolId) return;
+    const cachedCls = classesSessionCache.get(schoolId);
+    if (cachedCls) setClasses(cachedCls);
+    const cachedCfg = configSessionCache.get(schoolId);
+    if (cachedCfg) setSchoolConfig(cachedCfg);
+    const cachedStds = studentsSessionCache.get(schoolId);
+    if (cachedStds) {
+      setStudents(cachedStds);
+    } else {
+      try {
+        const raw = sessionStorage.getItem(`mahinerp_students_${schoolId}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setStudents(parsed);
+        }
+      } catch { /* ignore storage errors */ }
+    }
+
+    Promise.all([
+      fetchClasses(),
+      fetchSchoolConfig(),
+      fetchStudents({ silent: Boolean(cachedStds) })
+    ]);
+  }, [schoolId]);
 
   useEffect(() => {
     if (location.state?.prefillStudent) {
@@ -101,7 +150,9 @@ const AdmissionSystem = () => {
     try {
       const docSnap = await getDoc(doc(db, 'schools', schoolId, 'settings', 'global'));
       if (docSnap.exists()) {
-        setSchoolConfig(docSnap.data());
+        const data = docSnap.data();
+        setSchoolConfig(data);
+        configSessionCache.set(schoolId, data);
       }
     } catch (error) {
       console.error(error);
@@ -109,36 +160,54 @@ const AdmissionSystem = () => {
   };
 
   useEffect(() => {
-    if (activeTab === 'listAdm') {
+    if (activeTab === 'listAdm' && schoolId && students.length === 0) {
       fetchStudents();
     }
-  }, [activeTab]);
+  }, [activeTab, schoolId]);
 
   const fetchClasses = async () => {
     try {
       const docSnap = await getDoc(doc(db, 'schools', schoolId, 'settings', 'academic'));
       if (docSnap.exists()) {
         const data = docSnap.data();
-        setClasses(data.classes || []);
+        const clsList = data.classes || [];
+        setClasses(clsList);
+        classesSessionCache.set(schoolId, clsList);
       }
     } catch (error) {
       console.error("Error fetching classes:", error);
     }
   };
 
-  const fetchStudents = async () => {
-    setLoading(true);
+  const updateStudentsAndCache = (nextListOrUpdater) => {
+    setStudents(prev => {
+      const next = typeof nextListOrUpdater === 'function' ? nextListOrUpdater(prev) : nextListOrUpdater;
+      if (schoolId && Array.isArray(next)) {
+        studentsSessionCache.set(schoolId, next);
+        try {
+          if (next.length <= 1200) {
+            sessionStorage.setItem(`mahinerp_students_${schoolId}`, JSON.stringify(next));
+          }
+        } catch { /* ignore quota limits */ }
+      }
+      return next;
+    });
+  };
+
+  const fetchStudents = async ({ silent = false } = {}) => {
+    if (!schoolId) return;
+    if (!silent) setLoading(true);
     try {
       const querySnapshot = await getDocs(collection(db, 'schools', schoolId, 'students'));
       const list = [];
       querySnapshot.forEach((doc) => {
         list.push({ id: doc.id, ...doc.data() });
       });
-      setStudents(list);
+      updateStudentsAndCache(list);
     } catch (error) {
       console.error("Error fetching students:", error);
     }
-    setLoading(false);
+    if (!silent) setLoading(false);
   };
 
   const handleInputChange = (e) => {
@@ -160,14 +229,30 @@ const AdmissionSystem = () => {
 
   const handleSearchEdit = async () => {
     if (!searchRegId) return alert("Please enter Registration ID");
+    const targetReg = searchRegId.trim().toLowerCase();
+    const localFound = students.find(s => String(s.aRegId || '').trim().toLowerCase() === targetReg);
+    if (localFound) {
+      setFormData({
+        ...getInitialForm(),
+        ...localFound,
+        admissionType: isReAdmissionStudent(localFound) ? 'readmission' : (localFound.admissionType || 'new')
+      });
+      setPhotoPreview(localFound.photoUrl || null);
+      return;
+    }
+
     setLoading(true);
     try {
       const q = query(collection(db, 'schools', schoolId, 'students'), where('aRegId', '==', searchRegId.trim()), limit(1));
       const snap = await getDocs(q);
       if (!snap.empty) {
         const found = { id: snap.docs[0].id, ...snap.docs[0].data() };
-        setFormData(found);
-        setPhotoPreview(found.photoUrl);
+        setFormData({
+          ...getInitialForm(),
+          ...found,
+          admissionType: isReAdmissionStudent(found) ? 'readmission' : (found.admissionType || 'new')
+        });
+        setPhotoPreview(found.photoUrl || null);
       } else {
         alert("Student not found!");
       }
@@ -179,6 +264,13 @@ const AdmissionSystem = () => {
 
   const handleSearchPrint = async () => {
     if (!searchRegId) return alert("Please enter Registration ID");
+    const targetReg = searchRegId.trim().toLowerCase();
+    const localFound = students.find(s => String(s.aRegId || '').trim().toLowerCase() === targetReg);
+    if (localFound) {
+      setPrintStudent(localFound);
+      return;
+    }
+
     setLoading(true);
     try {
       const q = query(collection(db, 'schools', schoolId, 'students'), where('aRegId', '==', searchRegId.trim()), limit(1));
@@ -250,10 +342,15 @@ const AdmissionSystem = () => {
     
     try {
       if (activeTab === 'newAdm') {
-        const studentData = { ...formData };
+        const studentData = {
+          ...formData,
+          admissionType: formData.admissionType || 'new',
+          createdAt: new Date().toISOString()
+        };
         delete studentData.id; // Don't save the empty id field
         
-        await addDoc(collection(db, 'schools', schoolId, 'students'), studentData);
+        const addedRef = await addDoc(collection(db, 'schools', schoolId, 'students'), studentData);
+        updateStudentsAndCache(prev => [{ id: addedRef.id, ...studentData }, ...prev]);
 
         // --- Auto Send Admission SMS ---
         try {
@@ -298,6 +395,7 @@ const AdmissionSystem = () => {
         delete studentData.id;
         
         await updateDoc(docRef, studentData);
+        updateStudentsAndCache(prev => prev.map(s => (s.id === formData.id ? { ...s, ...studentData, id: formData.id } : s)));
         alert('Student data updated successfully!');
       }
     } catch (error) {
@@ -311,7 +409,7 @@ const AdmissionSystem = () => {
     if (!window.confirm(`Are you sure you want to permanently delete ${studentName}?`)) return;
     try {
       await deleteDoc(doc(db, 'schools', schoolId, 'students', studentId));
-      setStudents(prev => prev.filter(s => s.id !== studentId));
+      updateStudentsAndCache(prev => prev.filter(s => s.id !== studentId));
       alert("Student deleted successfully!");
     } catch (e) {
       console.error(e);
@@ -348,15 +446,22 @@ const AdmissionSystem = () => {
           promotedAt: new Date().toISOString()
         };
 
-        return updateDoc(docRef, { 
+        const promoUpdates = { 
           aClass: promoDestClass,
           aSection: promoDestSection || '',
           aYear: promoDestYear,
+          admissionType: 'readmission',
+          isPromoted: true,
+          lastPromotedAt: new Date().toISOString(),
           academicHistory: [...prevHist, newHistEntry]
-        });
+        };
+
+        return updateDoc(docRef, promoUpdates).then(() => ({ studentId, promoUpdates }));
       });
-      await Promise.all(promises);
-      toast.success(`সফলভাবে ${selectedPromoStudents.length} জন শিক্ষার্থীকে ${promoDestClass} এ প্রমোশন দেওয়া হয়েছে!`);
+      const updatedResults = await Promise.all(promises);
+      const promoMap = new Map(updatedResults.map(r => [r.studentId, r.promoUpdates]));
+      updateStudentsAndCache(prev => prev.map(s => (promoMap.has(s.id) ? { ...s, ...promoMap.get(s.id) } : s)));
+      toast.success(`সফলভাবে ${selectedPromoStudents.length} জন শিক্ষার্থীকে ${promoDestClass} এ প্রমোশন দেওয়া হয়েছে! (রি-এডমিশন কার্ডে যুক্ত হয়েছে)`);
       // clear selection
       setPromoSourceClass('');
       setPromoSourceSection('');
@@ -500,7 +605,13 @@ const AdmissionSystem = () => {
           if(!admDate) admDate = new Date().toISOString().split('T')[0];
           // attempt to convert DD-MM-YYYY to YYYY-MM-DD if needed, but keeping text is fine for display
 
+          const rawType = String(row.AdmissionType || row.Type || '').trim().toLowerCase();
+          const admType = (rawType === 'readmission' || rawType === 're-admission' || rawType === 'old' || rawType === 'promoted')
+            ? 'readmission'
+            : 'new';
+
           const studentData = {
+            admissionType: admType,
             aYear: (row.Year || new Date().getFullYear()).toString(),
             aClass: row.Class.toString(),
             aSection: (row.Section || '').toString(),
@@ -550,7 +661,7 @@ const AdmissionSystem = () => {
         setBulkStats({ success: successCount, error: errorCount });
         alert(`Bulk Upload Complete!\nSuccess: ${successCount}\nFailed: ${errorCount}`);
         setBulkFile(null);
-        // refresh list if needed
+        fetchStudents({ silent: true });
       };
       reader.readAsArrayBuffer(bulkFile);
     } catch(err) {
@@ -565,9 +676,124 @@ const AdmissionSystem = () => {
   const availableSections = formData.aClass ? 
     (classes.filter(c => c.name === formData.aClass && c.section).map(c => c.section)) : [];
 
+  const admissionSummary = useMemo(() => {
+    let newCount = 0;
+    let reAdmissionCount = 0;
+    let promotedCount = 0;
+    for (let i = 0; i < students.length; i++) {
+      const std = students[i];
+      if (isReAdmissionStudent(std)) {
+        reAdmissionCount++;
+        if (isPromotedStudent(std)) promotedCount++;
+      } else {
+        newCount++;
+      }
+    }
+    return { newCount, reAdmissionCount, promotedCount, total: students.length };
+  }, [students]);
+
+  const filteredListStudents = useMemo(() => {
+    const q = listSearch.trim().toLowerCase();
+    return students.filter(std => {
+      if (filterClass && std.aClass !== filterClass) return false;
+      const isReAdm = isReAdmissionStudent(std);
+      if (filterAdmissionType === 'new' && isReAdm) return false;
+      if (filterAdmissionType === 'readmission' && !isReAdm) return false;
+      if (q) {
+        const hay = `${std.aNameEn || ''} ${std.aNameBn || ''} ${std.aRegId || ''} ${std.aRoll || ''} ${std.aMobile || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [students, filterClass, filterAdmissionType, listSearch]);
+
+  const visibleListStudents = useMemo(
+    () => filteredListStudents.slice(0, listDisplayLimit),
+    [filteredListStudents, listDisplayLimit]
+  );
+
   return (
     <div>
-      <div className={styles.tabContainer} style={{ flexWrap: 'wrap', marginTop: '20px' }}>
+      {/* 2 Summary Cards: New Admission vs Re-Admission & Promotion */}
+      <div className="no-print" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginTop: '14px', marginBottom: '16px' }}>
+        <div
+          onClick={() => {
+            setFilterAdmissionType(prev => (activeTab === 'listAdm' && prev === 'new' ? 'all' : 'new'));
+            setActiveTab('listAdm');
+            setListDisplayLimit(100);
+          }}
+          style={{
+            background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+            color: '#ffffff',
+            borderRadius: '14px',
+            padding: '18px 22px',
+            cursor: 'pointer',
+            boxShadow: filterAdmissionType === 'new' && activeTab === 'listAdm'
+              ? '0 0 0 4px rgba(16, 185, 129, 0.35), 0 10px 24px rgba(5, 150, 105, 0.25)'
+              : '0 6px 18px rgba(5, 150, 105, 0.18)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+          }}
+          title="নতুন ভর্তিকৃত শিক্ষার্থীদের তালিকা দেখতে ক্লিক করুন"
+        >
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: '700', opacity: 0.92, letterSpacing: '0.2px' }}>
+              🆕 নতুন ভর্তি শিক্ষার্থী (New Admission)
+            </div>
+            <div style={{ fontSize: '32px', fontWeight: '900', margin: '4px 0 2px', lineHeight: 1.1 }}>
+              {admissionSummary.newCount} <span style={{ fontSize: '15px', fontWeight: '600' }}>জন</span>
+            </div>
+            <div style={{ fontSize: '12px', opacity: 0.9 }}>
+              মোট {admissionSummary.total} জন শিক্ষার্থীর মধ্যে নতুন ভর্তি • তালিকা দেখতে ক্লিক করুন
+            </div>
+          </div>
+          <div style={{ fontSize: '36px', background: 'rgba(255,255,255,0.18)', width: '58px', height: '58px', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            🎓
+          </div>
+        </div>
+
+        <div
+          onClick={() => {
+            setFilterAdmissionType(prev => (activeTab === 'listAdm' && prev === 'readmission' ? 'all' : 'readmission'));
+            setActiveTab('listAdm');
+            setListDisplayLimit(100);
+          }}
+          style={{
+            background: 'linear-gradient(135deg, #4f46e5 0%, #3730a3 100%)',
+            color: '#ffffff',
+            borderRadius: '14px',
+            padding: '18px 22px',
+            cursor: 'pointer',
+            boxShadow: filterAdmissionType === 'readmission' && activeTab === 'listAdm'
+              ? '0 0 0 4px rgba(99, 102, 241, 0.35), 0 10px 24px rgba(79, 70, 229, 0.25)'
+              : '0 6px 18px rgba(79, 70, 229, 0.18)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            transition: 'transform 0.15s ease, box-shadow 0.15s ease'
+          }}
+          title="রি-এডমিশন ও প্রমোশনপ্রাপ্ত শিক্ষার্থীদের তালিকা দেখতে ক্লিক করুন"
+        >
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: '700', opacity: 0.92, letterSpacing: '0.2px' }}>
+              🔄 পুরাতন / রি-এডমিশন (প্রমোশনসহ)
+            </div>
+            <div style={{ fontSize: '32px', fontWeight: '900', margin: '4px 0 2px', lineHeight: 1.1 }}>
+              {admissionSummary.reAdmissionCount} <span style={{ fontSize: '15px', fontWeight: '600' }}>জন</span>
+            </div>
+            <div style={{ fontSize: '12px', opacity: 0.9 }}>
+              প্রমোশন: {admissionSummary.promotedCount} জন • রি-এডমিশন: {Math.max(0, admissionSummary.reAdmissionCount - admissionSummary.promotedCount)} জন • ক্লিক করুন
+            </div>
+          </div>
+          <div style={{ fontSize: '36px', background: 'rgba(255,255,255,0.18)', width: '58px', height: '58px', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            🔄
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.tabContainer} style={{ flexWrap: 'wrap', marginTop: '6px' }}>
         <button className={`${styles.tabBtn} ${activeTab === 'newAdm' ? styles.active : ''}`} onClick={() => { setActiveTab('newAdm'); setFormData(getInitialForm()); setPhotoPreview(null); }}>Admission</button>
         <button className={`${styles.tabBtn} ${activeTab === 'editAdm' ? styles.active : ''}`} onClick={() => setActiveTab('editAdm')}>Update Info</button>
         <button className={`${styles.tabBtn} ${activeTab === 'listAdm' ? styles.active : ''}`} onClick={() => setActiveTab('listAdm')}>Student List</button>
@@ -594,6 +820,13 @@ const AdmissionSystem = () => {
 
           <form onSubmit={handleFormSubmit}>
             <div className={styles.formGrid}>
+              <div className={styles.formGroup}>
+                <label>ভর্তির ধরন *</label>
+                <select name="admissionType" value={formData.admissionType || 'new'} onChange={handleInputChange} required>
+                  <option value="new">🆕 নতুন ভর্তি (New Admission)</option>
+                  <option value="readmission">🔄 পুরাতন / রি-এডমিশন (Re-Admission)</option>
+                </select>
+              </div>
               <div className={styles.formGroup}>
                 <label>শিক্ষাবর্ষ *</label>
                 <input type="text" name="aYear" value={formData.aYear} onChange={handleInputChange} required />
@@ -729,13 +962,33 @@ const AdmissionSystem = () => {
 
       {activeTab === 'listAdm' && (
         <div className={styles.card}>
-          <div className={`${styles.cardTitle} no-print`} style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>সকল শিক্ষার্থীর তালিকা</span>
-            <div style={{ display: 'flex', gap: '10px' }}>
+          <div className={`${styles.cardTitle} no-print`} style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '20px', borderBottom: '2px solid #e2e8f0', paddingBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+            <span>
+              সকল শিক্ষার্থীর তালিকা ({filteredListStudents.length} জন)
+              {filterAdmissionType === 'new' && <span style={{ marginLeft: '8px', fontSize: '12px', background: '#d1fae5', color: '#065f46', padding: '3px 10px', borderRadius: '999px' }}>🆕 নতুন ভর্তি</span>}
+              {filterAdmissionType === 'readmission' && <span style={{ marginLeft: '8px', fontSize: '12px', background: '#e0e7ff', color: '#3730a3', padding: '3px 10px', borderRadius: '999px' }}>🔄 রি-এডমিশন ও প্রমোশন</span>}
+            </span>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <input
+                type="text"
+                placeholder="নাম, রোল, আইডি বা মোবাইল দিয়ে খুঁজুন..."
+                value={listSearch}
+                onChange={(e) => { setListSearch(e.target.value); setListDisplayLimit(100); }}
+                style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1', minWidth: '210px', fontSize: '13px' }}
+              />
+              <select
+                style={{ padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: '600', fontSize: '13px' }}
+                value={filterAdmissionType}
+                onChange={(e) => { setFilterAdmissionType(e.target.value); setListDisplayLimit(100); }}
+              >
+                <option value="all">সকল ধরন ({admissionSummary.total})</option>
+                <option value="new">🆕 নতুন ভর্তি ({admissionSummary.newCount})</option>
+                <option value="readmission">🔄 রি-এডমিশন / প্রমোশন ({admissionSummary.reAdmissionCount})</option>
+              </select>
               <select 
                 style={{ padding: '8px', borderRadius: '5px', border: '1px solid #ccc' }}
                 value={filterClass}
-                onChange={(e) => setFilterClass(e.target.value)}
+                onChange={(e) => { setFilterClass(e.target.value); setListDisplayLimit(100); }}
               >
                 <option value="">All Classes</option>
                 {Array.isArray(classes) ? classes.map((c, i) => {
@@ -745,6 +998,7 @@ const AdmissionSystem = () => {
                   return <option key={key} value={className}>{className}{classSection}</option>;
                 }) : null}
               </select>
+              <button onClick={() => fetchStudents()} style={{ padding: '8px 12px', background: '#f1f5f9', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }} title="তালিকা রিফ্রেশ করুন">🔄</button>
               <button onClick={handlePrint} style={{ padding: '8px 15px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold' }}>🖨️ Print List</button>
             </div>
           </div>
@@ -757,55 +1011,92 @@ const AdmissionSystem = () => {
                 <p style={{ margin: '5px 0' }}>{schoolConfig?.addressEn || schoolConfig?.addressBn || 'School Address'}</p>
                 <p style={{ margin: '0' }}>Mobile: {schoolConfig?.phone || 'N/A'}</p>
                 <h3 style={{ marginTop: '15px', borderBottom: '1px solid #ccc', display: 'inline-block', paddingBottom: '5px' }}>
-                  Student List {filterClass ? `- Class ${filterClass}` : '- All Classes'}
+                  Student List {filterClass ? `- Class ${filterClass}` : '- All Classes'} {filterAdmissionType === 'new' ? '(নতুন ভর্তি)' : filterAdmissionType === 'readmission' ? '(রি-এডমিশন ও প্রমোশন)' : ''}
                 </h3>
               </div>
             </div>
 
-            {loading ? (
+            {loading && students.length === 0 ? (
               <p className="no-print">Loading students...</p>
             ) : (
-              <div style={{ overflowX: 'auto', border: '1.5px solid #cbd5e1', borderRadius: '12px', background: '#ffffff' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px', color: '#0f172a', background: '#ffffff' }}>
-                  <thead>
-                    <tr style={{ background: '#004d99', color: '#ffffff', borderBottom: '2px solid #002244' }}>
-                      <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Reg ID</th>
-                      <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Name</th>
-                      <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Class</th>
-                      <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Roll</th>
-                      <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Mobile</th>
-                      <th className="no-print" style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {students.filter(std => filterClass ? std.aClass === filterClass : true).map(std => (
-                      <tr key={std.id} style={{ borderBottom: '1px solid #e2e8f0', color: '#0f172a' }}>
-                        <td style={{ padding: '14px 16px', fontWeight: '800', color: '#0f172a' }}>{std.aRegId}</td>
-                        <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '700' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            {std.photoUrl && <img src={std.photoUrl} alt="std" style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #cbd5e1' }} className="no-print" />}
-                            <span style={{ color: '#0f172a', fontWeight: '700' }}>{std.aNameEn || std.aNameBn}</span>
-                          </div>
-                        </td>
-                        <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '700' }}>
-                          <span style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', padding: '3px 10px', borderRadius: '12px', fontSize: '12.5px', fontWeight: '800' }}>
-                            {std.aClass} {std.aSection && `(${std.aSection})`}
-                          </span>
-                        </td>
-                        <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '700' }}>{std.aRoll}</td>
-                        <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '600' }}>{std.aMobile || '-'}</td>
-                        <td className="no-print" style={{ padding: '14px 16px' }}>
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <button onClick={() => { setActiveTab('editAdm'); setSearchRegId(std.aRegId); }} style={{ padding: '6px 14px', background: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700', fontSize: '12px' }}>Edit</button>
-                            <button onClick={() => handleDeleteStudent(std.id, std.aNameEn)} style={{ padding: '6px 14px', background: '#dc2626', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700', fontSize: '12px' }}>Delete</button>
-                          </div>
-                        </td>
+              <>
+                <div style={{ overflowX: 'auto', border: '1.5px solid #cbd5e1', borderRadius: '12px', background: '#ffffff' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '860px', color: '#0f172a', background: '#ffffff' }}>
+                    <thead>
+                      <tr style={{ background: '#004d99', color: '#ffffff', borderBottom: '2px solid #002244' }}>
+                        <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Reg ID</th>
+                        <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Name</th>
+                        <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Type</th>
+                        <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Class</th>
+                        <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Roll</th>
+                        <th style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Mobile</th>
+                        <th className="no-print" style={{ padding: '14px 16px', color: '#ffffff', fontWeight: '800', fontSize: '13px', textTransform: 'uppercase' }}>Action</th>
                       </tr>
-                    ))}
-                    {students.filter(std => filterClass ? std.aClass === filterClass : true).length === 0 && <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontWeight: '600' }}>কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {visibleListStudents.map(std => {
+                        const isReAdm = isReAdmissionStudent(std);
+                        const isProm = isPromotedStudent(std);
+                        return (
+                          <tr key={std.id} style={{ borderBottom: '1px solid #e2e8f0', color: '#0f172a' }}>
+                            <td style={{ padding: '14px 16px', fontWeight: '800', color: '#0f172a' }}>{std.aRegId}</td>
+                            <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '700' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                {std.photoUrl && <img src={std.photoUrl} alt="std" loading="lazy" style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #cbd5e1' }} className="no-print" />}
+                                <span style={{ color: '#0f172a', fontWeight: '700' }}>{std.aNameEn || std.aNameBn}</span>
+                              </div>
+                            </td>
+                            <td style={{ padding: '14px 16px' }}>
+                              <span style={{
+                                padding: '3px 10px',
+                                borderRadius: '999px',
+                                fontSize: '11.5px',
+                                fontWeight: '800',
+                                background: isReAdm ? '#e0e7ff' : '#d1fae5',
+                                color: isReAdm ? '#3730a3' : '#065f46',
+                                border: `1px solid ${isReAdm ? '#c7d2fe' : '#a7f3d0'}`,
+                                whiteSpace: 'nowrap'
+                              }}>
+                                {isProm ? '🚀 প্রমোশন / রি-এডমিশন' : isReAdm ? '🔄 রি-এডমিশন' : '🆕 নতুন ভর্তি'}
+                              </span>
+                            </td>
+                            <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '700' }}>
+                              <span style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', padding: '3px 10px', borderRadius: '12px', fontSize: '12.5px', fontWeight: '800' }}>
+                                {std.aClass} {std.aSection && `(${std.aSection})`}
+                              </span>
+                            </td>
+                            <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '700' }}>{std.aRoll}</td>
+                            <td style={{ padding: '14px 16px', color: '#0f172a', fontWeight: '600' }}>{std.aMobile || '-'}</td>
+                            <td className="no-print" style={{ padding: '14px 16px' }}>
+                              <div style={{ display: 'flex', gap: '8px' }}>
+                                <button onClick={() => { setActiveTab('editAdm'); setSearchRegId(std.aRegId); setFormData({ ...getInitialForm(), ...std, admissionType: isReAdm ? 'readmission' : 'new' }); setPhotoPreview(std.photoUrl || null); }} style={{ padding: '6px 14px', background: '#2563eb', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700', fontSize: '12px' }}>Edit</button>
+                                <button onClick={() => handleDeleteStudent(std.id, std.aNameEn)} style={{ padding: '6px 14px', background: '#dc2626', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700', fontSize: '12px' }}>Delete</button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {visibleListStudents.length === 0 && <tr><td colSpan="7" style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontWeight: '600' }}>কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                {filteredListStudents.length > visibleListStudents.length && (
+                  <div className="no-print" style={{ textAlign: 'center', marginTop: '14px', display: 'flex', gap: '10px', justifyContent: 'center' }}>
+                    <button
+                      onClick={() => setListDisplayLimit(prev => prev + 150)}
+                      style={{ padding: '8px 18px', background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' }}
+                    >
+                      আরও ১৫০ জন দেখুন ({visibleListStudents.length}/{filteredListStudents.length})
+                    </button>
+                    <button
+                      onClick={() => setListDisplayLimit(filteredListStudents.length)}
+                      style={{ padding: '8px 18px', background: '#f8fafc', color: '#0f172a', border: '1px solid #cbd5e1', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' }}
+                    >
+                      সবগুলো দেখুন ({filteredListStudents.length})
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>

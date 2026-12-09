@@ -4,6 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import styles from './DashboardLayout.module.css';
 import { useAuth } from '../context/AuthContext';
+import { prefetchDashboardRoute, scheduleCoreRoutePrefetch } from '../utils/routePrefetch';
 
 // Importing Icons (Make sure react-icons is installed)
 import { 
@@ -196,6 +197,12 @@ const DashboardLayout = () => {
     return true;
   });
 
+  // Background-prefetch core route chunks when idle so first clicks load instantaneously
+  useEffect(() => {
+    if (!userProfile?.schoolId) return;
+    return scheduleCoreRoutePrefetch(navLinks.map(l => l.path));
+  }, [userProfile?.schoolId]);
+
   // Check if current route is restricted for this role
   const currentSubPath = location.pathname.replace('/dashboard', '').replace('/', '');
   const isRouteRestricted = (() => {
@@ -244,6 +251,8 @@ const DashboardLayout = () => {
             <NavLink
               key={link.path}
               to={link.path}
+              onMouseEnter={() => prefetchDashboardRoute(link.path)}
+              onFocus={() => prefetchDashboardRoute(link.path)}
               onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) => 
                 isActive ? `${styles.navItem} ${styles.active}` : styles.navItem

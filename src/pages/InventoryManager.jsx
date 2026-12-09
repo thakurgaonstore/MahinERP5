@@ -100,10 +100,11 @@ const InventoryManager = () => {
   const [stockOutReason, setStockOutReason] = useState('Damaged / Broken Goods');
   const [stockOutDate, setStockOutDate] = useState(() => new Date().toISOString().split('T')[0]);
 
-  // 4. Sales State
+  // 4. Sales State (Supports Single & Multi-Item Cart Invoice)
   const [sellItem, setSellItem] = useState('');
-  const [sellQty, setSellQty] = useState('');
+  const [sellQty, setSellQty] = useState('1');
   const [sellPrice, setSellPrice] = useState('');
+  const [saleCart, setSaleCart] = useState([]);
   const [sellFund, setSellFund] = useState('');
   const [saleType, setSaleType] = useState('cash'); // 'cash' | 'credit'
   const [selectedStudentId, setSelectedStudentId] = useState('');
@@ -509,65 +510,209 @@ const InventoryManager = () => {
   const handleItemSelectForSale = (itemId) => {
     setSellItem(itemId);
     const item = items.find(i => i.id === itemId);
-    if (item && sellQty) {
-      setSellPrice((Number(sellQty) * (item.unitPrice || 0)).toString());
+    const qtyToUse = Number(sellQty || 1);
+    if (item) {
+      if (!sellQty) setSellQty('1');
+      setSellPrice((qtyToUse * (item.unitPrice || 0)).toString());
     }
   };
 
   const handleQtyChangeForSale = (qty) => {
     setSellQty(qty);
     const item = items.find(i => i.id === sellItem);
-    if (item && qty) {
+    if (item && qty !== '') {
       setSellPrice((Number(qty) * (item.unitPrice || 0)).toString());
+    } else if (qty === '') {
+      setSellPrice('');
     }
   };
 
-  // Execute Sale (Cash or Credit)
-  const handleSellStock = async (e) => {
+  const cartGrandTotal = useMemo(
+    () => saleCart.reduce((sum, c) => sum + (Number(c.totalPrice) || 0), 0),
+    [saleCart]
+  );
+
+  // Add selected item to multi-item invoice cart
+  const handleAddToSaleCart = () => {
+    if (!sellItem) return alert('Please select an item to add!');
+    const item = items.find(i => i.id === sellItem);
+    if (!item) return;
+
+    const addQty = Number(sellQty || 1);
+    if (addQty <= 0) return alert('Quantity must be greater than 0!');
+
+    const existingIdx = saleCart.findIndex(c => c.itemId === item.id);
+    const alreadyInCartQty = existingIdx >= 0 ? Number(saleCart[existingIdx].qty) : 0;
+    const totalRequestedQty = alreadyInCartQty + addQty;
+
+    if ((item.qty || 0) < totalRequestedQty) {
+      return alert(`Insufficient stock for "${item.name}"! Available: ${item.qty || 0}, Already in invoice: ${alreadyInCartQty}`);
+    }
+
+    const linePrice = sellPrice !== '' ? Number(sellPrice) : addQty * Number(item.unitPrice || 0);
+    if (existingIdx >= 0) {
+      setSaleCart(prev => prev.map((c, idx) => {
+        if (idx !== existingIdx) return c;
+        const newQty = c.qty + addQty;
+        const newTotal = Number(c.totalPrice) + linePrice;
+        return {
+          ...c,
+          qty: newQty,
+          unitPrice: newQty > 0 ? Math.round((newTotal / newQty) * 100) / 100 : c.unitPrice,
+          totalPrice: newTotal
+        };
+      }));
+    } else {
+      setSaleCart(prev => [
+        ...prev,
+        {
+          itemId: item.id,
+          itemName: item.name,
+          category: item.category || 'General',
+          qty: addQty,
+          unitPrice: addQty > 0 ? Math.round((linePrice / addQty) * 100) / 100 : (item.unitPrice || 0),
+          totalPrice: linePrice,
+          availableStock: Number(item.qty || 0)
+        }
+      ]);
+    }
+
+    setSellQty('1');
+    setSellPrice('');
+    setSellItem('');
+  };
+
+  const handleUpdateCartItemQty = (itemId, rawQty) => {
+    const newQty = Math.max(1, Number(rawQty || 1));
+    const stockItem = items.find(i => i.id === itemId);
+    const maxStock = Number(stockItem?.qty ?? 999999);
+    if (newQty > maxStock) {
+      return alert(`Maximum available stock for "${stockItem?.name || 'item'}" is ${maxStock} units!`);
+    }
+    setSaleCart(prev => prev.map(c => {
+      if (c.itemId !== itemId) return c;
+      const baseUnitPrice = Number(stockItem?.unitPrice ?? c.unitPrice ?? 0);
+      return { ...c, qty: newQty, unitPrice: baseUnitPrice, totalPrice: Math.round(newQty * baseUnitPrice * 100) / 100 };
+    }));
+  };
+
+  const handleUpdateCartItemPrice = (itemId, rawPrice) => {
+    const newTotal = Math.max(0, Number(rawPrice || 0));
+    setSaleCart(prev => prev.map(c => {
+      if (c.itemId !== itemId) return c;
+      return {
+        ...c,
+        totalPrice: newTotal,
+        unitPrice: c.qty > 0 ? Math.round((newTotal / c.qty) * 100) / 100 : c.unitPrice
+      };
+    }));
+  };
+
+  const handleRemoveFromCart = (itemId) => {
+    setSaleCart(prev => prev.filter(c => c.itemId !== itemId));
+  };
+
+  // Execute Sale (Cash or Credit — Single or Multi-Item Invoice)
+  const handleSellStock = async (e, shouldPrint = false) => {
     if (e) e.preventDefault();
-    if (!sellItem || !sellQty || !sellPrice) {
-      return alert('Please specify item, quantity, and total selling price!');
+
+    // Build effective item list: use cart items + (if user selected a pending item not yet added, include it seamlessly)
+    let effectiveCart = [...saleCart];
+    if (sellItem && Number(sellQty || 0) > 0 && sellPrice !== '') {
+      const pendingItem = items.find(i => i.id === sellItem);
+      if (pendingItem) {
+        const pQty = Number(sellQty);
+        const pPrice = Number(sellPrice);
+        const existingIdx = effectiveCart.findIndex(c => c.itemId === pendingItem.id);
+        if (existingIdx >= 0) {
+          effectiveCart[existingIdx] = {
+            ...effectiveCart[existingIdx],
+            qty: effectiveCart[existingIdx].qty + pQty,
+            totalPrice: effectiveCart[existingIdx].totalPrice + pPrice
+          };
+        } else {
+          effectiveCart.push({
+            itemId: pendingItem.id,
+            itemName: pendingItem.name,
+            category: pendingItem.category || 'General',
+            qty: pQty,
+            unitPrice: pQty > 0 ? Math.round((pPrice / pQty) * 100) / 100 : (pendingItem.unitPrice || 0),
+            totalPrice: pPrice
+          });
+        }
+      }
+    }
+
+    if (effectiveCart.length === 0) {
+      return alert('Please add at least one item to the invoice!');
+    }
+
+    // Re-validate stock across all items in the invoice before processing
+    for (const c of effectiveCart) {
+      const liveItem = items.find(i => i.id === c.itemId);
+      if (!liveItem) return alert(`Item "${c.itemName}" not found in inventory!`);
+      if ((liveItem.qty || 0) < Number(c.qty)) {
+        return alert(`Insufficient stock for "${c.itemName}"! Current stock: ${liveItem.qty || 0} units`);
+      }
     }
 
     try {
-      const item = items.find(i => i.id === sellItem);
-      if (!item) return;
-
-      const sQty = Number(sellQty);
-      if ((item.qty || 0) < sQty) {
-        return alert(`Insufficient stock! Current stock: ${item.qty} units`);
-      }
-
-      const totalPrice = Number(sellPrice);
+      const totalPrice = effectiveCart.reduce((sum, c) => sum + Number(c.totalPrice || 0), 0);
+      const totalUnits = effectiveCart.reduce((sum, c) => sum + Number(c.qty || 0), 0);
       const sellerDisplay = getStaffDisplay();
       const txDate = saleDate || new Date().toISOString().split('T')[0];
+      const invoiceNo = `INV-${Date.now().toString().slice(-6)}`;
+      const itemsSummary = effectiveCart.map(c => `${c.itemName} x${c.qty}`).join(', ');
+      const displayItemName = effectiveCart.length === 1
+        ? effectiveCart[0].itemName
+        : `${effectiveCart[0].itemName} (+${effectiveCart.length - 1} more)`;
+      const cartItemsPayload = effectiveCart.map(c => ({
+        itemId: c.itemId,
+        itemName: c.itemName,
+        category: c.category || 'General',
+        qty: Number(c.qty),
+        unitPrice: Number(c.unitPrice) || (Number(c.qty) > 0 ? Math.round((Number(c.totalPrice) / Number(c.qty)) * 100) / 100 : 0),
+        totalAmount: Number(c.totalPrice)
+      }));
+
+      let createdReceiptData = null;
 
       if (saleType === 'cash') {
         if (!sellFund) return alert('Please select deposit fund for cash receipt!');
-        const newQty = item.qty - sQty;
-        await updateDoc(doc(db, 'schools', schoolId, 'inventory', item.id), { qty: newQty });
 
-        // Accounts income
+        // Deduct stock for all items in parallel
+        await Promise.all(
+          effectiveCart.map(c => {
+            const liveItem = items.find(i => i.id === c.itemId);
+            const newQty = Number(liveItem.qty || 0) - Number(c.qty);
+            return updateDoc(doc(db, 'schools', schoolId, 'inventory', c.itemId), { qty: newQty });
+          })
+        );
+
+        // Single consolidated Accounts income entry
         await syncTransactionToAccounts(db, schoolId, {
           type: 'Income',
           category: 'Inventory Sales',
           amount: totalPrice,
           fund: sellFund,
-          desc: `Cash Sale: ${sQty}x ${item.name} (${cashCustomerName || 'Counter Sale'})`,
-          ref: `INV-SALE-${Date.now().toString().slice(-4)}`,
+          desc: `Cash Sale (${invoiceNo}): ${itemsSummary} (${cashCustomerName || 'Counter Sale'})`,
+          ref: invoiceNo,
           date: txDate,
           entryBy: sellerDisplay
         });
 
-        // Inventory log
-        await addDoc(collection(db, 'schools', schoolId, 'inventory_logs'), {
+        // Single consolidated Inventory Invoice Log
+        const logPayload = {
+          invoiceNo,
           type: 'sale',
           actionName: 'Cash Sale',
-          itemId: item.id,
-          itemName: item.name,
-          category: item.category || 'General',
-          qty: sQty,
-          unitPrice: totalPrice / sQty,
+          itemId: effectiveCart[0].itemId,
+          itemName: displayItemName,
+          itemsSummary,
+          items: cartItemsPayload,
+          category: effectiveCart.length === 1 ? effectiveCart[0].category : 'Multi-Item Sale',
+          qty: totalUnits,
+          unitPrice: totalUnits > 0 ? Math.round(totalPrice / totalUnits) : 0,
           totalAmount: totalPrice,
           paidAmount: totalPrice,
           dueAmount: 0,
@@ -579,22 +724,32 @@ const InventoryManager = () => {
           month: Number(txDate.split('-')[1]),
           entryBy: sellerDisplay,
           createdAt: new Date().toISOString()
-        });
+        };
+        await addDoc(collection(db, 'schools', schoolId, 'inventory_logs'), logPayload);
+        createdReceiptData = logPayload;
 
-        alert('Cash sale completed and income credited to Accounts!');
+        alert(`Cash invoice (${invoiceNo}) with ${effectiveCart.length} item(s) completed! Total: ৳${totalPrice}`);
       } else {
-        // Credit sale to student
+        // Credit sale to student (Single consolidated invoice + dues entry)
         if (!selectedStudentId) return alert('Please select a student for credit sale!');
         const st = students.find(s => s.id === selectedStudentId);
         if (!st) return alert('Student not found!');
 
         const paidAmt = Number(paidNow || 0);
         const dueAmt = Math.max(0, totalPrice - paidAmt);
-        const newQty = item.qty - sQty;
-        await updateDoc(doc(db, 'schools', schoolId, 'inventory', item.id), { qty: newQty });
 
-        // Add due document for tracking & fee-collection integration
+        // Deduct stock for all items in parallel
+        await Promise.all(
+          effectiveCart.map(c => {
+            const liveItem = items.find(i => i.id === c.itemId);
+            const newQty = Number(liveItem.qty || 0) - Number(c.qty);
+            return updateDoc(doc(db, 'schools', schoolId, 'inventory', c.itemId), { qty: newQty });
+          })
+        );
+
+        // Single consolidated due document for tracking & fee-collection integration
         const dueDoc = {
+          invoiceNo,
           studentId: st.id,
           studentRegId: st.aRegId || st.idCardNo || st.id || String(st.aRoll),
           studentName: st.aNameEn || st.aNameBn || '',
@@ -602,10 +757,11 @@ const InventoryManager = () => {
           studentRoll: st.aRoll || '',
           studentSection: st.aSection || '',
           studentMobile: st.aMobile || st.mobile || '',
-          itemName: item.name,
-          itemId: item.id,
-          qty: sQty,
-          unitPrice: item.unitPrice || (totalPrice / sQty),
+          itemName: itemsSummary,
+          items: cartItemsPayload,
+          itemId: effectiveCart[0].itemId,
+          qty: totalUnits,
+          unitPrice: totalUnits > 0 ? Math.round(totalPrice / totalUnits) : 0,
           totalPrice: totalPrice,
           paidAmount: paidAmt,
           dueAmount: dueAmt,
@@ -624,27 +780,32 @@ const InventoryManager = () => {
             category: 'Inventory Sales',
             amount: paidAmt,
             fund: sellFund,
-            desc: `Sale Receipt: ${sQty}x ${item.name} -> ${st.aNameEn || st.aNameBn} (Due: ৳${dueAmt})`,
-            ref: `INV-PARTIAL-${Date.now().toString().slice(-4)}`,
+            desc: `Sale Receipt (${invoiceNo}): ${itemsSummary} -> ${st.aNameEn || st.aNameBn} (Due: ৳${dueAmt})`,
+            ref: invoiceNo,
             date: txDate,
             entryBy: sellerDisplay
           });
         }
 
-        // Inventory log
-        await addDoc(collection(db, 'schools', schoolId, 'inventory_logs'), {
+        // Single consolidated Inventory Log
+        const logPayload = {
+          invoiceNo,
           type: 'sale',
           actionName: 'Credit Sale (Student)',
-          itemId: item.id,
-          itemName: item.name,
-          category: item.category || 'General',
-          qty: sQty,
-          unitPrice: totalPrice / sQty,
+          itemId: effectiveCart[0].itemId,
+          itemName: displayItemName,
+          itemsSummary,
+          items: cartItemsPayload,
+          category: effectiveCart.length === 1 ? effectiveCart[0].category : 'Multi-Item Sale',
+          qty: totalUnits,
+          unitPrice: totalUnits > 0 ? Math.round(totalPrice / totalUnits) : 0,
           totalAmount: totalPrice,
           paidAmount: paidAmt,
           dueAmount: dueAmt,
           saleType: 'credit',
           recipient: `${st.aNameEn || st.aNameBn} (Class: ${st.aClass}, Roll: ${st.aRoll})`,
+          studentClass: st.aClass || '',
+          studentRoll: st.aRoll || '',
           recipientId: st.id,
           dueRefId: dueRef.id,
           fund: sellFund,
@@ -653,12 +814,20 @@ const InventoryManager = () => {
           month: Number(txDate.split('-')[1]),
           entryBy: sellerDisplay,
           createdAt: new Date().toISOString()
-        });
+        };
+        await addDoc(collection(db, 'schools', schoolId, 'inventory_logs'), logPayload);
+        createdReceiptData = logPayload;
 
-        alert(`Credit sale recorded successfully!\nStudent: ${st.aNameEn || st.aNameBn} (Class: ${st.aClass}, Roll: ${st.aRoll})\nTotal: ৳${totalPrice} | Paid: ৳${paidAmt} | Due: ৳${dueAmt}`);
+        alert(`Credit invoice (${invoiceNo}) recorded for ${effectiveCart.length} item(s)!\nStudent: ${st.aNameEn || st.aNameBn} (Class: ${st.aClass}, Roll: ${st.aRoll})\nTotal: ৳${totalPrice} | Paid: ৳${paidAmt} | Due: ৳${dueAmt}`);
       }
 
-      setSellQty(''); 
+      if (shouldPrint && createdReceiptData) {
+        handlePrintSaleReceipt(createdReceiptData);
+      }
+
+      setSaleCart([]);
+      setSellItem('');
+      setSellQty('1'); 
       setSellPrice('');
       setPaidNow('');
       setCashCustomerName('');
@@ -745,7 +914,7 @@ const InventoryManager = () => {
     }
   };
 
-  // Print Sale Receipt
+  // Print Sale Receipt (Supports both single-item and multi-item invoices)
   const handlePrintSaleReceipt = (data) => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return alert("Pop-up blocked. Please allow pop-ups in your browser settings.");
@@ -754,14 +923,42 @@ const InventoryManager = () => {
     const sPhone = schoolInfo?.phone || '';
     const sLogo = schoolInfo?.logoUrl || schoolInfo?.logo || '';
 
+    const lineItems = (Array.isArray(data.items) && data.items.length > 0)
+      ? data.items
+      : [{
+          itemName: data.itemName || 'Inventory Item',
+          qty: Number(data.qty || 1),
+          unitPrice: data.unitPrice || Math.round((Number(data.totalAmount || data.totalPrice || 0)) / Math.max(1, Number(data.qty || 1))),
+          totalAmount: Number(data.totalAmount || data.totalPrice || 0)
+        }];
+
+    const grandTotal = Number(data.totalAmount ?? data.totalPrice ?? lineItems.reduce((s, it) => s + Number(it.totalAmount || 0), 0));
+    const paidAmount = data.paidAmount !== undefined ? Number(data.paidAmount) : grandTotal;
+    const dueAmount = Number(data.dueAmount || 0);
+
+    const itemRowsHtml = lineItems.map((it, idx) => {
+      const q = Number(it.qty || 1);
+      const lineTotal = Number(it.totalAmount ?? it.totalPrice ?? 0);
+      const uPrice = Number(it.unitPrice ?? (q > 0 ? Math.round((lineTotal / q) * 100) / 100 : lineTotal));
+      return `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><b>${it.itemName}</b></td>
+          <td style="text-align:center;">${q}</td>
+          <td style="text-align:right;">৳ ${uPrice}</td>
+          <td style="text-align:right; font-weight:bold;">৳ ${lineTotal}</td>
+        </tr>
+      `;
+    }).join('');
+
     const html = `<!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="utf-8"/>
-      <title>Inventory Voucher - ${data.itemName || 'Receipt'}</title>
+      <title>Inventory Invoice - ${data.invoiceNo || data.itemName || 'Receipt'}</title>
       <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; color: #1e293b; background: #fff; }
-        .receipt { max-width: 480px; margin: 0 auto; border: 1px dashed #94a3b8; padding: 24px; border-radius: 10px; }
+        .receipt { max-width: 560px; margin: 0 auto; border: 1px dashed #94a3b8; padding: 24px; border-radius: 10px; }
         .header { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px; }
         .logo { width: 55px; height: 55px; object-fit: contain; margin-bottom: 6px; }
         .s-name { font-size: 20px; font-weight: 800; color: #006a4e; margin: 0; }
@@ -781,9 +978,10 @@ const InventoryManager = () => {
           ${sLogo ? `<img src="${sLogo}" class="logo" />` : ''}
           <h2 class="s-name">${sName}</h2>
           <div class="s-sub">${sAddr} ${sPhone ? `| Phone: ${sPhone}` : ''}</div>
-          <div class="title-badge">Inventory Sales & Issue Voucher</div>
+          <div class="title-badge">Inventory Sales & Issue Invoice</div>
         </div>
         <div class="meta-grid">
+          ${data.invoiceNo ? `<div><b>Invoice No:</b> ${data.invoiceNo}</div>` : ''}
           <div><b>Date:</b> ${data.date || new Date().toISOString().split('T')[0]}</div>
           <div><b>Customer / Recipient:</b> ${data.recipient || data.studentName || 'Walk-in Customer'}</div>
           ${data.studentClass ? `<div><b>Class & Roll:</b> ${data.studentClass} | Roll: ${data.studentRoll}</div>` : ''}
@@ -791,23 +989,22 @@ const InventoryManager = () => {
         </div>
         <table>
           <thead>
-            <tr><th>Item Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr>
+            <tr><th style="text-align:center; width:36px;">#</th><th>Item Description</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Total</th></tr>
           </thead>
           <tbody>
-            <tr>
-              <td><b>${data.itemName}</b></td>
-              <td style="text-align:center;">${data.qty}</td>
-              <td style="text-align:right;">৳ ${data.unitPrice || Math.round(data.totalAmount / data.qty)}</td>
-              <td style="text-align:right; font-weight:bold;">৳ ${data.totalAmount || data.totalPrice}</td>
+            ${itemRowsHtml}
+            <tr style="background: #f8fafc;">
+              <td colspan="4" style="text-align:right;"><b>Grand Total (${lineItems.length} item${lineItems.length > 1 ? 's' : ''}):</b></td>
+              <td style="text-align:right; font-weight:800;">৳ ${grandTotal}</td>
             </tr>
             <tr style="background: #f0fdf4;">
-              <td colspan="3" style="text-align:right;"><b>Paid:</b></td>
-              <td style="text-align:right; font-weight:bold; color: #16a34a;">৳ ${data.paidAmount !== undefined ? data.paidAmount : (data.totalAmount || data.totalPrice)}</td>
+              <td colspan="4" style="text-align:right;"><b>Paid:</b></td>
+              <td style="text-align:right; font-weight:bold; color: #16a34a;">৳ ${paidAmount}</td>
             </tr>
-            ${(data.dueAmount > 0) ? `
+            ${(dueAmount > 0) ? `
             <tr style="background: #fef2f2;">
-              <td colspan="3" style="text-align:right; color: #dc2626;"><b>Due Balance:</b></td>
-              <td style="text-align:right; font-weight:bold; color: #dc2626;">৳ ${data.dueAmount}</td>
+              <td colspan="4" style="text-align:right; color: #dc2626;"><b>Due Balance:</b></td>
+              <td style="text-align:right; font-weight:bold; color: #dc2626;">৳ ${dueAmount}</td>
             </tr>` : ''}
           </tbody>
         </table>
@@ -850,13 +1047,17 @@ const InventoryManager = () => {
         if (lMonth !== Number(selectedMonth)) return false;
       }
 
-      // 3. Category matching
-      if (reportCategory !== 'All' && l.category !== reportCategory) return false;
+      // 3. Category matching (handles multi-item invoices)
+      if (reportCategory !== 'All') {
+        const directMatch = l.category === reportCategory;
+        const subItemMatch = Array.isArray(l.items) && l.items.some(it => it.category === reportCategory);
+        if (!directMatch && !subItemMatch) return false;
+      }
 
       // 4. Text search
       if (reportSearch) {
         const q = reportSearch.toLowerCase();
-        const matchesName = (l.itemName || '').toLowerCase().includes(q);
+        const matchesName = (l.itemName || '').toLowerCase().includes(q) || (l.itemsSummary || '').toLowerCase().includes(q);
         const matchesRecipient = (l.recipient || '').toLowerCase().includes(q);
         const matchesReason = (l.reason || '').toLowerCase().includes(q);
         if (!matchesName && !matchesRecipient && !matchesReason) return false;
@@ -943,8 +1144,34 @@ const InventoryManager = () => {
       }
     });
 
-    // Populate movements from filtered logs
+    // Populate movements from filtered logs (supports multi-item invoices)
     filteredReportLogs.forEach(l => {
+      if (l.type === 'sale' && Array.isArray(l.items) && l.items.length > 0) {
+        l.items.forEach(sub => {
+          if (reportCategory !== 'All' && (sub.category || 'General') !== reportCategory) return;
+          const sid = sub.itemId || l.itemId;
+          if (!map[sid]) {
+            map[sid] = {
+              id: sid,
+              name: sub.itemName || 'Unknown Item',
+              category: sub.category || 'General',
+              unitPrice: sub.unitPrice || 0,
+              currentQty: 0,
+              currentValuation: 0,
+              inQty: 0,
+              inVal: 0,
+              saleQty: 0,
+              saleVal: 0,
+              consumeQty: 0,
+              damageQty: 0
+            };
+          }
+          map[sid].saleQty += Number(sub.qty || 0);
+          map[sid].saleVal += Number(sub.totalAmount || 0);
+        });
+        return;
+      }
+
       const itemId = l.itemId;
       if (!map[itemId]) {
         map[itemId] = {
@@ -1726,7 +1953,14 @@ const InventoryManager = () => {
                               {l.type === 'in' ? '📥 Stock In' : '📤 Stock Out'}
                             </span>
                           </td>
-                          <td style={{ fontWeight: 800 }}>{l.itemName}</td>
+                          <td style={{ fontWeight: 800 }}>
+                            <div>{l.itemName}</div>
+                            {Array.isArray(l.items) && l.items.length > 1 && (
+                              <div style={{ fontSize: '11.5px', color: '#475569', fontWeight: 500, marginTop: '2px' }}>
+                                {l.items.map(it => `${it.itemName} (×${it.qty})`).join(', ')}
+                              </div>
+                            )}
+                          </td>
                           <td style={{ textAlign: 'center', fontWeight: 800, color: l.type === 'in' ? '#166534' : '#dc2626' }}>
                             {l.type === 'in' ? `+${l.qty}` : `-${l.qty}`} pcs
                           </td>
@@ -1836,139 +2070,251 @@ const InventoryManager = () => {
                 </button>
               </div>
 
-              <form onSubmit={handleSellStock}>
-                <div className={styles.formGroup}>
-                  <label>Select Item to Sell *</label>
-                  <select 
-                    className={styles.formControl} 
-                    value={sellItem} 
-                    onChange={e => handleItemSelectForSale(e.target.value)}
-                    required
-                  >
-                    <option value="">-- Choose Item --</option>
-                    {items.map(i => (
-                      <option key={i.id} value={i.id}>
-                        {i.name} [Stock: {i.qty} pcs, Price: ৳{i.unitPrice}]
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                  <div className={styles.formGroup}>
-                    <label>Quantity (Qty) *</label>
-                    <input 
-                      type="number" 
-                      className={styles.formControl} 
-                      value={sellQty} 
-                      onChange={e => handleQtyChangeForSale(e.target.value)} 
-                      placeholder="Quantity" 
-                      required 
-                    />
-                  </div>
-                  <div className={styles.formGroup}>
-                    <label>Total Selling Price (৳) *</label>
-                    <input 
-                      type="number" 
-                      className={styles.formControl} 
-                      value={sellPrice} 
-                      onChange={e => setSellPrice(e.target.value)} 
-                      required 
-                    />
-                  </div>
-                </div>
-
-                {saleType === 'cash' ? (
-                  <>
-                    <div className={styles.formGroup}>
-                      <label>Customer Name / Remarks</label>
-                      <input 
-                        type="text" 
-                        className={styles.formControl} 
-                        value={cashCustomerName} 
-                        onChange={e => setCashCustomerName(e.target.value)} 
-                        placeholder="e.g. Walk-in Customer, Guardian, Guest" 
-                      />
-                    </div>
-                    <div className={styles.formGroup}>
-                      <label>Deposit To Fund *</label>
-                      <select 
-                        className={styles.formControl} 
-                        value={sellFund} 
-                        onChange={e => setSellFund(e.target.value)}
-                        required
-                      >
-                        {Object.keys(funds).map(f => <option key={f} value={f}>{f} (Balance: ৳{funds[f]})</option>)}
-                      </select>
-                    </div>
-                  </>
-                ) : (
-                  <div style={{ background: '#ffffff', border: '1.5px solid #bfdbfe', borderRadius: '12px', padding: '16px', marginBottom: '16px' }}>
-                    <div className={styles.formGroup}>
-                      <label style={{ color: '#1e3a8a', fontWeight: '800' }}>Search & Select Student *</label>
-                      <input 
-                        type="text" 
-                        placeholder="Search by name, roll, or class..." 
-                        value={studentSearch} 
-                        onChange={e => setStudentSearch(e.target.value)}
-                        style={{ padding: '8px 12px', fontSize: '13px', width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', marginBottom: '8px' }}
-                      />
-                      <select 
-                        className={styles.formControl} 
-                        value={selectedStudentId} 
-                        onChange={e => setSelectedStudentId(e.target.value)}
-                        style={{ fontWeight: '700' }}
-                        required
-                      >
-                        <option value="">-- Select Student --</option>
-                        {students
-                          .filter(s => {
-                            if (!studentSearch) return true;
-                            const term = studentSearch.toLowerCase();
-                            return (s.aNameBn || '').toLowerCase().includes(term) ||
-                              (s.aNameEn || '').toLowerCase().includes(term) ||
-                              String(s.aRoll || '').includes(term) ||
-                              (s.aClass || '').toLowerCase().includes(term) ||
-                              String(s.aRegId || '').toLowerCase().includes(term);
-                          })
-                          .slice(0, 60)
-                          .map(s => (
-                            <option key={s.id} value={s.id}>
-                              {s.aNameEn || s.aNameBn} | Class: {s.aClass} | Roll: {s.aRoll}
-                            </option>
-                          ))}
-                      </select>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                      <div className={styles.formGroup} style={{ margin: 0 }}>
-                        <label style={{ fontSize: '12.5px', color: '#166534', fontWeight: '700' }}>Paid Now (৳)</label>
-                        <input 
-                          type="number" 
-                          placeholder="0 (Leave blank for full credit)" 
-                          className={styles.formControl} 
-                          value={paidNow} 
-                          onChange={e => setPaidNow(e.target.value)} 
-                        />
-                      </div>
-                      <div className={styles.formGroup} style={{ margin: 0 }}>
-                        <label style={{ fontSize: '12.5px', color: '#dc2626', fontWeight: '700' }}>Remaining Due (৳)</label>
-                        <div style={{ padding: '10px 14px', background: '#fee2e2', color: '#b91c1c', fontWeight: '900', borderRadius: '8px', fontSize: '15px' }}>
-                          ৳ {Math.max(0, Number(sellPrice || 0) - Number(paidNow || 0))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {Number(paidNow) > 0 && (
-                      <div className={styles.formGroup} style={{ marginTop: '12px', marginBottom: 0 }}>
-                        <label style={{ fontSize: '12px', color: '#1e3a8a', fontWeight: '700' }}>Fund for Paid Amount</label>
-                        <select className={styles.formControl} value={sellFund} onChange={e => setSellFund(e.target.value)}>
-                          {Object.keys(funds).map(f => <option key={f} value={f}>{f} (Balance: ৳{funds[f]})</option>)}
-                        </select>
-                      </div>
+              <form onSubmit={(e) => handleSellStock(e, false)}>
+                <div style={{ background: '#ffffff', border: '1.5px solid #bfdbfe', borderRadius: '12px', padding: '16px', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#1e3a8a', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                    <span>🛒 পণ্য যোগ করুন (একই ইনভয়েসে একাধিক পণ্য যোগ করা যাবে)</span>
+                    {saleCart.length > 0 && (
+                      <span style={{ background: '#dbeafe', color: '#1d4ed8', padding: '3px 10px', borderRadius: '999px', fontSize: '12px' }}>
+                        {saleCart.length} টি পণ্য যুক্ত আছে
+                      </span>
                     )}
                   </div>
-                )}
+
+                  <div className={styles.formGroup}>
+                    <label>Select Item to Add {saleCart.length === 0 ? '*' : ''}</label>
+                    <select 
+                      className={styles.formControl} 
+                      value={sellItem} 
+                      onChange={e => handleItemSelectForSale(e.target.value)}
+                      required={saleCart.length === 0}
+                    >
+                      <option value="">-- Choose Item --</option>
+                      {items.map(i => (
+                        <option key={i.id} value={i.id}>
+                          {i.name} [Stock: {i.qty} pcs, Price: ৳{i.unitPrice}]
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px', alignItems: 'end' }}>
+                    <div className={styles.formGroup} style={{ margin: 0 }}>
+                      <label>Quantity (Qty)</label>
+                      <input 
+                        type="number" 
+                        min="1"
+                        className={styles.formControl} 
+                        value={sellQty} 
+                        onChange={e => handleQtyChangeForSale(e.target.value)} 
+                        placeholder="Qty" 
+                        required={saleCart.length === 0}
+                      />
+                    </div>
+                    <div className={styles.formGroup} style={{ margin: 0 }}>
+                      <label>Line Price (৳)</label>
+                      <input 
+                        type="number" 
+                        className={styles.formControl} 
+                        value={sellPrice} 
+                        onChange={e => setSellPrice(e.target.value)} 
+                        placeholder="৳"
+                        required={saleCart.length === 0}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddToSaleCart}
+                      style={{
+                        padding: '10px 16px',
+                        background: '#0f766e',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontWeight: '800',
+                        fontSize: '13.5px',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                        height: '42px'
+                      }}
+                    >
+                      ➕ Add to Invoice
+                    </button>
+                  </div>
+
+                  {/* Multi-Item Invoice Cart Table */}
+                  {saleCart.length > 0 && (
+                    <div style={{ marginTop: '14px', overflowX: 'auto', border: '1px solid #cbd5e1', borderRadius: '10px' }}>
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', background: '#fff' }}>
+                        <thead>
+                          <tr style={{ background: '#f1f5f9', color: '#0f172a' }}>
+                            <th style={{ padding: '8px 10px' }}>Item</th>
+                            <th style={{ padding: '8px 6px', textAlign: 'center', width: '75px' }}>Qty</th>
+                            <th style={{ padding: '8px 8px', textAlign: 'right', width: '100px' }}>Total (৳)</th>
+                            <th style={{ padding: '8px 6px', textAlign: 'center', width: '44px' }}>✕</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {saleCart.map(c => (
+                            <tr key={c.itemId} style={{ borderTop: '1px solid #e2e8f0' }}>
+                              <td style={{ padding: '8px 10px', fontWeight: '700', color: '#0f172a' }}>
+                                {c.itemName}
+                                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500' }}>৳{c.unitPrice}/unit</div>
+                              </td>
+                              <td style={{ padding: '6px', textAlign: 'center' }}>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  value={c.qty}
+                                  onChange={(e) => handleUpdateCartItemQty(c.itemId, e.target.value)}
+                                  style={{ width: '60px', padding: '5px', textAlign: 'center', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: '700' }}
+                                />
+                              </td>
+                              <td style={{ padding: '6px 8px', textAlign: 'right' }}>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  value={c.totalPrice}
+                                  onChange={(e) => handleUpdateCartItemPrice(c.itemId, e.target.value)}
+                                  style={{ width: '85px', padding: '5px', textAlign: 'right', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: '800' }}
+                                />
+                              </td>
+                              <td style={{ padding: '6px', textAlign: 'center' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveFromCart(c.itemId)}
+                                  style={{ background: '#fee2e2', color: '#dc2626', border: 'none', borderRadius: '6px', padding: '4px 8px', cursor: 'pointer', fontWeight: '800' }}
+                                  title="Remove item"
+                                >
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr style={{ background: '#eff6ff', borderTop: '2px solid #93c5fd' }}>
+                            <td colSpan="2" style={{ padding: '10px', fontWeight: '800', color: '#1e3a8a', textAlign: 'right' }}>
+                              সর্বমোট বিল (Invoice Total):
+                            </td>
+                            <td style={{ padding: '10px 8px', fontWeight: '900', color: '#1d4ed8', textAlign: 'right', fontSize: '15px' }}>
+                              ৳ {cartGrandTotal}
+                            </td>
+                            <td />
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {(() => {
+                  const previewInvoiceTotal = cartGrandTotal + (sellItem && Number(sellQty || 0) > 0 && sellPrice !== '' ? Number(sellPrice) : 0);
+                  return (
+                    <>
+                      {saleType === 'cash' ? (
+                        <>
+                          <div style={{ padding: '10px 14px', background: '#dcfce7', color: '#166534', borderRadius: '10px', marginBottom: '12px', fontWeight: '800', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span>সর্বমোট ক্যাশ বিল ({saleCart.length + (sellItem && sellPrice !== '' ? 1 : 0)} আইটেম):</span>
+                            <span style={{ fontSize: '17px' }}>৳ {previewInvoiceTotal}</span>
+                          </div>
+                          <div className={styles.formGroup}>
+                            <label>Customer Name / Remarks</label>
+                            <input 
+                              type="text" 
+                              className={styles.formControl} 
+                              value={cashCustomerName} 
+                              onChange={e => setCashCustomerName(e.target.value)} 
+                              placeholder="e.g. Walk-in Customer, Guardian, Guest" 
+                            />
+                          </div>
+                          <div className={styles.formGroup}>
+                            <label>Deposit To Fund *</label>
+                            <select 
+                              className={styles.formControl} 
+                              value={sellFund} 
+                              onChange={e => setSellFund(e.target.value)}
+                              required
+                            >
+                              {Object.keys(funds).map(f => <option key={f} value={f}>{f} (Balance: ৳{funds[f]})</option>)}
+                            </select>
+                          </div>
+                        </>
+                      ) : (
+                        <div style={{ background: '#ffffff', border: '1.5px solid #bfdbfe', borderRadius: '12px', padding: '16px', marginBottom: '16px' }}>
+                          <div className={styles.formGroup}>
+                            <label style={{ color: '#1e3a8a', fontWeight: '800' }}>Search & Select Student *</label>
+                            <input 
+                              type="text" 
+                              placeholder="Search by name, roll, or class..." 
+                              value={studentSearch} 
+                              onChange={e => setStudentSearch(e.target.value)}
+                              style={{ padding: '8px 12px', fontSize: '13px', width: '100%', borderRadius: '6px', border: '1px solid #cbd5e1', marginBottom: '8px' }}
+                            />
+                            <select 
+                              className={styles.formControl} 
+                              value={selectedStudentId} 
+                              onChange={e => setSelectedStudentId(e.target.value)}
+                              style={{ fontWeight: '700' }}
+                              required
+                            >
+                              <option value="">-- Select Student --</option>
+                              {students
+                                .filter(s => {
+                                  if (!studentSearch) return true;
+                                  const term = studentSearch.toLowerCase();
+                                  return (s.aNameBn || '').toLowerCase().includes(term) ||
+                                    (s.aNameEn || '').toLowerCase().includes(term) ||
+                                    String(s.aRoll || '').includes(term) ||
+                                    (s.aClass || '').toLowerCase().includes(term) ||
+                                    String(s.aRegId || '').toLowerCase().includes(term);
+                                })
+                                .slice(0, 60)
+                                .map(s => (
+                                  <option key={s.id} value={s.id}>
+                                    {s.aNameEn || s.aNameBn} | Class: {s.aClass} | Roll: {s.aRoll}
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
+
+                          <div style={{ padding: '8px 12px', background: '#eff6ff', color: '#1e40af', borderRadius: '8px', marginBottom: '12px', fontWeight: '800', display: 'flex', justifyContent: 'space-between', fontSize: '13.5px' }}>
+                            <span>ইনভয়েস মোট মূল্য:</span>
+                            <span>৳ {previewInvoiceTotal}</span>
+                          </div>
+
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                            <div className={styles.formGroup} style={{ margin: 0 }}>
+                              <label style={{ fontSize: '12.5px', color: '#166534', fontWeight: '700' }}>Paid Now (৳)</label>
+                              <input 
+                                type="number" 
+                                placeholder="0 (Leave blank for full credit)" 
+                                className={styles.formControl} 
+                                value={paidNow} 
+                                onChange={e => setPaidNow(e.target.value)} 
+                              />
+                            </div>
+                            <div className={styles.formGroup} style={{ margin: 0 }}>
+                              <label style={{ fontSize: '12.5px', color: '#dc2626', fontWeight: '700' }}>Remaining Due (৳)</label>
+                              <div style={{ padding: '10px 14px', background: '#fee2e2', color: '#b91c1c', fontWeight: '900', borderRadius: '8px', fontSize: '15px' }}>
+                                ৳ {Math.max(0, previewInvoiceTotal - Number(paidNow || 0))}
+                              </div>
+                            </div>
+                          </div>
+
+                          {Number(paidNow) > 0 && (
+                            <div className={styles.formGroup} style={{ marginTop: '12px', marginBottom: 0 }}>
+                              <label style={{ fontSize: '12px', color: '#1e3a8a', fontWeight: '700' }}>Fund for Paid Amount</label>
+                              <select className={styles.formControl} value={sellFund} onChange={e => setSellFund(e.target.value)}>
+                                {Object.keys(funds).map(f => <option key={f} value={f}>{f} (Balance: ৳{funds[f]})</option>)}
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 <div className={styles.formGroup}>
                   <label>Sale Date</label>
@@ -1980,13 +2326,23 @@ const InventoryManager = () => {
                   />
                 </div>
 
-                <button 
-                  type="submit" 
-                  className={`${styles.btn} ${styles.btnPrimary}`} 
-                  style={{ width: '100%', marginTop: '10px', background: saleType === 'credit' ? '#2563eb' : '#16a34a', fontSize: '16px' }}
-                >
-                  {saleType === 'credit' ? '🎒 Confirm Student Credit Sale' : '💵 Confirm Cash Sale'}
-                </button>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '10px' }}>
+                  <button 
+                    type="submit" 
+                    className={`${styles.btn} ${styles.btnPrimary}`} 
+                    style={{ width: '100%', background: saleType === 'credit' ? '#2563eb' : '#16a34a', fontSize: '15px' }}
+                  >
+                    {saleType === 'credit' ? '🎒 Confirm Credit Invoice' : '💵 Confirm Cash Invoice'}
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={() => handleSellStock(null, true)}
+                    className={`${styles.btn} ${styles.btnPrimary}`} 
+                    style={{ width: '100%', background: '#0f172a', fontSize: '15px' }}
+                  >
+                    🖨️ Confirm & Print Invoice
+                  </button>
+                </div>
               </form>
             </div>
           )}
@@ -2105,7 +2461,14 @@ const InventoryManager = () => {
                               {l.type === 'sale' ? '💲 Sale' : '🏫 Issue'}
                             </span>
                           </td>
-                          <td style={{ fontWeight: 800 }}>{l.itemName}</td>
+                          <td style={{ fontWeight: 800 }}>
+                            <div>{l.itemName}</div>
+                            {Array.isArray(l.items) && l.items.length > 1 && (
+                              <div style={{ fontSize: '11.5px', color: '#475569', fontWeight: 500, marginTop: '2px' }}>
+                                {l.items.map(it => `${it.itemName} (×${it.qty})`).join(', ')}
+                              </div>
+                            )}
+                          </td>
                           <td style={{ textAlign: 'center', fontWeight: 800 }}>{l.qty} pcs</td>
                           <td style={{ textAlign: 'right', fontWeight: 700 }}>৳ {l.totalAmount?.toLocaleString('en-IN') || 0}</td>
                           <td style={{ fontSize: '13px', color: '#0f172a', fontWeight: 600 }}>{l.recipient || '-'}</td>
