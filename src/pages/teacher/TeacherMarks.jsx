@@ -3,6 +3,11 @@ import { useTeacherAuth } from '../../context/TeacherAuthContext';
 import { db } from '../../firebase/config';
 import { doc, getDoc, collection, query, where, getDocs, setDoc } from 'firebase/firestore';
 import { MdSave, MdCheckCircle } from 'react-icons/md';
+import {
+  groupMarksByStudent,
+  filterAndResolveClassStudentsForYear,
+  collectAvailableAcademicYears
+} from '../../utils/academicResultHelper';
 
 const TeacherMarks = () => {
   const { currentTeacher } = useTeacherAuth();
@@ -10,10 +15,12 @@ const TeacherMarks = () => {
   const [assignedSubjects, setAssignedSubjects] = useState([]);
   const [examsList, setExamsList] = useState([]);
   const [academicClasses, setAcademicClasses] = useState([]);
+  const [availableYears, setAvailableYears] = useState(['2024', '2025', '2026', '2027', '2028']);
   
   const [selectedSubjectCode, setSelectedSubjectCode] = useState('');
   const [selectedSection, setSelectedSection] = useState('');
   const [selectedTerm, setSelectedTerm] = useState('');
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
   
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -55,6 +62,14 @@ const TeacherMarks = () => {
         if (data.exams && data.exams.length > 0) {
           setSelectedTerm(data.exams[0].nameEn || data.exams[0].name);
         }
+        const yearsPool = collectAvailableAcademicYears({
+          academicSettingsYears: [...(data.academicYears || []), '2024', '2025', '2026', '2027', '2028', new Date().getFullYear().toString()],
+          currentYear: data.currentYear || new Date().getFullYear().toString()
+        });
+        setAvailableYears(yearsPool);
+        if (data.currentYear) {
+          setSelectedYear(String(data.currentYear));
+        }
       }
     } catch (error) {
       console.error(error);
@@ -74,35 +89,47 @@ const TeacherMarks = () => {
     }
     
     const className = subjectObj.class;
+    const targetYear = String(selectedYear || new Date().getFullYear()).trim();
     
     try {
-      let q = query(collection(db, 'schools', currentTeacher.schoolId, 'students'), where('aClass', '==', className));
-      if (selectedSection) {
-        q = query(q, where('aSection', '==', selectedSection));
-      }
-      
-      const snap = await getDocs(q);
-      const list = [];
-      
-      // We also need to fetch existing marks
+      // 1. Fetch existing marks for this class, subject, term & selected academic year
       const marksQ = query(
         collection(db, 'schools', currentTeacher.schoolId, 'marks'),
         where('class', '==', className),
         where('subjectCode', '==', selectedSubjectCode),
-        where('term', '==', selectedTerm)
+        where('term', '==', selectedTerm),
+        where('year', '==', targetYear)
       );
       const marksSnap = await getDocs(marksQ);
       const existingMarks = {};
+      const markDocs = [];
       marksSnap.forEach(d => {
-        existingMarks[d.data().studentRegId] = d.data();
+        const md = { id: d.id, ...d.data() };
+        existingMarks[md.studentRegId] = md;
+        markDocs.push(md);
       });
 
+      // 2. Fetch school students & resolve for `targetYear`
+      const snap = await getDocs(collection(db, 'schools', currentTeacher.schoolId, 'students'));
+      const allStudents = [];
+      snap.forEach((d) => allStudents.push({ id: d.id, ...d.data() }));
+
+      const marksByKey = groupMarksByStudent(markDocs);
+      const resolvedStudents = filterAndResolveClassStudentsForYear(
+        allStudents,
+        className,
+        selectedSection,
+        targetYear,
+        marksByKey,
+        { allowEmptySection: false }
+      );
+
+      const list = [];
       const eObj = examsList.find(e => (e.nameEn || e.name) === selectedTerm);
       const validComponents = eObj?.components || [];
 
-      snap.forEach((d) => {
-        const data = d.data();
-        const regId = data.aRegId || d.id;
+      resolvedStudents.forEach((data) => {
+        const regId = data.aRegId || data.id;
         const eMark = existingMarks[regId] || {};
         
         let initialTotal = 0;
@@ -117,7 +144,7 @@ const TeacherMarks = () => {
         }
         
         list.push({
-          id: d.id,
+          id: data.id,
           regId: regId,
           name: data.aNameEn || data.aNameBn || 'Unknown',
           roll: data.aRoll || 'N/A',
@@ -151,7 +178,7 @@ const TeacherMarks = () => {
     
     const subjectObj = assignedSubjects.find(s => s.code === selectedSubjectCode);
     const className = subjectObj.class;
-    const year = new Date().getFullYear().toString();
+    const year = String(selectedYear || new Date().getFullYear()).trim();
 
     try {
       for (const st of students) {
@@ -233,6 +260,19 @@ const TeacherMarks = () => {
             </div>
 
             <div style={styles.row}>
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Academic Year</label>
+                <select 
+                  value={selectedYear} 
+                  onChange={(e) => { setSelectedYear(e.target.value); setLoaded(false); }}
+                  style={styles.input}
+                >
+                  {availableYears.map((yr) => (
+                    <option key={yr} value={yr}>{yr}</option>
+                  ))}
+                </select>
+              </div>
+
               <div style={styles.formGroup}>
                 <label style={styles.label}>Term/Exam</label>
                 <select 

@@ -3,6 +3,10 @@ import { collection, addDoc, getDocs, doc, setDoc, query, where, getDoc, updateD
 import { db } from '../firebase/config';
 import styles from './MarksEntry.module.css';
 import { useAuth } from '../context/AuthContext';
+import {
+  groupMarksByStudent,
+  filterAndResolveClassStudentsForYear
+} from '../utils/academicResultHelper';
 
 const MarksEntry = () => {
   const { userProfile } = useAuth();
@@ -229,31 +233,35 @@ const MarksEntry = () => {
       });
       setSubConfig(cfg);
 
-      // 1. Fetch Students
-      let qSt;
-      if (marksForm.section) {
-        qSt = query(collection(db, 'schools', schoolId, 'students'), where('aClass', '==', marksForm.class), where('aSection', '==', marksForm.section));
-      } else {
-        qSt = query(collection(db, 'schools', schoolId, 'students'), where('aClass', '==', marksForm.class));
-      }
-      const stSnap = await getDocs(qSt);
-      const stList = [];
-      stSnap.forEach(d => stList.push({ id: d.id, ...d.data() }));
-
-      // 2. Fetch Existing Marks for this exam
-      const stIds = stList.map(s => s.aRegId);
+      // 1. Fetch Existing Marks for this year/term/subject first so promoted/past-year students can be matched cleanly
       const marksMap = {};
-      if (stIds.length > 0) {
-        const qM = query(collection(db, 'schools', schoolId, 'marks'), 
-          where('year', '==', marksForm.year),
-          where('term', '==', marksForm.term),
-          where('subjectCode', '==', marksForm.subjectCode)
-        );
-        const mSnap = await getDocs(qM);
-        mSnap.forEach(d => {
-          marksMap[d.data().studentRegId] = d.data();
-        });
-      }
+      const markDocs = [];
+      const qM = query(collection(db, 'schools', schoolId, 'marks'), 
+        where('year', '==', marksForm.year),
+        where('term', '==', marksForm.term),
+        where('subjectCode', '==', marksForm.subjectCode)
+      );
+      const mSnap = await getDocs(qM);
+      mSnap.forEach(d => {
+        const md = { id: d.id, ...d.data() };
+        marksMap[md.studentRegId] = md;
+        markDocs.push(md);
+      });
+
+      // 2. Fetch Students and resolve each student's class/section/roll for `marksForm.year`
+      const stSnap = await getDocs(collection(db, 'schools', schoolId, 'students'));
+      const allStudents = [];
+      stSnap.forEach(d => allStudents.push({ id: d.id, ...d.data() }));
+
+      const marksByKey = groupMarksByStudent(markDocs);
+      const stList = filterAndResolveClassStudentsForYear(
+        allStudents,
+        marksForm.class,
+        marksForm.section,
+        marksForm.year,
+        marksByKey,
+        { allowEmptySection: false }
+      );
 
       // 3. Map students with marks
       const eObj = examsList.find(e => (e.nameEn || e.name) === marksForm.term);
@@ -262,7 +270,7 @@ const MarksEntry = () => {
       const mapped = stList.map(s => {
         const m = marksMap[s.aRegId] || {};
         
-        const config = subConfig[marksForm.subjectCode] || {};
+        const config = cfg[marksForm.subjectCode] || subConfig[marksForm.subjectCode] || {};
         let initialTotal = 0;
         
         if (Number(config.writtenFull || 100) > 0) initialTotal += (Number(m.writtenMarks) || 0);

@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { collection, query, where, doc, onSnapshot, getDoc, getDocs, updateDoc, limit } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { useStudentAuth } from '../../context/StudentAuthContext';
+import {
+  groupMarksByStudent,
+  getMarksListForStudent,
+  resolveStudentProfileForYear,
+  filterAndResolveClassStudentsForYear,
+  collectAvailableAcademicYears
+} from '../../utils/academicResultHelper';
 import styles from './StudentPortal.module.css';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
@@ -141,6 +148,8 @@ const StudentPortal = () => {
   // Exam Results State
   const [examsList, setExamsList] = useState([]);
   const [selectedExam, setSelectedExam] = useState('');
+  const [selectedResultYear, setSelectedResultYear] = useState(() => String(currentStudent?.aYear || new Date().getFullYear()));
+  const [resultYearsList, setResultYearsList] = useState([]);
   const [studentMarks, setStudentMarks] = useState([]);
   const [subjectsList, setSubjectsList] = useState([]);
   const [resultsLoading, setResultsLoading] = useState(false);
@@ -390,9 +399,49 @@ const StudentPortal = () => {
     return () => unsubHw();
   }, [selectedHwDate, currentStudent?.schoolId, currentStudent?.aClass, currentStudent?.aSection]);
 
-  // Real-time Exam Results, Combined Marks & Merit Position Listener
+  // Populate available academic years for Result lookup (from academic settings, student history, and saved marks)
   useEffect(() => {
-    if (!currentStudent?.schoolId || !currentStudent?.aClass || !selectedExam) return;
+    if (!currentStudent?.schoolId) return;
+    let active = true;
+
+    const loadAvailableYears = async () => {
+      let markYearsDocs = [];
+      if (currentStudent.aRegId) {
+        try {
+          const qMyMarks = query(
+            collection(db, 'schools', currentStudent.schoolId, 'marks'),
+            where('studentRegId', '==', currentStudent.aRegId)
+          );
+          const snap = await getDocs(qMyMarks);
+          snap.forEach(d => markYearsDocs.push(d.data()));
+        } catch (err) {
+          console.warn("Could not load marks years for student:", err);
+        }
+      }
+
+      const years = collectAvailableAcademicYears({
+        academicSettingsYears: academicSettings?.academicYears || [],
+        currentYear: academicSettings?.currentYear || new Date().getFullYear().toString(),
+        student: currentStudent,
+        marksDocs: markYearsDocs
+      });
+
+      if (active) {
+        setResultYearsList(years);
+        if (years.length > 0 && (!selectedResultYear || !years.includes(String(selectedResultYear)))) {
+          const preferred = String(academicSettings?.currentYear || currentStudent?.aYear || years[0]);
+          setSelectedResultYear(years.includes(preferred) ? preferred : years[0]);
+        }
+      }
+    };
+
+    loadAvailableYears();
+    return () => { active = false; };
+  }, [currentStudent?.schoolId, currentStudent?.aRegId, currentStudent?.aYear, academicSettings]);
+
+  // Real-time Exam Results, Combined Marks & Merit Position Listener (Year + Academic History aware)
+  useEffect(() => {
+    if (!currentStudent?.schoolId || !selectedExam) return;
     setResultsLoading(true);
 
     let isMounted = true;
@@ -400,41 +449,72 @@ const StudentPortal = () => {
     const fetchAndComputeResults = async () => {
       try {
         const schoolId = currentStudent.schoolId;
-        const className = currentStudent.aClass;
-        const sectionName = currentStudent.aSection || '';
+        const targetYear = String(selectedResultYear || currentStudent.aYear || new Date().getFullYear()).trim();
 
-        // 1. Fetch Classmates for Merit Ranking
-        const qSt = query(collection(db, 'schools', schoolId, 'students'), where('aClass', '==', className));
-        const snapSt = await getDocs(qSt);
-        let classmates = [];
-        snapSt.forEach(d => {
-          const st = { id: d.id, ...d.data() };
-          if (!sectionName || !st.aSection || st.aSection === sectionName) {
-            classmates.push(st);
-          }
-        });
-        if (classmates.length === 0) {
-          snapSt.forEach(d => classmates.push({ id: d.id, ...d.data() }));
-        }
-
-        // 2. Fetch Subjects for this Class
-        const qSub = query(collection(db, 'schools', schoolId, 'subjects'), where('class', '==', className));
-        const snapSub = await getDocs(qSub);
-        const subjects = [];
-        snapSub.forEach(d => subjects.push({ id: d.id, ...d.data() }));
-        if (isMounted) setSubjectsList(subjects);
-
-        // 3. Fetch Marks for this Exam Term
+        // 1. Fetch Marks for this Exam Term and target Academic Year
         const qMarks = query(
           collection(db, 'schools', schoolId, 'marks'),
           where('term', '==', selectedExam)
         );
         const snapMarks = await getDocs(qMarks);
         const marks = [];
-        snapMarks.forEach(d => marks.push({ id: d.id, ...d.data() }));
+        snapMarks.forEach(d => {
+          const m = d.data();
+          if (!targetYear || !m.year || String(m.year).trim() === targetYear) {
+            marks.push({ id: d.id, ...m });
+          }
+        });
+
+        const marksByKey = groupMarksByStudent(marks);
+        const myMarks = getMarksListForStudent(currentStudent, marksByKey);
+        if (isMounted) setStudentMarks(myMarks);
+
+        // 2. Resolve this student's class, section & roll for `targetYear` (from academicHistory / marks)
+        const effStudent = resolveStudentProfileForYear(currentStudent, targetYear, myMarks);
+        const className = effStudent.aClass || currentStudent.aClass;
+        const sectionName = effStudent.aSection || '';
+        if (!className) {
+          if (isMounted) {
+            setClassResultData(null);
+            setResultsLoading(false);
+          }
+          return;
+        }
+
+        // 3. Fetch Classmates for Merit Ranking resolved for `targetYear`
+        const snapSt = await getDocs(collection(db, 'schools', schoolId, 'students'));
+        const allStudents = [];
+        snapSt.forEach(d => allStudents.push({ id: d.id, ...d.data() }));
+
+        let classmates = filterAndResolveClassStudentsForYear(
+          allStudents,
+          className,
+          sectionName,
+          targetYear,
+          marksByKey,
+          { allowEmptySection: true }
+        );
+        if (classmates.length === 0 && sectionName) {
+          classmates = filterAndResolveClassStudentsForYear(
+            allStudents,
+            className,
+            '',
+            targetYear,
+            marksByKey,
+            { allowEmptySection: true }
+          );
+        }
+
+        // 4. Fetch Subjects for the resolved Class
+        const qSub = query(collection(db, 'schools', schoolId, 'subjects'), where('class', '==', className));
+        const snapSub = await getDocs(qSub);
+        const subjects = [];
+        snapSub.forEach(d => subjects.push({ id: d.id, ...d.data() }));
+        if (isMounted) setSubjectsList(subjects);
 
         const marksByStudent = {};
         marks.forEach(m => {
+          if (m.class && String(m.class).trim().toLowerCase() !== String(className).trim().toLowerCase()) return;
           const reg = m.studentRegId;
           if (reg) {
             if (!marksByStudent[reg]) marksByStudent[reg] = {};
@@ -596,13 +676,15 @@ const StudentPortal = () => {
         const myRes = results.find(r => 
           r.student.id === currentStudent.id || 
           r.student.aRegId === currentStudent.aRegId ||
-          (r.student.aRoll && String(r.student.aRoll) === String(currentStudent.aRoll))
+          (r.student.aRoll && String(r.student.aRoll) === String(effStudent.aRoll))
         );
 
         if (isMounted) {
           if (myRes) {
             myRes.validComponents = hasComponents ? examObj.components : [];
             myRes.examName = selectedExam;
+            myRes.examYear = targetYear;
+            myRes.resolvedStudent = myRes.student || { ...currentStudent, ...effStudent };
           }
           setClassResultData(myRes || null);
           setResultsLoading(false);
@@ -616,7 +698,7 @@ const StudentPortal = () => {
     fetchAndComputeResults();
 
     return () => { isMounted = false; };
-  }, [selectedExam, currentStudent?.schoolId, currentStudent?.aClass, currentStudent?.aSection, currentStudent?.aRegId, currentStudent?.id, academicSettings]);
+  }, [selectedExam, selectedResultYear, currentStudent?.schoolId, currentStudent?.aClass, currentStudent?.aSection, currentStudent?.aRegId, currentStudent?.id, academicSettings]);
 
   // Mark Message Read
   const handleMarkMessageRead = async (msgId) => {
@@ -963,7 +1045,10 @@ const StudentPortal = () => {
     const schoolAddress = isBn ? (schoolInfo?.addressBn || schoolInfo?.addressEn || '') : (schoolInfo?.addressEn || schoolInfo?.addressBn || '');
     const logoUrl = schoolInfo?.logoUrl || '';
 
-    const html = `<!DOCTYPE html><html><head><title>ReportCard_${currentStudent.aRoll}_${selectedExam}</title>
+    const effPrintStudent = classResultData?.resolvedStudent || currentStudent;
+    const printYear = classResultData?.examYear || selectedResultYear || effPrintStudent.aYear || new Date().getFullYear();
+
+    const html = `<!DOCTYPE html><html><head><title>ReportCard_${effPrintStudent.aRoll}_${selectedExam}</title>
       <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
       <style>
         * { margin:0; padding:0; box-sizing:border-box; }
@@ -1024,18 +1109,18 @@ const StudentPortal = () => {
             <p>${schoolAddress}</p>
           </div>
           
-          <div class="exam-title">${selectedExam || 'Annual Examination'} - ${currentStudent.aYear || new Date().getFullYear()}</div>
+          <div class="exam-title">${selectedExam || 'Annual Examination'} - ${printYear}</div>
           <div class="title">${L.title}</div>
           
           <div class="top-section">
             <div style="flex:1;">
-              <div style="margin-bottom:8px; font-size:12px; color:#64748b;">ID No: <b>${currentStudent.aRegId || currentStudent.id}</b></div>
+              <div style="margin-bottom:8px; font-size:12px; color:#64748b;">ID No: <b>${effPrintStudent.aRegId || effPrintStudent.id}</b></div>
               <table class="info-table">
-                <tr><td class="label">${L.name}</td><td class="colon">:</td><td class="val">${isBn ? (currentStudent.aNameBn || currentStudent.aNameEn) : (currentStudent.aNameEn || currentStudent.aNameBn)}</td></tr>
-                <tr><td class="label">${L.fName}</td><td class="colon">:</td><td class="val">${isBn ? (currentStudent.aFatherBn || currentStudent.aFatherEn || '-') : (currentStudent.aFatherEn || currentStudent.aFatherBn || '-')}</td></tr>
-                <tr><td class="label">${L.mName}</td><td class="colon">:</td><td class="val">${isBn ? (currentStudent.aMotherBn || currentStudent.aMotherEn || '-') : (currentStudent.aMotherEn || currentStudent.aMotherBn || '-')}</td></tr>
-                <tr><td class="label">${L.class}</td><td class="colon">:</td><td class="val">${currentStudent.aClass} ${currentStudent.aSection ? `(${currentStudent.aSection})` : ''}</td></tr>
-                <tr><td class="label">${L.roll}</td><td class="colon">:</td><td class="val">${currentStudent.aRoll}</td></tr>
+                <tr><td class="label">${L.name}</td><td class="colon">:</td><td class="val">${isBn ? (effPrintStudent.aNameBn || effPrintStudent.aNameEn) : (effPrintStudent.aNameEn || effPrintStudent.aNameBn)}</td></tr>
+                <tr><td class="label">${L.fName}</td><td class="colon">:</td><td class="val">${isBn ? (effPrintStudent.aFatherBn || effPrintStudent.aFatherEn || '-') : (effPrintStudent.aFatherEn || effPrintStudent.aFatherBn || '-')}</td></tr>
+                <tr><td class="label">${L.mName}</td><td class="colon">:</td><td class="val">${isBn ? (effPrintStudent.aMotherBn || effPrintStudent.aMotherEn || '-') : (effPrintStudent.aMotherEn || effPrintStudent.aMotherBn || '-')}</td></tr>
+                <tr><td class="label">${L.class}</td><td class="colon">:</td><td class="val">${effPrintStudent.aClass} ${effPrintStudent.aSection ? `(${effPrintStudent.aSection})` : ''}</td></tr>
+                <tr><td class="label">${L.roll}</td><td class="colon">:</td><td class="val">${effPrintStudent.aRoll}</td></tr>
               </table>
             </div>
             
@@ -1694,22 +1779,39 @@ const StudentPortal = () => {
                 <MdAssignment style={{ color: '#2563eb' }} /> পরীক্ষার ফলাফল ও মার্কশীট
               </h3>
               
-              {/* Exam Selection Dropdown */}
-              {examsList.length > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <label style={{ fontSize: '13px', fontWeight: '600' }}>পরীক্ষা নির্বাচন:</label>
-                  <select 
-                    className={styles.formControl}
-                    style={{ width: 'auto' }}
-                    value={selectedExam}
-                    onChange={(e) => setSelectedExam(e.target.value)}
-                  >
-                    {examsList.map((ex, i) => (
-                      <option key={i} value={ex.nameEn || ex.name}>{ex.nameEn || ex.name}</option>
-                    ))}
-                  </select>
-                </div>
-              )}
+              {/* Year & Exam Selection Dropdowns */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                {resultYearsList.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600' }}>শিক্ষাবর্ষ:</label>
+                    <select
+                      className={styles.formControl}
+                      style={{ width: 'auto' }}
+                      value={selectedResultYear}
+                      onChange={(e) => setSelectedResultYear(e.target.value)}
+                    >
+                      {resultYearsList.map((yr) => (
+                        <option key={yr} value={yr}>{yr}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {examsList.length > 0 && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <label style={{ fontSize: '13px', fontWeight: '600' }}>পরীক্ষা:</label>
+                    <select 
+                      className={styles.formControl}
+                      style={{ width: 'auto' }}
+                      value={selectedExam}
+                      onChange={(e) => setSelectedExam(e.target.value)}
+                    >
+                      {examsList.map((ex, i) => (
+                        <option key={i} value={ex.nameEn || ex.name}>{ex.nameEn || ex.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
             </div>
 
             {resultsLoading ? (

@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { collection, query, where, getDocs, doc, getDoc, limit } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { MdSearch, MdPrint, MdRefresh, MdSchool, MdCheckCircle, MdCancel, MdInfo, MdAccountBalance } from 'react-icons/md';
+import {
+  groupMarksByStudent,
+  getMarksListForStudent,
+  resolveStudentProfileForYear,
+  wasStudentEnrolledInYear,
+  filterAndResolveClassStudentsForYear
+} from '../../utils/academicResultHelper';
 import styles from './GovtWebsiteTheme.module.css';
 
 // Default Bangladesh Standard 7-tier Grading Rules
@@ -266,7 +273,7 @@ const DynamicResultSearch = ({
           console.warn("Marks collection inspection error for options:", marksErr);
         }
 
-        // 3. Query students collection to collect any registered student classes
+        // 3. Query students collection to collect any registered student classes & history years
         try {
           const stSnap = await getDocs(query(collection(db, 'schools', schoolId, 'students'), limit(300)));
           stSnap.forEach(d => {
@@ -274,6 +281,16 @@ const DynamicResultSearch = ({
             if (s.aClass) {
               const scStr = String(s.aClass).trim();
               if (scStr) classSet.add(scStr);
+            }
+            if (s.aYear) {
+              const syStr = String(s.aYear).trim();
+              if (syStr) yearSet.add(syStr);
+            }
+            if (Array.isArray(s.academicHistory)) {
+              s.academicHistory.forEach(h => {
+                if (h?.fromClass && String(h.fromClass).trim()) classSet.add(String(h.fromClass).trim());
+                if (h?.fromYear && String(h.fromYear).trim()) yearSet.add(String(h.fromYear).trim());
+              });
             }
           });
         } catch (stErr) {
@@ -321,55 +338,7 @@ const DynamicResultSearch = ({
     setResSearched(true);
 
     try {
-      // 1. Fetch Students to find matching student and classmates
-      const stSnap = await getDocs(collection(db, 'schools', schoolId, 'students'));
-      let matchedStudent = null;
-      const allStudentsInSchool = [];
-
-      stSnap.forEach(d => {
-        const s = { id: d.id, ...d.data() };
-        allStudentsInSchool.push(s);
-
-        const rMatch = String(s.aRoll || '').trim() === cleanRoll;
-        const regMatch = String(s.aRegId || '').trim() === cleanRoll || d.id === cleanRoll;
-        const cardMatch = String(s.idCardNo || '').trim() === cleanRoll;
-        const cMatch = !resClass || String(s.aClass || '').trim().toLowerCase() === resClass.trim().toLowerCase();
-
-        if ((rMatch || regMatch || cardMatch) && cMatch) {
-          matchedStudent = s;
-        }
-      });
-
-      if (!matchedStudent) {
-        setResError(`উক্ত রোল বা রেজিস্ট্রেশন আইডি (${cleanRoll})-এর কোনো শিক্ষার্থী পাওয়া যায়নি। অনুগ্রহ করে সঠিক নম্বর দিয়ে পুনরায় চেষ্টা করুন।`);
-        return;
-      }
-
-      const targetClass = matchedStudent.aClass || resClass;
-      const targetSection = matchedStudent.aSection || '';
-
-      // Classmates for ranking
-      const classmates = allStudentsInSchool.filter(s => {
-        const classMatch = String(s.aClass || '').trim().toLowerCase() === String(targetClass || '').trim().toLowerCase();
-        const secMatch = !targetSection || !s.aSection || s.aSection === 'All' || s.aSection === targetSection;
-        return classMatch && secMatch;
-      });
-
-      // 2. Fetch Subjects for this class directly from Firestore
-      let subjects = [];
-      try {
-        const subSnap = await getDocs(collection(db, 'schools', schoolId, 'subjects'));
-        subSnap.forEach(d => {
-          const subData = { id: d.id, ...d.data() };
-          if (!targetClass || !subData.class || String(subData.class).trim().toLowerCase() === String(targetClass).trim().toLowerCase()) {
-            subjects.push(subData);
-          }
-        });
-      } catch (subErr) {
-        console.warn("Could not load subjects for class:", subErr);
-      }
-
-      // 3. Fetch Academic Settings for exam components & grading rules
+      // 1. Fetch Academic Settings for exam components & grading rules
       let acadExams = exams;
       let rules = gradingRules;
       try {
@@ -399,15 +368,13 @@ const DynamicResultSearch = ({
       const validComps = Array.isArray(selectedExamObj.components) ? selectedExamObj.components : [];
       const hasComponents = validComps.length > 0;
 
-      // 4. Fetch Marks for this school, year, class, and exam
-      let markDocs = [];
+      // 2. Fetch Marks for this school, year & exam first so promoted students can be resolved to their historical class/roll
+      const yearTermMarkDocs = [];
       try {
         const marksSnap = await getDocs(collection(db, 'schools', schoolId, 'marks'));
         marksSnap.forEach(d => {
           const m = d.data();
           const yMatch = String(m.year || '').trim() === String(resYear).trim();
-          const cMatch = !targetClass || String(m.class || '').trim().toLowerCase() === String(targetClass).trim().toLowerCase();
-          
           const tName = String(m.term || '').trim().toLowerCase();
           const termMatch = !resTerm || 
             tName === String(resTerm).trim().toLowerCase() ||
@@ -417,13 +384,89 @@ const DynamicResultSearch = ({
             (resTerm.includes('1st') && tName.includes('১ম')) ||
             (resTerm.includes('১ম') && tName.includes('1st'));
 
-          if (yMatch && cMatch && termMatch) {
-            markDocs.push({ id: d.id, ...m });
+          if (yMatch && termMatch) {
+            yearTermMarkDocs.push({ id: d.id, ...m });
           }
         });
       } catch (mErr) {
         console.warn("Marks query error:", mErr);
       }
+
+      const yearMarksByKey = groupMarksByStudent(yearTermMarkDocs);
+
+      // 3. Fetch Students & match against requested `resYear` (using academicHistory + year marks)
+      const stSnap = await getDocs(collection(db, 'schools', schoolId, 'students'));
+      let matchedStudent = null;
+      let fallbackMatchedStudent = null;
+      const allStudentsInSchool = [];
+
+      stSnap.forEach(d => {
+        const s = { id: d.id, ...d.data() };
+        allStudentsInSchool.push(s);
+
+        const sYearMarks = getMarksListForStudent(s, yearMarksByKey);
+        const eff = resolveStudentProfileForYear(s, resYear, sYearMarks);
+        const enrolled = wasStudentEnrolledInYear(s, resYear, eff, sYearMarks);
+
+        const rMatch = String(eff.aRoll || '').trim() === cleanRoll;
+        const regMatch = String(s.aRegId || '').trim() === cleanRoll || d.id === cleanRoll;
+        const cardMatch = String(s.idCardNo || '').trim() === cleanRoll;
+        const cMatch = !resClass || String(eff.aClass || '').trim().toLowerCase() === resClass.trim().toLowerCase();
+
+        if ((rMatch || regMatch || cardMatch) && cMatch) {
+          const resolvedCandidate = {
+            ...s,
+            aClass: eff.aClass,
+            aSection: eff.aSection,
+            aRoll: eff.aRoll,
+            aYear: eff.aYear
+          };
+          if (enrolled && (!matchedStudent || eff.resolvedFromHistory || sYearMarks.length > 0)) {
+            matchedStudent = resolvedCandidate;
+          } else if (!fallbackMatchedStudent) {
+            fallbackMatchedStudent = resolvedCandidate;
+          }
+        }
+      });
+
+      if (!matchedStudent) matchedStudent = fallbackMatchedStudent;
+
+      if (!matchedStudent) {
+        setResError(`উক্ত রোল বা রেজিস্ট্রেশন আইডি (${cleanRoll})-এর কোনো শিক্ষার্থী পাওয়া যায়নি। অনুগ্রহ করে সঠিক নম্বর দিয়ে পুনরায় চেষ্টা করুন।`);
+        return;
+      }
+
+      const targetClass = matchedStudent.aClass || resClass;
+      const targetSection = matchedStudent.aSection || '';
+
+      // Classmates for ranking resolved for `resYear`
+      const classmates = filterAndResolveClassStudentsForYear(
+        allStudentsInSchool,
+        targetClass,
+        targetSection,
+        resYear,
+        yearMarksByKey,
+        { allowEmptySection: true }
+      );
+
+      // 4. Fetch Subjects for this class directly from Firestore
+      let subjects = [];
+      try {
+        const subSnap = await getDocs(collection(db, 'schools', schoolId, 'subjects'));
+        subSnap.forEach(d => {
+          const subData = { id: d.id, ...d.data() };
+          if (!targetClass || !subData.class || String(subData.class).trim().toLowerCase() === String(targetClass).trim().toLowerCase()) {
+            subjects.push(subData);
+          }
+        });
+      } catch (subErr) {
+        console.warn("Could not load subjects for class:", subErr);
+      }
+
+      // Filter year+term marks to targetClass
+      const markDocs = yearTermMarkDocs.filter(m =>
+        !targetClass || !m.class || String(m.class || '').trim().toLowerCase() === String(targetClass).trim().toLowerCase()
+      );
 
       if (markDocs.length === 0) {
         setResError(`শিক্ষার্থীর তথ্য পাওয়া গেছে (${matchedStudent.aNameEn || matchedStudent.aNameBn || matchedStudent.name}), তবে ${resYear} শিক্ষাবর্ষের '${resTerm}' পরীক্ষার ফলাফল এখনও ডাটাবেজে প্রকাশিত হয়নি।`);

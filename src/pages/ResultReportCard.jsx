@@ -5,6 +5,12 @@ import styles from './ResultReportCard.module.css';
 import { useAuth } from '../context/AuthContext';
 import { toast } from 'react-hot-toast';
 import { renderReportCardHtml, ALL_REPORT_TEMPLATES } from '../utils/reportCardTemplates';
+import {
+  groupMarksByStudent,
+  resolveStudentProfileForYear,
+  filterAndResolveClassStudentsForYear,
+  collectAvailableAcademicYears
+} from '../utils/academicResultHelper';
 import QRCode from 'qrcode';
 
 function calculateGrade(obtained, fullMarks, rules) {
@@ -120,6 +126,7 @@ export default function ResultReportCard() {
 
   // Selections
   const [selYear, setSelYear] = useState(new Date().getFullYear().toString());
+  const [availableYears, setAvailableYears] = useState(['2024', '2025', '2026', '2027', '2028']);
   const [selExam, setSelExam] = useState('');
   
   const [cClass, setCClass] = useState('');
@@ -185,8 +192,9 @@ export default function ResultReportCard() {
     }
     try {
       setAttLoading(true);
+      const effSt = resolveStudentProfileForYear(st, selYear);
       const attRef = collection(db, 'schools', schoolId, 'attendance');
-      const q = query(attRef, where('class', '==', st.aClass));
+      const q = query(attRef, where('class', '==', effSt.aClass));
       const snap = await getDocs(q);
       
       let workDates = new Set();
@@ -195,9 +203,11 @@ export default function ResultReportCard() {
       snap.forEach(docSnap => {
         const d = docSnap.data();
         if (d.date && d.date >= attStartDate && d.date <= attEndDate) {
-          if (!d.section || d.section === 'All' || d.section === (st.aSection || '')) {
+          if (!d.section || d.section === 'All' || d.section === (effSt.aSection || '')) {
             workDates.add(d.date);
-            const rec = (d.records || []).find(r => r.id === st.id || String(r.roll) === String(st.aRoll));
+            const rec = (d.records || []).find(
+              r => r.id === st.id || String(r.roll) === String(effSt.aRoll) || String(r.roll) === String(st.aRoll)
+            );
             if (rec && (rec.status === 'Present' || rec.status === 'Late' || rec.status === 'p')) {
               presentCount++;
             }
@@ -259,6 +269,14 @@ export default function ResultReportCard() {
         if (data.gradingRules) {
             const sortedRules = [...data.gradingRules].sort((a, b) => Number(b.min) - Number(a.min));
             setGradingRules(sortedRules);
+        }
+        const yearsPool = collectAvailableAcademicYears({
+          academicSettingsYears: [...(data.academicYears || []), '2024', '2025', '2026', '2027', '2028', new Date().getFullYear().toString()],
+          currentYear: data.currentYear || new Date().getFullYear().toString()
+        });
+        setAvailableYears(yearsPool);
+        if (data.currentYear) {
+          setSelYear(String(data.currentYear));
         }
       }
 
@@ -329,27 +347,27 @@ export default function ResultReportCard() {
     }
     
     try {
-      let qSt;
-      if (classFilter) {
-        qSt = query(collection(db, 'schools', schoolId, 'students'), where('aClass', '==', classFilter));
-      } else {
-        qSt = query(collection(db, 'schools', schoolId, 'students'));
-      }
-
+      const qSt = query(collection(db, 'schools', schoolId, 'students'));
       const snap = await getDocs(qSt);
       let found = [];
       const sq = searchQuery.toLowerCase().trim();
+      const cfNorm = classFilter.trim().toLowerCase();
 
       snap.forEach(d => {
-        const data = d.data();
+        const raw = { id: d.id, ...d.data() };
+        const resolved = resolveStudentProfileForYear(raw, selYear);
+        const matchesClass = !cfNorm || (resolved.aClass || '').trim().toLowerCase() === cfNorm || (raw.aClass || '').trim().toLowerCase() === cfNorm;
+        if (!matchesClass) return;
+
         if (
           !sq ||
-          data.aNameEn?.toLowerCase().includes(sq) ||
-          data.aNameBn?.includes(sq) ||
-          data.aRegId?.toLowerCase().includes(sq) ||
-          data.aRoll === sq
+          raw.aNameEn?.toLowerCase().includes(sq) ||
+          raw.aNameBn?.includes(sq) ||
+          raw.aRegId?.toLowerCase().includes(sq) ||
+          String(raw.aRoll || '') === sq ||
+          String(resolved.aRoll || '') === sq
         ) {
-          found.push({ id: d.id, ...data });
+          found.push(raw);
         }
       });
 
@@ -401,25 +419,7 @@ export default function ResultReportCard() {
 
   const computeClassResults = async (className, sectionName, examTerm, year) => {
     try {
-      // 1. Fetch Students
-      let qSt = query(collection(db, 'schools', schoolId, 'students'), where('aClass', '==', className));
-      const snapStudents = await getDocs(qSt);
-      let classmates = [];
-      snapStudents.forEach(d => {
-          const st = { id: d.id, ...d.data() };
-          if (!sectionName || st.aSection === sectionName) {
-             classmates.push(st);
-          }
-      });
-      if (classmates.length === 0) return null;
-
-      // 2. Fetch Subjects
-      let qSub = query(collection(db, 'schools', schoolId, 'subjects'), where('class', '==', className));
-      const snapSub = await getDocs(qSub);
-      let subjects = [];
-      snapSub.forEach(d => subjects.push({ id: d.id, ...d.data() }));
-
-      // 3. Fetch Marks (Targeted by class to prevent downloading thousands of marks across all school classes!)
+      // 1. Fetch Marks for this exam & year first so promoted/past-year students can be resolved accurately
       let marks = [];
       try {
         const qMarks = query(
@@ -442,8 +442,36 @@ export default function ResultReportCard() {
             where('year', '==', year)
         );
         const snapMarksFallback = await getDocs(qMarksFallback);
-        snapMarksFallback.forEach(d => marks.push({ id: d.id, ...d.data() }));
+        snapMarksFallback.forEach(d => {
+          const md = d.data();
+          if (!md.class || String(md.class).trim().toLowerCase() === String(className).trim().toLowerCase()) {
+            marks.push({ id: d.id, ...md });
+          }
+        });
       }
+
+      const marksByKey = groupMarksByStudent(marks);
+
+      // 2. Fetch Students and resolve each student's class/section/roll for the requested academic year
+      const snapStudents = await getDocs(collection(db, 'schools', schoolId, 'students'));
+      const allStudents = [];
+      snapStudents.forEach(d => allStudents.push({ id: d.id, ...d.data() }));
+
+      const classmates = filterAndResolveClassStudentsForYear(
+        allStudents,
+        className,
+        sectionName,
+        year,
+        marksByKey,
+        { allowEmptySection: false }
+      );
+      if (classmates.length === 0) return null;
+
+      // 3. Fetch Subjects for the target year's class
+      let qSub = query(collection(db, 'schools', schoolId, 'subjects'), where('class', '==', className));
+      const snapSub = await getDocs(qSub);
+      let subjects = [];
+      snapSub.forEach(d => subjects.push({ id: d.id, ...d.data() }));
 
       // Process marks
       const marksByStudent = {};
@@ -623,19 +651,50 @@ export default function ResultReportCard() {
     }
   };
 
+  const resolveSelectedStudentForYear = async (student, year, examTerm) => {
+    let yearMarks = [];
+    if (student?.aRegId && year) {
+      try {
+        const qMy = query(
+          collection(db, 'schools', schoolId, 'marks'),
+          where('studentRegId', '==', student.aRegId),
+          where('year', '==', String(year))
+        );
+        const mySnap = await getDocs(qMy);
+        mySnap.forEach(d => yearMarks.push({ id: d.id, ...d.data() }));
+        if (examTerm) {
+          const termSpecific = yearMarks.filter(m => String(m.term || '').trim().toLowerCase() === String(examTerm).trim().toLowerCase());
+          if (termSpecific.length > 0) yearMarks = termSpecific;
+        }
+      } catch (err) {
+        console.warn("Student year-marks lookup fallback:", err);
+      }
+    }
+    const resolved = resolveStudentProfileForYear(student, year, yearMarks);
+    return {
+      ...student,
+      aClass: resolved.aClass,
+      aSection: resolved.aSection,
+      aRoll: resolved.aRoll,
+      aYear: resolved.aYear
+    };
+  };
+
   const printReportCard = async (lang) => {
     if (!selectedStudent) return;
     if (!selYear || !selExam) { alert("Please select Year and Exam Term"); return; }
     
     setGenLoading(true);
     const info = getFullSchoolInfo();
-    const data = await computeClassResults(selectedStudent.aClass || '', selectedStudent.aSection || '', selExam, selYear);
+    const targetStudent = await resolveSelectedStudentForYear(selectedStudent, selYear, selExam);
+    const data = await computeClassResults(targetStudent.aClass || '', targetStudent.aSection || '', selExam, selYear);
     setGenLoading(false);
     
     if (!data) { alert('এই Class-এর কোনো ডাটা পাওয়া যায়নি!'); return; }
 
     const myResult = data.results.find((r) => r.student.id === selectedStudent.id);
     if (!myResult) { alert('এই Student-এর Result Status পাওয়া যায়নি!'); return; }
+    const effectiveStudent = myResult.student || targetStudent;
 
     const isBn = lang === 'bn';
     const examObj = exams.find(e => (e.nameEn || e.name) === selExam || (e.nameBn || e.name) === selExam || e.id === selExam);
@@ -772,7 +831,7 @@ export default function ResultReportCard() {
     const html = renderReportCardHtml({
       template: selectedTemplate,
       info,
-      selectedStudent,
+      selectedStudent: effectiveStudent,
       myResult,
       examName,
       selYear,
@@ -804,12 +863,14 @@ export default function ResultReportCard() {
 
     setGenLoading(true);
     const info = getFullSchoolInfo();
-    const data = await computeClassResults(selectedStudent.aClass || '', selectedStudent.aSection || '', selExam, selYear);
+    const targetStudent = await resolveSelectedStudentForYear(selectedStudent, selYear, selExam);
+    const data = await computeClassResults(targetStudent.aClass || '', targetStudent.aSection || '', selExam, selYear);
     setGenLoading(false);
     if (!data) { alert('এই Class-এর কোনো ডাটা পাওয়া যায়নি!'); return; }
 
     const myResult = data.results.find((r) => r.student.id === selectedStudent.id);
     if (!myResult) { alert('এই Student-এর Result Status পাওয়া যায়নি!'); return; }
+    const effectiveStudent = myResult.student || targetStudent;
 
     const isBn = lang === 'bn';
     const examName = selExam;
@@ -937,19 +998,19 @@ export default function ResultReportCard() {
     // Attendance data resolution
     let curWorkingDays = attWorkingDays;
     let curPresentDays = attPresentDays;
-    if (printAttendance && (!curPresentDays || curPresentDays === '') && attStartDate && attEndDate && selectedStudent) {
+    if (printAttendance && (!curPresentDays || curPresentDays === '') && attStartDate && attEndDate && effectiveStudent) {
       try {
         const attRef = collection(db, 'schools', schoolId, 'attendance');
-        const q = query(attRef, where('class', '==', selectedStudent.aClass));
+        const q = query(attRef, where('class', '==', effectiveStudent.aClass));
         const snap = await getDocs(q);
         let workDates = new Set();
         let presentCount = 0;
         snap.forEach(docSnap => {
           const d = docSnap.data();
           if (d.date && d.date >= attStartDate && d.date <= attEndDate) {
-            if (!d.section || d.section === 'All' || d.section === (selectedStudent.aSection || '')) {
+            if (!d.section || d.section === 'All' || d.section === (effectiveStudent.aSection || '')) {
               workDates.add(d.date);
-              const rec = (d.records || []).find(r => r.id === selectedStudent.id || String(r.roll) === String(selectedStudent.aRoll));
+              const rec = (d.records || []).find(r => r.id === effectiveStudent.id || String(r.roll) === String(effectiveStudent.aRoll));
               if (rec && (rec.status === 'Present' || rec.status === 'Late' || rec.status === 'p')) {
                 presentCount++;
               }
@@ -1158,8 +1219,8 @@ export default function ResultReportCard() {
                 <tr><td class="label">${L.name}</td><td class="colon">:</td><td class="val">${isBn ? (selectedStudent.aNameBn || selectedStudent.aNameEn) : (selectedStudent.aNameEn || selectedStudent.aNameBn)}</td></tr>
                 <tr><td class="label">${L.fName}</td><td class="colon">:</td><td class="val">${isBn ? (selectedStudent.aFatherBn || selectedStudent.aFatherEn || '-') : (selectedStudent.aFatherEn || selectedStudent.aFatherBn || '-')}</td></tr>
                 <tr><td class="label">${L.mName}</td><td class="colon">:</td><td class="val">${isBn ? (selectedStudent.aMotherBn || selectedStudent.aMotherEn || '-') : (selectedStudent.aMotherEn || selectedStudent.aMotherBn || '-')}</td></tr>
-                <tr><td class="label">${L.class}</td><td class="colon">:</td><td class="val">${selectedStudent.aClass}${selectedStudent.aSection ? ` (${selectedStudent.aSection})` : ''}</td></tr>
-                <tr><td class="label">${L.roll}</td><td class="colon">:</td><td class="val">${selectedStudent.aRoll}</td></tr>
+                <tr><td class="label">${L.class}</td><td class="colon">:</td><td class="val">${effectiveStudent.aClass}${effectiveStudent.aSection ? ` (${effectiveStudent.aSection})` : ''}</td></tr>
+                <tr><td class="label">${L.roll}</td><td class="colon">:</td><td class="val">${effectiveStudent.aRoll}</td></tr>
               </table>
             </div>
             
@@ -1536,12 +1597,17 @@ export default function ResultReportCard() {
                 </tr>
               </thead>
               <tbody>
-                {searchResults.map((s) => (
+                {searchResults.map((s) => {
+                  const sEff = resolveStudentProfileForYear(s, selYear);
+                  return (
                   <tr key={s.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                     <td style={{ padding: '10px 14px', color: '#64748b' }}>{s.aRegId || s.id}</td>
                     <td style={{ padding: '10px 14px', fontWeight: '700', color: '#1e293b' }}>{s.aNameEn || s.aNameBn}</td>
-                    <td style={{ padding: '10px 14px', color: '#475569' }}>{s.aClass} {s.aSection ? `(${s.aSection})` : ''}</td>
-                    <td style={{ padding: '10px 14px', fontWeight: '600' }}>{s.aRoll}</td>
+                    <td style={{ padding: '10px 14px', color: '#475569' }}>
+                      {sEff.aClass} {sEff.aSection ? `(${sEff.aSection})` : ''}
+                      {sEff.resolvedFromHistory && <span style={{ marginLeft: '6px', fontSize: '11px', color: '#2563eb', fontWeight: '600' }}>({selYear})</span>}
+                    </td>
+                    <td style={{ padding: '10px 14px', fontWeight: '600' }}>{sEff.aRoll}</td>
                     <td style={{ padding: '10px 14px', textAlign: 'center' }}>
                       <button 
                         onClick={() => selectStudent(s)} 
@@ -1560,7 +1626,8 @@ export default function ResultReportCard() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -1674,10 +1741,7 @@ export default function ResultReportCard() {
           <div>
             <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>একাডেমিক বছর (Year)</label>
             <select value={selYear} onChange={(e) => setSelYear(e.target.value)} style={{ width: '100%', padding: '11px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', background: 'white' }}>
-              <option value="2024">2024</option>
-              <option value="2025">2025</option>
-              <option value="2026">2026</option>
-              <option value="2027">2027</option>
+              {availableYears.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div>
@@ -1850,11 +1914,14 @@ export default function ResultReportCard() {
                 <span>⚠️</span> উপরে সার্চ করে একজন স্টুডেন্ট সিলেক্ট করুন!
               </div>
             )}
-            {(tab === 'report' || tab === 'progress') && selectedStudent && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#f0fdf4', border: '1px solid #86efac', padding: '8px 14px', borderRadius: '8px', color: '#15803d', fontWeight: '700', fontSize: '13.5px' }}>
-                <span>✅</span> Selected: <span style={{ color: '#0f172a' }}>{selectedStudent.aNameEn || selectedStudent.aNameBn}</span> (Roll: {selectedStudent.aRoll}, Class: {selectedStudent.aClass})
-              </div>
-            )}
+            {(tab === 'report' || tab === 'progress') && selectedStudent && (() => {
+              const effSel = resolveStudentProfileForYear(selectedStudent, selYear);
+              return (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', background: '#f0fdf4', border: '1px solid #86efac', padding: '8px 14px', borderRadius: '8px', color: '#15803d', fontWeight: '700', fontSize: '13.5px' }}>
+                  <span>✅</span> Selected: <span style={{ color: '#0f172a' }}>{selectedStudent.aNameEn || selectedStudent.aNameBn}</span> (Roll: {effSel.aRoll}, Class: {effSel.aClass}{effSel.resolvedFromHistory ? ` — ${selYear} শিক্ষাবর্ষ` : ''})
+                </div>
+              );
+            })()}
             {genLoading && (
               <span style={{ color: '#d97706', fontWeight: '700', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
                 ⏳ Data loading...
