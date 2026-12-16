@@ -9,7 +9,9 @@ import {
   groupMarksByStudent,
   resolveStudentProfileForYear,
   filterAndResolveClassStudentsForYear,
-  collectAvailableAcademicYears
+  collectAvailableAcademicYears,
+  getUniqueClassNames,
+  getSectionsForClass
 } from '../utils/academicResultHelper';
 import QRCode from 'qrcode';
 
@@ -126,7 +128,7 @@ export default function ResultReportCard() {
 
   // Selections
   const [selYear, setSelYear] = useState(new Date().getFullYear().toString());
-  const [availableYears, setAvailableYears] = useState(['2024', '2025', '2026', '2027', '2028']);
+  const [availableYears, setAvailableYears] = useState([new Date().getFullYear().toString()]);
   const [selExam, setSelExam] = useState('');
   
   const [cClass, setCClass] = useState('');
@@ -271,10 +273,10 @@ export default function ResultReportCard() {
             setGradingRules(sortedRules);
         }
         const yearsPool = collectAvailableAcademicYears({
-          academicSettingsYears: [...(data.academicYears || []), '2024', '2025', '2026', '2027', '2028', new Date().getFullYear().toString()],
+          academicSettingsYears: Array.isArray(data.academicYears) ? data.academicYears : [],
           currentYear: data.currentYear || new Date().getFullYear().toString()
         });
-        setAvailableYears(yearsPool);
+        if (yearsPool.length > 0) setAvailableYears(yearsPool);
         if (data.currentYear) {
           setSelYear(String(data.currentYear));
         }
@@ -1724,14 +1726,14 @@ export default function ResultReportCard() {
                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Class সিলেক্ট করুন *</label>
                  <select value={cClass} onChange={(e) => { setCClass(e.target.value); setCSection(''); }} style={{ width: '100%', padding: '11px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', background: 'white' }}>
                     <option value="">Select Class</option>
-                    {classesList.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
+                    {getUniqueClassNames(classesList).map(name => <option key={name} value={name}>{name}</option>)}
                  </select>
               </div>
               <div>
                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>Section সিলেক্ট করুন (Optional)</label>
                  <select value={cSection} onChange={(e) => setCSection(e.target.value)} style={{ width: '100%', padding: '11px 14px', border: '1.5px solid #cbd5e1', borderRadius: '8px', fontSize: '14px', background: 'white' }}>
                     <option value="">সব Section</option>
-                    {cClass && classesList.find(c => c.name === cClass)?.section?.split(',').map(s => <option key={s.trim()} value={s.trim()}>{s.trim()}</option>)}
+                    {cClass && getSectionsForClass(classesList, cClass).map(sec => <option key={sec} value={sec}>{sec}</option>)}
                  </select>
               </div>
            </div>

@@ -6,7 +6,8 @@ import { MdSave, MdCheckCircle } from 'react-icons/md';
 import {
   groupMarksByStudent,
   filterAndResolveClassStudentsForYear,
-  collectAvailableAcademicYears
+  collectAvailableAcademicYears,
+  getSectionsForClass
 } from '../../utils/academicResultHelper';
 
 const TeacherMarks = () => {
@@ -15,9 +16,10 @@ const TeacherMarks = () => {
   const [assignedSubjects, setAssignedSubjects] = useState([]);
   const [examsList, setExamsList] = useState([]);
   const [academicClasses, setAcademicClasses] = useState([]);
-  const [availableYears, setAvailableYears] = useState(['2024', '2025', '2026', '2027', '2028']);
+  const [availableYears, setAvailableYears] = useState([new Date().getFullYear().toString()]);
+  const [currentAcademicYear, setCurrentAcademicYear] = useState('');
   
-  const [selectedSubjectCode, setSelectedSubjectCode] = useState('');
+  const [selectedSubjectId, setSelectedSubjectId] = useState('');
   const [selectedSection, setSelectedSection] = useState('');
   const [selectedTerm, setSelectedTerm] = useState('');
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
@@ -46,7 +48,7 @@ const TeacherMarks = () => {
         }
       });
       setAssignedSubjects(list);
-      if (list.length > 0) setSelectedSubjectCode(list[0].code);
+      if (list.length > 0) setSelectedSubjectId(list[0].id);
     } catch (error) {
       console.error(error);
     }
@@ -62,14 +64,17 @@ const TeacherMarks = () => {
         if (data.exams && data.exams.length > 0) {
           setSelectedTerm(data.exams[0].nameEn || data.exams[0].name);
         }
+        const currYear = data.currentYear ? String(data.currentYear).trim() : '';
         const yearsPool = collectAvailableAcademicYears({
-          academicSettingsYears: [...(data.academicYears || []), '2024', '2025', '2026', '2027', '2028', new Date().getFullYear().toString()],
-          currentYear: data.currentYear || new Date().getFullYear().toString()
+          academicSettingsYears: Array.isArray(data.academicYears) ? data.academicYears : [],
+          currentYear: currYear
         });
-        setAvailableYears(yearsPool);
-        if (data.currentYear) {
-          setSelectedYear(String(data.currentYear));
-        }
+        const finalYears = yearsPool.length > 0
+          ? yearsPool
+          : [currYear || new Date().getFullYear().toString()];
+        setAvailableYears(finalYears);
+        setCurrentAcademicYear(currYear || finalYears[0]);
+        setSelectedYear(currYear || finalYears[0]);
       }
     } catch (error) {
       console.error(error);
@@ -77,26 +82,27 @@ const TeacherMarks = () => {
   };
 
   const handleLoadStudents = async () => {
-    if (!selectedSubjectCode || !selectedTerm) return alert("Select Subject and Term");
+    if (!selectedSubjectId || !selectedTerm) return alert("Select Subject and Term");
     
     setLoading(true);
     setLoaded(false);
     
-    const subjectObj = assignedSubjects.find(s => s.code === selectedSubjectCode);
+    const subjectObj = assignedSubjects.find(s => s.id === selectedSubjectId);
     if (!subjectObj) {
       setLoading(false);
       return;
     }
     
     const className = subjectObj.class;
-    const targetYear = String(selectedYear || new Date().getFullYear()).trim();
+    const subjectCode = subjectObj.code;
+    const targetYear = String(selectedYear || currentAcademicYear || new Date().getFullYear()).trim();
     
     try {
       // 1. Fetch existing marks for this class, subject, term & selected academic year
       const marksQ = query(
         collection(db, 'schools', currentTeacher.schoolId, 'marks'),
         where('class', '==', className),
-        where('subjectCode', '==', selectedSubjectCode),
+        where('subjectCode', '==', subjectCode),
         where('term', '==', selectedTerm),
         where('year', '==', targetYear)
       );
@@ -176,13 +182,18 @@ const TeacherMarks = () => {
     if (students.length === 0) return;
     setSaving(true);
     
-    const subjectObj = assignedSubjects.find(s => s.code === selectedSubjectCode);
+    const subjectObj = assignedSubjects.find(s => s.id === selectedSubjectId);
+    if (!subjectObj) {
+      setSaving(false);
+      return;
+    }
     const className = subjectObj.class;
-    const year = String(selectedYear || new Date().getFullYear()).trim();
+    const subjectCode = subjectObj.code;
+    const year = String(selectedYear || currentAcademicYear || new Date().getFullYear()).trim();
 
     try {
       for (const st of students) {
-        const docId = `${st.regId}_${year}_${selectedTerm}_${selectedSubjectCode}`;
+        const docId = `${st.regId}_${year}_${selectedTerm}_${subjectCode}`;
         const w = Number(st.written) || 0;
         const v = Number(st.viva) || 0;
         const p = Number(st.practical) || 0;
@@ -208,7 +219,7 @@ const TeacherMarks = () => {
           section: selectedSection,
           year: year,
           term: selectedTerm,
-          subjectCode: selectedSubjectCode,
+          subjectCode: subjectCode,
           subjectEn: subjectObj.subjectEn,
           writtenMarks: w,
           vivaMarks: v,
@@ -228,12 +239,9 @@ const TeacherMarks = () => {
     setSaving(false);
   };
 
-  const selectedSubjectObj = assignedSubjects.find(s => s.code === selectedSubjectCode);
+  const selectedSubjectObj = assignedSubjects.find(s => s.id === selectedSubjectId);
   
-  const availableSections = Array.isArray(academicClasses) && selectedSubjectObj
-    ? academicClasses.filter(c => (typeof c === 'string' ? c : c.name) === selectedSubjectObj.class)
-        .map(c => typeof c === 'object' ? c.section : null).filter(Boolean)
-    : [];
+  const availableSections = getSectionsForClass(academicClasses, selectedSubjectObj?.class);
 
   return (
     <div style={styles.container}>
@@ -247,12 +255,12 @@ const TeacherMarks = () => {
             <div style={styles.formGroup}>
               <label style={styles.label}>Subject</label>
               <select 
-                value={selectedSubjectCode} 
-                onChange={(e) => { setSelectedSubjectCode(e.target.value); setLoaded(false); }}
+                value={selectedSubjectId} 
+                onChange={(e) => { setSelectedSubjectId(e.target.value); setSelectedSection(''); setLoaded(false); }}
                 style={styles.input}
               >
                 {assignedSubjects.map((sub) => (
-                  <option key={sub.code} value={sub.code}>
+                  <option key={sub.id} value={sub.id}>
                     {sub.subjectEn} ({sub.class})
                   </option>
                 ))}
@@ -268,7 +276,9 @@ const TeacherMarks = () => {
                   style={styles.input}
                 >
                   {availableYears.map((yr) => (
-                    <option key={yr} value={yr}>{yr}</option>
+                    <option key={yr} value={yr}>
+                      {yr}{yr === currentAcademicYear ? ' (চলমান)' : ''}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -301,12 +311,26 @@ const TeacherMarks = () => {
               </div>
             </div>
 
+            {currentAcademicYear && selectedYear !== currentAcademicYear && (
+              <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e', padding: '10px 12px', borderRadius: '8px', fontSize: '12.5px', fontWeight: '600', marginBottom: '12px' }}>
+                ⚠️ সতর্কতা: স্কুলের বর্তমান চলমান শিক্ষাবর্ষ <b>{currentAcademicYear}</b>, আপনি বর্তমানে <b>{selectedYear}</b> সিলেক্ট করেছেন।
+              </div>
+            )}
+
             <button onClick={handleLoadStudents} disabled={loading} style={styles.primaryBtn}>
               {loading ? 'Loading...' : 'Load Students'}
             </button>
           </>
         )}
       </div>
+
+      {loaded && students.length === 0 && (
+        <div style={styles.card}>
+          <p style={{ textAlign: 'center', color: '#64748b', margin: '10px 0' }}>
+            নির্বাচিত ক্লাস, সেকশন ও শিক্ষাবর্ষ (<b>{selectedYear}</b>) অনুযায়ী কোনো শিক্ষার্থী পাওয়া যায়নি।
+          </p>
+        </div>
+      )}
 
       {loaded && students.length > 0 && (
         <div style={styles.card}>

@@ -5,7 +5,10 @@ import styles from './MarksEntry.module.css';
 import { useAuth } from '../context/AuthContext';
 import {
   groupMarksByStudent,
-  filterAndResolveClassStudentsForYear
+  filterAndResolveClassStudentsForYear,
+  collectAvailableAcademicYears,
+  getUniqueClassNames,
+  getSectionsForClass
 } from '../utils/academicResultHelper';
 
 const MarksEntry = () => {
@@ -17,6 +20,7 @@ const MarksEntry = () => {
   const [classesList, setClassesList] = useState([]);
   const [academicSubjects, setAcademicSubjects] = useState([]);
   const [examsList, setExamsList] = useState([]);
+  const [availableYears, setAvailableYears] = useState([new Date().getFullYear().toString()]);
   const [schoolInfo, setSchoolInfo] = useState({});
   const [teachersList, setTeachersList] = useState([]);
   
@@ -94,18 +98,34 @@ const MarksEntry = () => {
       let list = [];
       let subList = [];
       let eList = [];
+      let acadYears = [];
+      let currYear = '';
       if (docSnap.exists()) {
         const data = docSnap.data();
         if (data.classes) list = data.classes;
         if (data.subjects) subList = data.subjects;
         if (data.exams) eList = data.exams;
+        if (Array.isArray(data.academicYears)) acadYears = data.academicYears;
+        if (data.currentYear) currYear = String(data.currentYear);
       }
       setClassesList(list);
       setAcademicSubjects(subList);
       setExamsList(eList);
-      if (list.length > 0) {
-        setSubForm(prev => ({ ...prev, class: list[0].name }));
-        setMarksForm(prev => ({ ...prev, class: list[0].name }));
+      const yearsPool = collectAvailableAcademicYears({
+        academicSettingsYears: acadYears,
+        currentYear: currYear || new Date().getFullYear().toString()
+      });
+      if (yearsPool.length > 0) setAvailableYears(yearsPool);
+      const uniqueNames = getUniqueClassNames(list);
+      if (uniqueNames.length > 0) {
+        setSubForm(prev => ({ ...prev, class: uniqueNames[0] }));
+        setMarksForm(prev => ({
+          ...prev,
+          class: uniqueNames[0],
+          year: currYear || prev.year
+        }));
+      } else if (currYear) {
+        setMarksForm(prev => ({ ...prev, year: currYear }));
       }
       if (eList.length > 0) {
         setMarksForm(prev => ({ ...prev, term: eList[0].nameEn || eList[0].name }));
@@ -191,7 +211,13 @@ const MarksEntry = () => {
   };
 
   const handleMarksChange = (e) => {
-    setMarksForm({ ...marksForm, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    if (name === 'class') {
+      setMarksForm(prev => ({ ...prev, class: value, section: '' }));
+      setStudentsLoaded(false);
+    } else {
+      setMarksForm(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   
@@ -628,10 +654,9 @@ const MarksEntry = () => {
     else { w.document.write(fullHTML); w.document.close(); }
   };
 
-  // Get active sections for the selected class in marks input
-  const activeClassObj = classesList.find(c => c.name === marksForm.class);
-  const activeSectionsString = activeClassObj?.section || "";
-  const activeSections = activeSectionsString ? activeSectionsString.split(',').map(s => s.trim()) : [];
+  // Get deduplicated class names and aggregate all sections across class rows (e.g. Play-A & Play-B)
+  const uniqueClassNames = getUniqueClassNames(classesList);
+  const activeSections = getSectionsForClass(classesList, marksForm.class);
 
   return (
     <div className={styles.marksApp}>
@@ -653,12 +678,15 @@ const MarksEntry = () => {
       {activeTab === 'subject' && (
         <div className={styles.card}>
           <h3 className={styles.cardTitle}>📚 সাবজেক্ট এন্ট্রি (Bilingual)</h3>
+          <p style={{ fontSize: '13px', color: '#475569', background: '#eff6ff', border: '1px solid #bfdbfe', padding: '8px 12px', borderRadius: '8px', marginBottom: '16px' }}>
+            ℹ️ প্রতিটি ক্লাসের জন্য সাবজেক্ট একবার সেট করলে তা ঐ ক্লাসের <b>সকল সেকশনের (যেমন: A, B)</b> জন্য প্রযোজ্য হবে; মার্ক এন্ট্রির সময় সেকশন অনুযায়ী শিক্ষার্থী তালিকা আলাদা হবে।
+          </p>
           
           <div className={styles.formGrid} style={{ gridTemplateColumns: 'repeat(5, 1fr)', gap: '15px' }}>
             <div className={styles.formGroup}>
               <label>Class *</label>
               <select className={styles.formControl} name="class" value={subForm.class} onChange={handleSubChange}>
-                {classesList.map(c => <option key={c.id || c.name} value={c.name}>{c.name}</option>)}
+                {uniqueClassNames.map(name => <option key={name} value={name}>{name}</option>)}
               </select>
             </div>
             <div className={styles.formGroup}>
@@ -736,7 +764,7 @@ const MarksEntry = () => {
               <label style={{ fontSize: '12px' }}>Class Filter</label>
               <select className={styles.formControl} value={subjectClassFilter} onChange={e => setSubjectClassFilter(e.target.value)}>
                 <option value="">-- All Classes --</option>
-                {classesList.map(c => <option key={c.id || c.name} value={c.name}>{c.name}</option>)}
+                {uniqueClassNames.map(name => <option key={name} value={name}>{name}</option>)}
               </select>
             </div>
             <div className={styles.formGroup} style={{ margin: 0, flex: '2 1 300px' }}>
@@ -842,7 +870,10 @@ const MarksEntry = () => {
           <div className={styles.filterBar}>
             <div className={styles.formGroup}>
               <label>Academic Year</label>
-              <input type="text" className={styles.formControl} name="year" value={marksForm.year} onChange={handleMarksChange} />
+              <input type="text" list="marksYearOptions" className={styles.formControl} name="year" value={marksForm.year} onChange={handleMarksChange} />
+              <datalist id="marksYearOptions">
+                {availableYears.map(y => <option key={y} value={y} />)}
+              </datalist>
             </div>
             <div className={styles.formGroup}>
               <label>Exam Term</label>
@@ -863,7 +894,7 @@ const MarksEntry = () => {
             <div className={styles.formGroup}>
               <label>Class</label>
               <select className={styles.formControl} name="class" value={marksForm.class} onChange={handleMarksChange}>
-                {classesList.map(c => <option key={c.id || c.name} value={c.name}>{c.name}</option>)}
+                {uniqueClassNames.map(name => <option key={name} value={name}>{name}</option>)}
               </select>
             </div>
             <div className={styles.formGroup}>

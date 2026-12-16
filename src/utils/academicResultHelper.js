@@ -157,12 +157,59 @@ export function wasStudentEnrolledInYear(student, targetYear, resolved, yearMark
 
   const yNum = Number(y);
   const curNum = Number(curYear);
-  if (!Number.isNaN(yNum) && !Number.isNaN(curNum) && curNum > yNum) {
+  if (!Number.isNaN(yNum) && !Number.isNaN(curNum) && curNum !== yNum) {
     if (resolved?.resolvedFromHistory) return true;
     if (Array.isArray(yearMarksForStudent) && yearMarksForStudent.length > 0) return true;
     return false;
   }
   return true;
+}
+
+/**
+ * Return ordered unique class names from `Academic Settings -> classes`
+ * (handles duplicate rows created for different sections like Play-A and Play-B).
+ */
+export function getUniqueClassNames(classesList = []) {
+  const seen = new Set();
+  const names = [];
+  if (!Array.isArray(classesList)) return names;
+  classesList.forEach((c) => {
+    const name = normStr(typeof c === 'string' ? c : c?.name);
+    if (!name) return;
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      names.push(name);
+    }
+  });
+  return names;
+}
+
+/**
+ * Aggregate all unique sections for a class across all rows in `classesList`
+ * (supports both comma-separated `"A, B"` and separate rows `"A"` & `"B"`).
+ */
+export function getSectionsForClass(classesList = [], className = '') {
+  const target = normLower(className);
+  if (!target || !Array.isArray(classesList)) return [];
+  const seen = new Set();
+  const sections = [];
+  classesList.forEach((c) => {
+    const name = normLower(typeof c === 'string' ? c : c?.name);
+    if (name !== target) return;
+    const rawSec = normStr(typeof c === 'object' ? c?.section : '');
+    if (!rawSec) return;
+    rawSec.split(',').forEach((part) => {
+      const sec = part.trim();
+      if (!sec) return;
+      const key = sec.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        sections.push(sec);
+      }
+    });
+  });
+  return sections;
 }
 
 /**
