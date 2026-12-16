@@ -15,6 +15,7 @@ const NotificationSystem = () => {
   const [classesList, setClassesList] = useState([]);
   const [targetList, setTargetList] = useState([]);
   const [selectedTargets, setSelectedTargets] = useState([]);
+  const [targetSearch, setTargetSearch] = useState('');
   const [loadingList, setLoadingList] = useState(false);
 
   const [selectedChannel, setSelectedChannel] = useState('sms');
@@ -176,30 +177,41 @@ const NotificationSystem = () => {
     setMessage(prev => prev + ' ' + tag);
   };
 
-  const handleLoadTargets = async () => {
+  const loadAudiencesByType = async (typeOverride = targetType) => {
     if (!schoolId) return;
     setLoadingList(true);
     setTargetsLoaded(false);
     setTargetList([]);
     setSelectedTargets([]);
+    setTargetSearch('');
 
     try {
-      let audiences = [];
+      const audiences = [];
+      const seenKeys = new Set();
 
-      if (targetType === 'student' || targetType === 'all') {
-        let q = collection(db, 'schools', schoolId, 'students');
-        const snap = await getDocs(q);
+      const addAudience = (item) => {
+        const cleanPhone = String(item.phone || '').trim();
+        if (!cleanPhone) return;
+        const dedupKey = `${item.role}_${item.regId || item.id}_${cleanPhone}`;
+        if (seenKeys.has(dedupKey)) return;
+        seenKeys.add(dedupKey);
+        audiences.push({ ...item, phone: cleanPhone });
+      };
+
+      if (typeOverride === 'student' || typeOverride === 'all') {
+        const snap = await getDocs(collection(db, 'schools', schoolId, 'students'));
         snap.forEach(d => {
           const s = d.data();
-          if (targetType === 'student') {
+          if (typeOverride === 'student') {
             if (selectedClass && s.aClass !== selectedClass) return;
             if (selectedSection && s.aSection !== selectedSection) return;
           }
-          const ph = s.aMobile || s.guardMobile;
+          const ph = s.aMobile || s.guardMobile || s.mobile || s.phone;
           if (ph) {
-            audiences.push({
+            addAudience({
               id: d.id,
               name: s.aNameEn || s.aNameBn || 'Student',
+              nameBn: s.aNameBn || '',
               role: 'Student',
               details: `Class: ${s.aClass || '-'} | Roll: ${s.aRoll || '-'}`,
               phone: ph,
@@ -211,23 +223,74 @@ const NotificationSystem = () => {
         });
       }
 
-      if (targetType === 'teacher' || targetType === 'all') {
-        const snap = await getDocs(collection(db, 'schools', schoolId, 'employees'));
-        snap.forEach(d => {
-          const e = d.data();
-          if (e.mobile) {
-            audiences.push({
-              id: d.id,
-              name: e.name || 'Staff',
-              role: 'Staff',
-              details: `Desig: ${e.designation || '-'}`,
-              phone: e.mobile,
-              regId: e.idCardNo || d.id,
-              class: 'Staff',
-              roll: '-'
-            });
-          }
-        });
+      if (typeOverride === 'teacher' || typeOverride === 'teacher_only' || typeOverride === 'all') {
+        // 1. Primary HR & Payroll collection: 'staff'
+        try {
+          const staffSnap = await getDocs(collection(db, 'schools', schoolId, 'staff'));
+          staffSnap.forEach(d => {
+            const e = d.data();
+            if (e.status && String(e.status).trim().toLowerCase() === 'inactive') return;
+            const roleStr = String(e.role || 'Staff').trim();
+            const desigStr = String(e.designation || '').trim();
+            if (typeOverride === 'teacher_only') {
+              const isTeacher =
+                roleStr.toLowerCase().includes('teacher') ||
+                desigStr.toLowerCase().includes('teacher') ||
+                desigStr.includes('শিক্ষক') ||
+                roleStr.includes('শিক্ষক');
+              if (!isTeacher) return;
+            }
+            const ph = e.phone || e.mobile || e.aMobile || '';
+            if (ph) {
+              addAudience({
+                id: d.id,
+                name: e.nameEn || e.nameBn || e.name || 'Teacher/Staff',
+                nameBn: e.nameBn || '',
+                role: roleStr,
+                details: `${roleStr}${desigStr ? ` | ${desigStr}` : ''}${e.staffId ? ` | ${e.staffId}` : ''}`,
+                phone: ph,
+                regId: e.staffId || e.idCardNo || d.id,
+                class: roleStr,
+                roll: e.staffId || '-'
+              });
+            }
+          });
+        } catch (staffErr) {
+          console.warn("Staff collection query warning:", staffErr);
+        }
+
+        // 2. Fallback legacy 'employees' collection (if any data was entered there)
+        try {
+          const empSnap = await getDocs(collection(db, 'schools', schoolId, 'employees'));
+          empSnap.forEach(d => {
+            const e = d.data();
+            const roleStr = String(e.role || 'Staff').trim();
+            const desigStr = String(e.designation || '').trim();
+            if (typeOverride === 'teacher_only') {
+              const isTeacher =
+                roleStr.toLowerCase().includes('teacher') ||
+                desigStr.toLowerCase().includes('teacher') ||
+                desigStr.includes('শিক্ষক');
+              if (!isTeacher) return;
+            }
+            const ph = e.phone || e.mobile || '';
+            if (ph) {
+              addAudience({
+                id: d.id,
+                name: e.nameEn || e.nameBn || e.name || 'Staff',
+                nameBn: e.nameBn || '',
+                role: roleStr,
+                details: `Desig: ${desigStr || roleStr}`,
+                phone: ph,
+                regId: e.staffId || e.idCardNo || d.id,
+                class: roleStr,
+                roll: e.staffId || '-'
+              });
+            }
+          });
+        } catch (empErr) {
+          // Safe ignore when legacy employees collection/table doesn't exist
+        }
       }
 
       setTargetList(audiences);
@@ -239,11 +302,39 @@ const NotificationSystem = () => {
     setLoadingList(false);
   };
 
-  const toggleSelectAll = (e) => {
-    if (e.target.checked) {
-      setSelectedTargets(targetList.map(t => t.id));
+  const handleLoadTargets = () => loadAudiencesByType(targetType);
+
+  const handleTargetTypeChange = (e) => {
+    const nextType = e.target.value;
+    setTargetType(nextType);
+    if (nextType === 'teacher' || nextType === 'teacher_only') {
+      loadAudiencesByType(nextType);
     } else {
+      setTargetsLoaded(false);
+      setTargetList([]);
       setSelectedTargets([]);
+    }
+  };
+
+  const filteredTargets = targetList.filter((t) => {
+    const q = targetSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      (t.name || '').toLowerCase().includes(q) ||
+      (t.nameBn || '').toLowerCase().includes(q) ||
+      (t.phone || '').toLowerCase().includes(q) ||
+      (t.details || '').toLowerCase().includes(q) ||
+      (t.regId || '').toLowerCase().includes(q)
+    );
+  });
+
+  const toggleSelectAll = (e) => {
+    const visibleIds = filteredTargets.map(t => t.id);
+    if (e.target.checked) {
+      setSelectedTargets(prev => Array.from(new Set([...prev, ...visibleIds])));
+    } else {
+      const visSet = new Set(visibleIds);
+      setSelectedTargets(prev => prev.filter(id => !visSet.has(id)));
     }
   };
 
@@ -364,10 +455,187 @@ const NotificationSystem = () => {
         )}
       </div>
 
-      <div className={styles.gridContainer}>
-        {/* Left Column: Settings & Triggers */}
+      {/* PRIMARY WORKSPACE (Top Side-by-Side): Audience Selector + Message Composer */}
+      <div className={styles.gridContainer} style={{ marginBottom: '20px' }}>
+        {/* Left Column: Audience Selector (close to Message Composer right beside it) */}
         <div>
-          {/* Card 1: Notification Templates & Automatic Triggers */}
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>👥 অডিয়েন্স / প্রাপক নির্বাচন করুন (Audience)</h3>
+            
+            <div className={styles.formGroup}>
+              <label>কাকে পাঠাতে চান?</label>
+              <select className={styles.formControl} value={targetType} onChange={handleTargetTypeChange}>
+                <option value="student">শিক্ষার্থী ও অভিভাবক (Students)</option>
+                <option value="teacher_only">শুধু শিক্ষকগণ (Only Teachers)</option>
+                <option value="teacher">শিক্ষক ও সকল স্টাফ (Teachers & Staff)</option>
+                <option value="all">সবাইকে — শিক্ষার্থী, শিক্ষক ও স্টাফ (All)</option>
+              </select>
+            </div>
+
+            {targetType === 'student' && (
+              <>
+                <div className={styles.formGroup}>
+                  <label>ক্লাস (Class)</label>
+                  <select className={styles.formControl} value={selectedClass} onChange={e => { setSelectedClass(e.target.value); setSelectedSection(''); }}>
+                    <option value="">সব ক্লাস (All Classes)</option>
+                    {uniqueClasses.map((cls, idx) => <option key={idx} value={cls}>{cls}</option>)}
+                  </select>
+                </div>
+                {availableSections.length > 0 && (
+                  <div className={styles.formGroup}>
+                    <label>সেকশন (Section)</label>
+                    <select className={styles.formControl} value={selectedSection} onChange={e => setSelectedSection(e.target.value)}>
+                      <option value="">সব সেকশন</option>
+                      {availableSections.map((sec, idx) => <option key={idx} value={sec}>{sec}</option>)}
+                    </select>
+                  </div>
+                )}
+              </>
+            )}
+
+            <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={handleLoadTargets} disabled={loadingList}>
+              {loadingList ? '⏳ লোড হচ্ছে...' : '🔍 লিস্ট লোড করুন'}
+            </button>
+
+            {targetsLoaded && (
+              <div style={{ marginTop: '14px' }}>
+                <input
+                  type="text"
+                  className={styles.formControl}
+                  value={targetSearch}
+                  onChange={(e) => setTargetSearch(e.target.value)}
+                  placeholder="নাম, আইডি, রোল বা মোবাইল দিয়ে খুঁজুন..."
+                  style={{ marginBottom: '8px' }}
+                />
+
+                <div className={styles.targetList} style={{ maxHeight: '340px', overflowY: 'auto' }}>
+                  <div className={styles.targetItem} style={{ background: '#e2e8f0', fontWeight: 'bold', position: 'sticky', top: 0, zIndex: 2 }}>
+                    <input
+                      type="checkbox"
+                      id="selectAll"
+                      checked={filteredTargets.length > 0 && filteredTargets.every(t => selectedTargets.includes(t.id))}
+                      onChange={toggleSelectAll}
+                    />
+                    <label htmlFor="selectAll" style={{ margin: 0, cursor: 'pointer' }}>
+                      সবাইকে সিলেক্ট করুন ({filteredTargets.length} জন | নির্বাচিত: {selectedTargets.length})
+                    </label>
+                  </div>
+                  
+                  {filteredTargets.length === 0 && (
+                    <p style={{ textAlign: 'center', color: '#64748b', padding: '20px 0' }}>কোনো মোবাইল নম্বরযুক্ত ডাটা পাওয়া যায়নি!</p>
+                  )}
+
+                  {filteredTargets.map(t => (
+                    <div key={t.id} className={styles.targetItem}>
+                      <input type="checkbox" id={`chk_${t.id}`} checked={selectedTargets.includes(t.id)} onChange={() => toggleTarget(t.id)} />
+                      <label htmlFor={`chk_${t.id}`} style={{ margin: 0, cursor: 'pointer', width: '100%' }}>
+                        <b>{t.name}</b>
+                        {t.nameBn && t.nameBn !== t.name ? <span style={{ color: '#475569', marginLeft: '4px' }}>({t.nameBn})</span> : null}
+                        {t.role !== 'Student' ? (
+                          <span style={{ fontSize: '11px', background: '#2563eb', color: 'white', padding: '2px 6px', borderRadius: '4px', marginLeft: '6px' }}>
+                            {t.role}
+                          </span>
+                        ) : null}
+                        <br/>
+                        <small style={{ color: '#64748b' }}>{t.details} | 📞 {t.phone}</small>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Message Composer + Quick Templates (side-by-side with Audience) */}
+        <div>
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>✉️ মেসেজ কম্পোজ করুন</h3>
+            
+            <div className={styles.channelSelector}>
+              <button 
+                className={`${styles.channelBtn} ${styles.sms} ${selectedChannel === 'sms' ? styles.active : ''}`}
+                onClick={() => setSelectedChannel('sms')}
+              >📱 SMS</button>
+              <button 
+                className={`${styles.channelBtn} ${styles.email} ${selectedChannel === 'email' ? styles.active : ''}`}
+                onClick={() => setSelectedChannel('email')}
+              >📧 Email</button>
+            </div>
+
+            <div className={styles.formGroup}>
+              <label>Smart Variables (ক্লিক করে মেসেজে যুক্ত করুন)</label>
+              <div className={styles.tagChips}>
+                <span className={styles.chip} onClick={() => handleInsertTag('[Name]')}>+ [Name]</span>
+                <span className={styles.chip} onClick={() => handleInsertTag('[ID]')}>+ [ID]</span>
+                <span className={styles.chip} onClick={() => handleInsertTag('[Class]')}>+ [Class]</span>
+                <span className={styles.chip} onClick={() => handleInsertTag('[Roll]')}>+ [Roll]</span>
+                <span className={styles.chip} onClick={() => handleInsertTag('[School]')}>+ [School]</span>
+              </div>
+            </div>
+
+            <div className={styles.formGroup}>
+              <label>আপনার মেসেজ লিখুন</label>
+              <textarea 
+                className={styles.formControl} 
+                rows="7" 
+                placeholder="সম্মানিত অভিভাবক/শিক্ষক, [Name], জরুরি নোটিশ..."
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+              ></textarea>
+              <div style={{ textAlign: 'right', fontSize: '12px', color: '#64748b', marginTop: '5px' }}>
+                <span>{message.length}</span> characters
+              </div>
+            </div>
+
+            <button className={`${styles.btn} ${styles.btnPrimary}`} style={{ fontSize: '16px', padding: '15px' }} onClick={handleSend}>
+              🚀 মেসেজ পাঠান ({selectedTargets.length} জন)
+            </button>
+          </div>
+
+          <div className={styles.card}>
+            <h3 className={styles.cardTitle}>📋 দ্রুত মেসেজ টেমপ্লেট (Templates)</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              
+              <div style={{ padding: '12px', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc', position: 'relative' }}>
+                <p style={{ margin: 0, fontSize: '13.5px', paddingRight: '50px' }}>
+                  সম্মানিত শিক্ষক [Name], আগামীকাল সকাল ১০:০০ টায় জরুরি স্টাফ মিটিং অনুষ্ঠিত হবে। অনুগ্রহ করে উপস্থিত থাকুন।
+                </p>
+                <button 
+                  onClick={() => setMessage('সম্মানিত শিক্ষক [Name], আগামীকাল সকাল ১০:০০ টায় জরুরি স্টাফ মিটিং অনুষ্ঠিত হবে। অনুগ্রহ করে উপস্থিত থাকুন।')}
+                  style={{ position: 'absolute', top: '10px', right: '10px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', padding: '5px 10px', cursor: 'pointer', fontSize: '12px' }}
+                >ব্যবহার</button>
+              </div>
+
+              <div style={{ padding: '12px', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc', position: 'relative' }}>
+                <p style={{ margin: 0, fontSize: '13.5px', paddingRight: '50px' }}>
+                  আগামী ২২-১০-২০২৬ তারিখ থেকে বার্ষিক পরীক্ষা শুরু হবে, সকল বকেয়া ফি পরিশোধ করুন।
+                </p>
+                <button 
+                  onClick={() => setMessage('আগামী ২২-১০-২০২৬ তারিখ থেকে বার্ষিক পরীক্ষা শুরু হবে, সকল বকেয়া ফি পরিশোধ করুন।')}
+                  style={{ position: 'absolute', top: '10px', right: '10px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', padding: '5px 10px', cursor: 'pointer', fontSize: '12px' }}
+                >ব্যবহার</button>
+              </div>
+
+              <div style={{ padding: '12px', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc', position: 'relative' }}>
+                <p style={{ margin: 0, fontSize: '13.5px', paddingRight: '50px' }}>
+                  সম্মানিত অভিভাবক, [Name] এর চলতি মাসের বেতন বকেয়া রয়েছে। অনুগ্রহ করে দ্রুত পরিশোধ করুন।
+                </p>
+                <button 
+                  onClick={() => setMessage('সম্মানিত অভিভাবক, [Name] এর চলতি মাসের বেতন বকেয়া রয়েছে। অনুগ্রহ করে দ্রুত পরিশোধ করুন।')}
+                  style={{ position: 'absolute', top: '10px', right: '10px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', padding: '5px 10px', cursor: 'pointer', fontSize: '12px' }}
+                >ব্যবহার</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* SETTINGS & TRIGGERS ROW (Below Messaging Workspace) */}
+      <div className={styles.gridContainer}>
+        {/* Left Column: Notification Templates & Automatic Triggers */}
+        <div>
           <div className={styles.card}>
             <h3 className={styles.cardTitle}>⚙️ Notification Templates & Triggers</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '15px' }}>
@@ -442,8 +710,10 @@ const NotificationSystem = () => {
               {savingConfig ? '⏳ সংরক্ষণ হচ্ছে...' : '💾 Save Settings (টেমপ্লেট সংরক্ষণ করুন)'}
             </button>
           </div>
+        </div>
 
-          {/* Card 2: Dedicated School Custom SMS API Key Settings */}
+        {/* Right Column: Dedicated School Custom SMS API Key Settings */}
+        <div>
           <div className={`${styles.card} ${styles.gatewayCard}`}>
             <h3 className={styles.cardTitle} style={{ color: '#047857', borderBottomColor: '#a7f3d0' }}>
               🔑 নিজস্ব এসএমএস গেটওয়ে সেটিংস (School Custom SMS API)
@@ -544,152 +814,6 @@ const NotificationSystem = () => {
                   {testFeedback.success ? '✅ টেস্ট এসএমএস সফল হয়েছে!' : `❌ ব্যর্থ: ${testFeedback.message}`}
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Card 3: Audience Selector */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>👥 অডিয়েন্স নির্বাচন করুন (Audience)</h3>
-            
-            <div className={styles.formGroup}>
-              <label>কাকে পাঠাতে চান?</label>
-              <select className={styles.formControl} value={targetType} onChange={(e) => setTargetType(e.target.value)}>
-                <option value="student">শিক্ষার্থী (Students)</option>
-                <option value="teacher">শিক্ষক ও স্টাফ (Teachers/Staff)</option>
-                <option value="all">সবাইকে (All Members)</option>
-              </select>
-            </div>
-
-            {targetType === 'student' && (
-              <>
-                <div className={styles.formGroup}>
-                  <label>ক্লাস (Class)</label>
-                  <select className={styles.formControl} value={selectedClass} onChange={e => { setSelectedClass(e.target.value); setSelectedSection(''); }}>
-                    <option value="">সব ক্লাস (All Classes)</option>
-                    {uniqueClasses.map((cls, idx) => <option key={idx} value={cls}>{cls}</option>)}
-                  </select>
-                </div>
-                {availableSections.length > 0 && (
-                  <div className={styles.formGroup}>
-                    <label>সেকশন (Section)</label>
-                    <select className={styles.formControl} value={selectedSection} onChange={e => setSelectedSection(e.target.value)}>
-                      <option value="">সব সেকশন</option>
-                      {availableSections.map((sec, idx) => <option key={idx} value={sec}>{sec}</option>)}
-                    </select>
-                  </div>
-                )}
-              </>
-            )}
-
-            <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={handleLoadTargets} disabled={loadingList}>
-              {loadingList ? '⏳ লোড হচ্ছে...' : '🔍 লিস্ট লোড করুন'}
-            </button>
-
-            {targetsLoaded && (
-              <div className={styles.targetList}>
-                <div className={styles.targetItem} style={{ background: '#e2e8f0', fontWeight: 'bold' }}>
-                  <input type="checkbox" id="selectAll" checked={selectedTargets.length === targetList.length && targetList.length > 0} onChange={toggleSelectAll} /> 
-                  <label htmlFor="selectAll" style={{ margin: 0, cursor: 'pointer' }}>সবাইকে সিলেক্ট করুন ({targetList.length} জন)</label>
-                </div>
-                
-                {targetList.length === 0 && (
-                   <p style={{textAlign: 'center', color: '#64748b', padding: '20px 0'}}>কোনো মোবাইল নম্বরযুক্ত ডাটা পাওয়া যায়নি!</p>
-                )}
-
-                {targetList.map(t => (
-                  <div key={t.id} className={styles.targetItem}>
-                    <input type="checkbox" id={`chk_${t.id}`} checked={selectedTargets.includes(t.id)} onChange={() => toggleTarget(t.id)} />
-                    <label htmlFor={`chk_${t.id}`} style={{ margin: 0, cursor: 'pointer', width: '100%' }}>
-                      <b>{t.name}</b> {t.role === 'Staff' ? <span style={{fontSize: '11px', background: '#3b82f6', color: 'white', padding: '2px 5px', borderRadius: '4px', marginLeft: '5px'}}>Staff</span> : ''} <br/>
-                      <small style={{ color: '#64748b' }}>{t.details} | 📞 {t.phone}</small>
-                    </label>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column: Message Composer */}
-        <div>
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>✉️ মেসেজ কম্পোজ করুন</h3>
-            
-            <div className={styles.channelSelector}>
-              <button 
-                className={`${styles.channelBtn} ${styles.sms} ${selectedChannel === 'sms' ? styles.active : ''}`}
-                onClick={() => setSelectedChannel('sms')}
-              >📱 SMS</button>
-              <button 
-                className={`${styles.channelBtn} ${styles.email} ${selectedChannel === 'email' ? styles.active : ''}`}
-                onClick={() => setSelectedChannel('email')}
-              >📧 Email</button>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>Smart Variables (ক্লিক করে মেসেজে যুক্ত করুন)</label>
-              <div className={styles.tagChips}>
-                <span className={styles.chip} onClick={() => handleInsertTag('[Name]')}>+ [Name]</span>
-                <span className={styles.chip} onClick={() => handleInsertTag('[ID]')}>+ [ID]</span>
-                <span className={styles.chip} onClick={() => handleInsertTag('[Class]')}>+ [Class]</span>
-                <span className={styles.chip} onClick={() => handleInsertTag('[Roll]')}>+ [Roll]</span>
-                <span className={styles.chip} onClick={() => handleInsertTag('[School]')}>+ [School]</span>
-              </div>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label>আপনার মেসেজ লিখুন</label>
-              <textarea 
-                className={styles.formControl} 
-                rows="8" 
-                placeholder="সম্মানিত অভিভাবক, [Name] (রোল: [Roll]), আপনার বিদ্যালয় আগামীকাল বন্ধ থাকবে।"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-              ></textarea>
-              <div style={{ textAlign: 'right', fontSize: '12px', color: '#64748b', marginTop: '5px' }}>
-                <span>{message.length}</span> characters
-              </div>
-            </div>
-
-            <button className={`${styles.btn} ${styles.btnPrimary}`} style={{ fontSize: '16px', padding: '15px' }} onClick={handleSend}>
-              🚀 মেসেজ পাঠান ({selectedTargets.length} জন)
-            </button>
-          </div>
-
-          <div className={styles.card} style={{marginTop: '20px'}}>
-            <h3 className={styles.cardTitle}>📋 দ্রুত মেসেজ টেমপ্লেট (Templates)</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-              
-              <div style={{ padding: '15px', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc', position: 'relative' }}>
-                <p style={{ margin: 0, fontSize: '14px', paddingRight: '40px' }}>
-                  আগামী ২২-১০-২০২৬ তারিখ থেকে বার্ষিক পরীক্ষা শুরু হবে, সকল বকেয়া ফি পরিশোধ করুন।
-                </p>
-                <button 
-                  onClick={() => setMessage('আগামী ২২-১০-২০২৬ তারিখ থেকে বার্ষিক পরীক্ষা শুরু হবে, সকল বকেয়া ফি পরিশোধ করুন।')}
-                  style={{ position: 'absolute', top: '10px', right: '10px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', padding: '5px 10px', cursor: 'pointer', fontSize: '12px' }}
-                >কপি</button>
-              </div>
-
-              <div style={{ padding: '15px', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc', position: 'relative' }}>
-                <p style={{ margin: 0, fontSize: '14px', paddingRight: '40px' }}>
-                  সম্মানিত অভিভাবক, [Name] এর চলতি মাসের বেতন বকেয়া রয়েছে। অনুগ্রহ করে দ্রুত পরিশোধ করুন।
-                </p>
-                <button 
-                  onClick={() => setMessage('সম্মানিত অভিভাবক, [Name] এর চলতি মাসের বেতন বকেয়া রয়েছে। অনুগ্রহ করে দ্রুত পরিশোধ করুন।')}
-                  style={{ position: 'absolute', top: '10px', right: '10px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', padding: '5px 10px', cursor: 'pointer', fontSize: '12px' }}
-                >কপি</button>
-              </div>
-
-              <div style={{ padding: '15px', border: '1px solid #e2e8f0', borderRadius: '8px', background: '#f8fafc', position: 'relative' }}>
-                <p style={{ margin: 0, fontSize: '14px', paddingRight: '40px' }}>
-                  [Name] (ID: [ID]), অভিনন্দন! [School] এ আপনার ভর্তি সফলভাবে সম্পন্ন হয়েছে। শ্রেণি: [Class], রোল: [Roll]। ধন্যবাদ।
-                </p>
-                <button 
-                  onClick={() => setMessage('[Name] (ID: [ID]), অভিনন্দন! [School] এ আপনার ভর্তি সফলভাবে সম্পন্ন হয়েছে। শ্রেণি: [Class], রোল: [Roll]। ধন্যবাদ।')}
-                  style={{ position: 'absolute', top: '10px', right: '10px', background: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', padding: '5px 10px', cursor: 'pointer', fontSize: '12px' }}
-                >কপি</button>
-              </div>
-
             </div>
           </div>
         </div>
